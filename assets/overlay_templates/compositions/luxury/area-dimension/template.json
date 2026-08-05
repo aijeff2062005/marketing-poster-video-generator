@@ -1,0 +1,20 @@
+{
+  "name": "Mẫu Diện Tích Luxury",
+  "templatePath": "compositions/luxury/area-dimension/template.html",
+  "width": 1080,
+  "height": 600,
+  "hasBackground": false,
+  "format": "webm",
+  "duration": 5,
+  "variables": {
+    "area": "520",
+    "length": "26",
+    "width": "20",
+    "label": "DIỆN TÍCH KHUÔN VIÊN"
+  },
+  "sound": {
+    "src": "assets/sounds/pop_sound.mp3",
+    "start": 0.1,
+    "duration": 0.8
+  }
+}

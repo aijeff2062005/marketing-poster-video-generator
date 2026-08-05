@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="en" data-composition-variables='[{"id":"name","type":"string","label":"Tên đại diện","default":"LÊ ANH TUẤN"},{"id":"phone","type":"string","label":"Số điện thoại","default":"0909 123 456"},{"id":"cta","type":"string","label":"Kêu gọi hành động","default":"ĐĂNG KÝ THAM QUAN"}]'>
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=1080, height=600">
+  <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:ital,wght@0,900;1,900&display=swap" rel="stylesheet">
+  <script src="https://cdn.jsdelivr.net/npm/gsap@3.14.2/dist/gsap.min.js"></script>
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    html, body {
+      width: 1080px;
+      height: 600px;
+      overflow: hidden;
+      background: transparent;
+      font-family: 'Be Vietnam Pro', sans-serif;
+    }
+
+    .composition-wrapper {
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      width: 100%;
+      height: 100%;
+    }
+
+    .agent-card {
+      background: rgba(255, 255, 255, 0.1);
+      backdrop-filter: blur(15px);
+      -webkit-backdrop-filter: blur(15px);
+      border: 3px solid rgba(255, 255, 255, 0.25);
+      border-radius: 24px;
+      width: 650px;
+      padding: 35px;
+      box-shadow: 0 30px 60px rgba(0, 0, 0, 0.4);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 20px;
+      transform-origin: center bottom;
+    }
+
+    .agent-name {
+      font-size: 44px;
+      color: #ffffff;
+      font-weight: 900;
+      letter-spacing: 2px;
+      text-transform: uppercase;
+      text-shadow: 0 2px 10px rgba(0,0,0,0.5);
+    }
+
+    .agent-phone {
+      font-size: 55px;
+      color: #38ef7d;
+      font-weight: 900;
+      text-shadow: 0 4px 15px rgba(56, 239, 125, 0.3);
+    }
+
+    .cta-button {
+      background: #ff5722;
+      color: #ffffff;
+      padding: 12px 35px;
+      border-radius: 50px;
+      font-size: 24px;
+      font-weight: 900;
+      letter-spacing: 3px;
+      text-transform: uppercase;
+      box-shadow: 0 8px 25px rgba(255, 87, 34, 0.4);
+    }
+  </style>
+</head>
+<body>
+  <div id="root" data-composition-id="agent-card" data-start="0" data-duration="5" data-width="1080" data-height="600">
+    <div class="composition-wrapper">
+      <div class="agent-card">
+        <div class="agent-name">LÊ ANH TUẤN</div>
+        <div class="agent-phone">0909 123 456</div>
+        <div class="cta-button">ĐĂNG KÝ THAM QUAN</div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const vars = (window.__hyperframes && typeof window.__hyperframes.getVariables === "function") 
+      ? window.__hyperframes.getVariables() 
+      : {};
+
+    const name = vars.name || "LÊ ANH TUẤN";
+    const phone = vars.phone || "0909 123 456";
+    const cta = vars.cta || "ĐĂNG KÝ THAM QUAN";
+
+    const nameEl = document.querySelector(".agent-name");
+    const phoneEl = document.querySelector(".agent-phone");
+    const ctaEl = document.querySelector(".cta-button");
+
+    if (nameEl) nameEl.textContent = name;
+    if (phoneEl) phoneEl.textContent = phone;
+    if (ctaEl) ctaEl.textContent = cta;
+
+    window.__timelines = window.__timelines || {};
+    const totalDuration = Number(document.getElementById("root")?.dataset.duration || 5);
+    const pulseCycleDuration = 0.8;
+    const pulseRepeats = Math.max(0, Math.floor(totalDuration / pulseCycleDuration) - 2);
+    const tl = gsap.timeline({ paused: true });
+
+    tl.from(".agent-card", { y: 400, opacity: 0, duration: 0.55, ease: "back.out(1.2)" })
+      .from(".agent-name", { scale: 0.8, opacity: 0, duration: 0.3, ease: "power2.out" }, 0.3)
+      .from(".agent-phone", { y: 20, opacity: 0, duration: 0.35, ease: "back.out(1.4)" }, 0.4)
+      .from(".cta-button", { scale: 0, opacity: 0, duration: 0.35, ease: "back.out(1.5)" }, 0.5)
+      // Heartbeat pulse effect on CTA
+      .to(".cta-button", { scale: 1.05, duration: 0.4, yoyo: true, repeat: pulseRepeats, ease: "power1.inOut" });
+
+    window.__timelines["agent-card"] = tl;
+  </script>
+</body>
+</html>

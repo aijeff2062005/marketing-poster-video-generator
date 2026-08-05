@@ -1,0 +1,19 @@
+{
+  "name": "Mẫu Vị Trí Minimalist",
+  "templatePath": "compositions/minimalist/location-tag/template.html",
+  "width": 1080,
+  "height": 600,
+  "hasBackground": false,
+  "format": "webm",
+  "duration": 5,
+  "variables": {
+    "city": "CƠ SỞ 1 · TP.HCM",
+    "street": "KHUÔN VIÊN TRUNG TÂM",
+    "label": "TRUNG TÂM KẾT NỐI"
+  },
+  "sound": {
+    "src": "assets/sounds/pop_sound.mp3",
+    "start": 0.1,
+    "duration": 0.8
+  }
+}

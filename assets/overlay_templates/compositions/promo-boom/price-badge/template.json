@@ -1,0 +1,19 @@
+{
+  "name": "Mẫu Học Bổng (Promo Boom)",
+  "templatePath": "compositions/promo-boom/price-badge/template.html",
+  "width": 1080,
+  "height": 600,
+  "hasBackground": false,
+  "format": "webm",
+  "duration": 5,
+  "variables": {
+    "price": "3.2",
+    "unit": "%",
+    "label": "HỌC BỔNG TUYỂN SINH"
+  },
+  "sound": {
+    "src": "assets/sounds/pop_sound.mp3",
+    "start": 0.1,
+    "duration": 0.95
+  }
+}

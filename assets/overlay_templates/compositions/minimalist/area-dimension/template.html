@@ -1,0 +1,174 @@
+<!DOCTYPE html>
+<html lang="vi" data-composition-variables='[{"id":"area","type":"string","label":"Diện tích","default":"85"},{"id":"length","type":"string","label":"Chiều dài","default":"10"},{"id":"width","type":"string","label":"Chiều rộng","default":"8.5"},{"id":"label","type":"string","label":"Nhãn","default":"DIỆN TÍCH PHÒNG HỌC"}]'>
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=1080, height=600">
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <script src="https://cdn.jsdelivr.net/npm/gsap@3.14.2/dist/gsap.min.js"></script>
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    html, body {
+      width: 1080px;
+      height: 600px;
+      overflow: hidden;
+      background: transparent;
+      font-family: 'Plus Jakarta Sans', sans-serif;
+    }
+
+    .composition-wrapper {
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      width: 100%;
+      height: 100%;
+    }
+
+    .minimalist-area-card {
+      background: rgba(255, 255, 255, 0.95);
+      border: 2px solid #111111;
+      border-radius: 0px;
+      padding: 35px 50px;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.08);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      width: 720px;
+      transform-origin: center center;
+    }
+
+    .card-label {
+      font-size: 22px;
+      color: #111111;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 4px;
+      margin-bottom: 20px;
+    }
+
+    .data-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      width: 100%;
+      border-top: 1px solid rgba(17, 17, 17, 0.15);
+      padding-top: 20px;
+    }
+
+    .area-block {
+      flex: 1.2;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      border-right: 1px solid rgba(17, 17, 17, 0.15);
+    }
+
+    .dimension-block {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 5px;
+    }
+
+    .area-value-row {
+      display: flex;
+      align-items: baseline;
+      gap: 5px;
+    }
+
+    .area-value {
+      font-size: 75px;
+      font-weight: 800;
+      color: #111111;
+      line-height: 1;
+    }
+
+    .area-unit {
+      font-size: 32px;
+      font-weight: 700;
+      color: #111111;
+      opacity: 0.8;
+    }
+
+    .dimension-label {
+      font-size: 14px;
+      color: #4b5563;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 1.5px;
+    }
+
+    .dimension-value {
+      font-size: 36px;
+      font-weight: 700;
+      color: #111111;
+      line-height: 1;
+    }
+  </style>
+</head>
+<body>
+  <div id="root" data-composition-id="area-dimension" data-start="0" data-duration="5" data-width="1080" data-height="600">
+    <div class="composition-wrapper">
+      <div class="minimalist-area-card">
+        <div class="card-label">DIỆN TÍCH PHÒNG HỌC</div>
+        <div class="data-row">
+          <div class="area-block">
+            <div class="area-value-row">
+              <div class="area-value">85</div>
+              <div class="area-unit">m²</div>
+            </div>
+          </div>
+          <div class="dimension-block">
+            <span class="dimension-label">Kích thước</span>
+            <div class="dimension-value">10m × 8.5m</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const vars = (window.__hyperframes && typeof window.__hyperframes.getVariables === "function") 
+      ? window.__hyperframes.getVariables() 
+      : {};
+
+    const normalizeArea = (value) => {
+      const text = String(value || "").toUpperCase().trim();
+      const cleaned = text
+        .replace(/M²/g, "")
+        .replace(/M2/g, "")
+        .replace(/M\b/g, "")
+        .replace(/\s+/g, " ")
+        .trim();
+      return cleaned || "85";
+    };
+
+    const area = normalizeArea(vars.area || "85");
+    const length = vars.length || "10";
+    const width = vars.width || "8.5";
+    const label = vars.label || "DIỆN TÍCH PHÒNG HỌC";
+
+    const labelEl = document.querySelector(".card-label");
+    const areaEl = document.querySelector(".area-value");
+    const dimEl = document.querySelector(".dimension-value");
+
+    if (labelEl) labelEl.textContent = label;
+    if (areaEl) areaEl.textContent = area;
+    if (dimEl) dimEl.textContent = `${length}m × ${width}m`;
+
+    window.__timelines = window.__timelines || {};
+    const tl = gsap.timeline({ paused: true });
+
+    tl.from(".minimalist-area-card", { scale: 0.95, opacity: 0, duration: 0.6, ease: "power2.out" })
+      .from(".card-label", { y: -10, opacity: 0, duration: 0.35, ease: "power2.out" }, 0.2)
+      .from(".area-block", { x: -20, opacity: 0, duration: 0.4, ease: "power2.out" }, 0.3)
+      .from(".dimension-block", { x: 20, opacity: 0, duration: 0.4, ease: "power2.out" }, 0.3);
+
+    window.__timelines["area-dimension"] = tl;
+  </script>
+</body>
+</html>

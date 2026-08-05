@@ -1,0 +1,18 @@
+{
+  "name": "Mẫu Tiêu Đề Neon",
+  "templatePath": "compositions/neon/split-reveal-title/template.html",
+  "width": 1080,
+  "height": 600,
+  "hasBackground": false,
+  "format": "webm",
+  "duration": 5,
+  "variables": {
+    "title": "PHÒNG LAB CÔNG NGHỆ",
+    "subtitle": "BẮT ĐẦU KHÁM PHÁ"
+  },
+  "sound": {
+    "src": "assets/sounds/floraphonic-echo-pop-3-189794.mp3",
+    "start": 0.0,
+    "duration": 2.5
+  }
+}

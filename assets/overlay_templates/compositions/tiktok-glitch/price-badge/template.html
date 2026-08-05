@@ -1,0 +1,197 @@
+<!DOCTYPE html>
+<html lang="vi" data-composition-variables='[{"id":"price","type":"string","label":"Mức hỗ trợ","default":"6.8"},{"id":"unit","type":"string","label":"Đơn vị","default":"%"},{"id":"label","type":"string","label":"Nhãn","default":"HỌC BỔNG NỔI BẬT"}]'>
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=1080, height=600">
+  <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@700;800;900&display=swap" rel="stylesheet">
+  <script src="https://cdn.jsdelivr.net/npm/gsap@3.14.2/dist/gsap.min.js"></script>
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    html, body {
+      width: 1080px; height: 600px;
+      overflow: hidden;
+      background: transparent;
+      font-family: 'Be Vietnam Pro', sans-serif;
+    }
+
+    .composition-wrapper {
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      width: 100%;
+      height: 100%;
+    }
+
+    .glitch-badge-container {
+      position: relative;
+      transform: rotate(-1.5deg);
+      transform-origin: center center;
+    }
+
+    .glitch-badge-card {
+      position: relative;
+      background: #121212; /* Solid dark background to raise contrast */
+      border: 3px solid #ffffff;
+      border-radius: 28px;
+      padding: 48px 80px;
+      box-shadow: 
+        -2px -2px 0px #25f4ee, 
+        2px 2px 0px #fe0979,
+        0 20px 45px rgba(0, 0, 0, 0.5);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 22px;
+      transform-origin: center center;
+      width: 800px;
+      overflow: hidden;
+    }
+
+    .badge-label {
+      font-size: 30px;
+      font-weight: 900;
+      color: #ffffff;
+      text-transform: uppercase;
+      letter-spacing: 2px;
+      background: #fe0979; /* Magenta background */
+      padding: 8px 26px;
+      border-radius: 8px;
+      border: 2px solid #ffffff;
+      text-shadow: -1.5px -1.5px 0px #25f4ee;
+      box-shadow: 0 4px 10px rgba(0,0,0,0.15);
+    }
+
+    .price-row {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 22px;
+      width: 100%;
+    }
+
+    .price-value {
+      font-size: 150px;
+      font-weight: 900;
+      color: #ffffff;
+      line-height: 1.25;
+      padding: 10px 5px;
+      margin-top: -10px;
+      margin-bottom: -10px;
+      display: inline-block;
+      text-shadow: 
+        -2px -2px 0px #25f4ee,
+        2px 2px 0px #fe0979;
+    }
+
+    .unit-box {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+      justify-content: center;
+      line-height: 0.95;
+    }
+
+    .price-unit {
+      font-size: 55px;
+      font-weight: 900;
+      color: #ffffff; /* White text instead of cyan for high contrast */
+      text-transform: uppercase;
+      text-shadow: 
+        -1.5px -1.5px 0px #25f4ee,
+        1.5px 1.5px 0px #fe0979;
+    }
+
+    .price-sub-unit {
+      font-size: 41px;
+      font-weight: 900;
+      color: #ffffff;
+      text-transform: uppercase;
+      text-shadow: 
+        -1.5px -1.5px 0px #25f4ee,
+        1.5px 1.5px 0px #fe0979;
+    }
+
+    .sub-badge {
+      font-size: 22px;
+      font-weight: 800;
+      color: #ffe600;
+      background: rgba(255, 255, 255, 0.1);
+      padding: 8px 26px;
+      border-radius: 30px;
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      letter-spacing: 1px;
+      text-transform: uppercase;
+    }
+  </style>
+</head>
+<body>
+  <div id="root" data-composition-id="price-badge" data-start="0" data-duration="5" data-width="1080" data-height="600">
+    <div class="composition-wrapper">
+      <div class="glitch-badge-container">
+        <div class="glitch-badge-card">
+          <div class="badge-label">HỌC BỔNG NỔI BẬT</div>
+          <div class="price-row">
+            <span class="price-value">6.8</span>
+            <div class="unit-box">
+              <span class="price-unit">%</span>
+              <span class="price-sub-unit">CHỐT</span>
+            </div>
+          </div>
+          <div class="sub-badge">HỌC BỔNG ĐANG ÁP DỤNG</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const vars = (window.__hyperframes && typeof window.__hyperframes.getVariables === "function")
+      ? window.__hyperframes.getVariables()
+      : {};
+
+    const price = vars.price || "6.8";
+    const unitText = vars.unit || "%";
+    const label = vars.label || "HỌC BỔNG NỔI BẬT";
+
+    const labelEl = document.querySelector(".badge-label");
+    const priceEl = document.querySelector(".price-value");
+
+    if (labelEl) labelEl.textContent = label;
+    if (priceEl) priceEl.textContent = price;
+
+    const unitBox = document.querySelector(".unit-box");
+    if (unitBox && unitText) {
+      const parts = unitText.trim().split(/\s+/);
+      if (parts.length >= 2) {
+        unitBox.innerHTML = `
+          <span class="price-unit">${parts[0]}</span>
+          <span class="price-sub-unit">${parts.slice(1).join(" ")}</span>
+        `;
+      } else {
+        unitBox.innerHTML = `
+          <span class="price-unit">${parts[0] || ""}</span>
+        `;
+      }
+    }
+
+    window.__timelines = window.__timelines || {};
+    const totalDuration = Number(document.getElementById("root")?.dataset.duration || 5);
+    const pulseCycleDuration = 0.8;
+    const pulseRepeats = Math.max(0, Math.floor(totalDuration / pulseCycleDuration) - 2);
+    const tl = gsap.timeline({ paused: true });
+
+    tl.from(".glitch-badge-container", { scale: 0.1, rotation: 10, opacity: 0, duration: 0.55, ease: "back.out(1.3)" })
+      .from(".badge-label", { y: -20, opacity: 0, duration: 0.3, ease: "power2.out" }, 0.25)
+      .from(".price-row", { y: 20, opacity: 0, duration: 0.3, ease: "power2.out" }, 0.3)
+      .from(".sub-badge", { scale: 0, opacity: 0, duration: 0.25, ease: "back.out(1.5)" }, 0.35)
+      .to(".price-value", { x: -2, y: 1.5, duration: 0.04, repeat: 7, yoyo: true, ease: "none" }, 0.65)
+      .to(".price-unit", { x: 2, y: -1.5, duration: 0.04, repeat: 7, yoyo: true, ease: "none" }, 0.68)
+      .to(".glitch-badge-card", { scale: 1.03, duration: 0.4, yoyo: true, repeat: pulseRepeats, ease: "power1.inOut" }, 0.9);
+
+    window.__timelines["price-badge"] = tl;
+  </script>
+</body>
+</html>

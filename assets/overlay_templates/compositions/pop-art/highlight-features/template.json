@@ -1,0 +1,19 @@
+{
+  "name": "Mẫu Điểm Nổi Bật (Pop Art)",
+  "templatePath": "compositions/pop-art/highlight-features/template.html",
+  "width": 1080,
+  "height": 600,
+  "hasBackground": false,
+  "format": "webm",
+  "duration": 5,
+  "variables": {
+    "feat1": "THÔNG TIN CẦN BIẾT",
+    "feat2": "LỐI ĐI RỘNG RÃI",
+    "feat3": "ÁNH SÁNG TỰ NHIÊN"
+  },
+  "sound": {
+    "src": "assets/sounds/pop_sound.mp3",
+    "start": 0.1,
+    "duration": 0.95
+  }
+}

@@ -1,0 +1,19 @@
+{
+  "name": "Mẫu Học Bổng Modern",
+  "templatePath": "compositions/modern/price-badge/template.html",
+  "width": 1080,
+  "height": 600,
+  "hasBackground": false,
+  "format": "webm",
+  "duration": 3,
+  "variables": {
+    "price": "18.6",
+    "unit": "%",
+    "label": "HỌC BỔNG NỔI BẬT"
+  },
+  "sound": {
+    "src": "assets/sounds/ka-ching.mp3",
+    "start": 0.1,
+    "duration": 1.1
+  }
+}

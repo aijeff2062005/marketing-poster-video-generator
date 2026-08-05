@@ -1,0 +1,18 @@
+{
+  "name": "Mẫu 2 Dòng (TikTok Glitch)",
+  "templatePath": "compositions/tiktok-glitch/two-lines-text/template.html",
+  "width": 1080,
+  "height": 600,
+  "hasBackground": false,
+  "format": "webm",
+  "duration": 5,
+  "variables": {
+    "line1": "KHÁM PHÁ CAMPUS MỚI",
+    "line2": "ĐĂNG KÝ THAM QUAN"
+  },
+  "sound": {
+    "src": "assets/sounds/pop_sound.mp3",
+    "start": 0.1,
+    "duration": 0.95
+  }
+}

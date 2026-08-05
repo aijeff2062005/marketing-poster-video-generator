@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="en" data-composition-variables='[{"id":"feat1","type":"string","label":"Đặc điểm 1","default":"THÔNG TIN CẦN BIẾT"},{"id":"feat2","type":"string","label":"Đặc điểm 2","default":"LỐI ĐI RỘNG RÃI"},{"id":"feat3","type":"string","label":"Đặc điểm 3","default":"ÁNH SÁNG TỰ NHIÊN"}]'>
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=1080, height=600">
+  <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:ital,wght@0,900;1,900&display=swap" rel="stylesheet">
+  <script src="https://cdn.jsdelivr.net/npm/gsap@3.14.2/dist/gsap.min.js"></script>
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    html, body {
+      width: 1080px;
+      height: 600px;
+      overflow: hidden;
+      background: transparent;
+      font-family: 'Be Vietnam Pro', sans-serif;
+    }
+
+    .composition-wrapper {
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: flex-start;
+      width: 800px;
+      gap: 20px;
+    }
+
+    .feature-pill {
+      background: linear-gradient(135deg, #00c6ff, #0072ff);
+      border-radius: 50px;
+      padding: 18px 45px;
+      box-shadow: 0 10px 30px rgba(0, 114, 255, 0.4);
+      border: 3px solid #ffffff;
+      transform-origin: left center;
+      white-space: nowrap;
+      display: flex;
+      align-items: center;
+      gap: 15px;
+    }
+
+    .feature-pill:nth-child(2) {
+      background: linear-gradient(135deg, #f12711, #f5af19);
+      box-shadow: 0 10px 30px rgba(245, 175, 25, 0.4);
+    }
+
+    .feature-pill:nth-child(3) {
+      background: linear-gradient(135deg, #11998e, #38ef7d);
+      box-shadow: 0 10px 30px rgba(56, 239, 125, 0.4);
+    }
+
+    .bullet-dot {
+      width: 16px;
+      height: 16px;
+      background: #ffffff;
+      border-radius: 50%;
+      box-shadow: 0 0 8px rgba(255, 255, 255, 0.8);
+    }
+
+    .feature-text {
+      font-size: 40px;
+      color: #ffffff;
+      font-weight: 900;
+      text-shadow: 0 2px 10px rgba(0, 0, 0, 0.3);
+      text-transform: uppercase;
+      line-height: 1;
+    }
+  </style>
+</head>
+<body>
+  <div id="root" data-composition-id="highlight-features" data-start="0" data-duration="5" data-width="1080" data-height="600">
+    <div class="composition-wrapper">
+      <div class="feature-pill">
+        <div class="bullet-dot"></div>
+        <div class="feature-text">THÔNG TIN CẦN BIẾT</div>
+      </div>
+      <div class="feature-pill">
+        <div class="bullet-dot"></div>
+        <div class="feature-text">LỐI ĐI RỘNG RÃI</div>
+      </div>
+      <div class="feature-pill">
+        <div class="bullet-dot"></div>
+        <div class="feature-text">ÁNH SÁNG TỰ NHIÊN</div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const vars = (window.__hyperframes && typeof window.__hyperframes.getVariables === "function") 
+      ? window.__hyperframes.getVariables() 
+      : {};
+
+    const feat1 = vars.feat1 || "THÔNG TIN CẦN BIẾT";
+    const feat2 = vars.feat2 || "LỐI ĐI RỘNG RÃI";
+    const feat3 = vars.feat3 || "ÁNH SÁNG TỰ NHIÊN";
+
+    const texts = document.querySelectorAll(".feature-text");
+    if (texts[0]) texts[0].textContent = feat1;
+    if (texts[1]) texts[1].textContent = feat2;
+    if (texts[2]) texts[2].textContent = feat3;
+
+    window.__timelines = window.__timelines || {};
+    const tl = gsap.timeline({ paused: true });
+
+    tl.from(".feature-pill", {
+      x: -800,
+      rotation: -15,
+      opacity: 0,
+      duration: 0.5,
+      stagger: 0.15,
+      ease: "back.out(1.1)"
+    });
+
+    window.__timelines["highlight-features"] = tl;
+  </script>
+</body>
+</html>

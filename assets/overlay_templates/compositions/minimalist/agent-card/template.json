@@ -1,0 +1,21 @@
+{
+  "name": "Mẫu Thẻ Đại Diện Minimalist",
+  "templatePath": "compositions/minimalist/agent-card/template.html",
+  "width": 1080,
+  "height": 600,
+  "hasBackground": false,
+  "format": "webm",
+  "duration": 5,
+  "variables": {
+    "name": "PHẠM GIA BẢO",
+    "role": "CHUYÊN VIÊN TƯ VẤN CAO CẤP",
+    "phone": "0933.888.999",
+    "email": "bao.pham@educampus.vn",
+    "avatar": "https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=150"
+  },
+  "sound": {
+    "src": "assets/sounds/coin.mp3",
+    "start": 0.1,
+    "duration": 1.0
+  }
+}

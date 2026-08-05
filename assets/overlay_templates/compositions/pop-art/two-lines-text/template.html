@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="vi" data-composition-variables='[{"id":"line1","type":"string","label":"Dòng 1","default":"CAMPUS TOUR"},{"id":"line2","type":"string","label":"Dòng 2","default":"CƠ SỞ TRUNG TÂM"}]'>
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=1080, height=600">
+  <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:ital,wght@0,900;1,900&display=swap" rel="stylesheet">
+  <script src="https://cdn.jsdelivr.net/npm/gsap@3.14.2/dist/gsap.min.js"></script>
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    html, body {
+      width: 1080px; height: 600px;
+      overflow: hidden;
+      background: transparent;
+      font-family: 'Be Vietnam Pro', sans-serif;
+    }
+    
+    .composition-wrapper {
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%) rotate(-3deg);
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 15px;
+    }
+
+    .line-1-box {
+      background: #ffe600; /* Pop Yellow */
+      padding: 10px 30px;
+      border: 4px solid #000000;
+      box-shadow: 8px 8px 0px #000000;
+      display: inline-block;
+      transform-origin: left center;
+      white-space: nowrap;
+    }
+
+    .line-1-text {
+      font-size: 85px;
+      font-weight: 900;
+      font-style: italic;
+      color: #000000;
+      text-transform: uppercase;
+      line-height: 1;
+      letter-spacing: 2px;
+    }
+
+    .line-2-box {
+      background: #ff007f; /* Pop Magenta */
+      padding: 12px 35px;
+      border: 4px solid #000000;
+      box-shadow: 8px 8px 0px #000000;
+      display: inline-block;
+      transform-origin: left center;
+      white-space: nowrap;
+    }
+
+    .line-2-text {
+      font-size: 70px;
+      font-weight: 900;
+      font-style: italic;
+      color: #ffffff;
+      text-transform: uppercase;
+      line-height: 1;
+      letter-spacing: 1px;
+    }
+  </style>
+</head>
+<body>
+  <div id="root" data-composition-id="two-lines-text" data-start="0" data-duration="5" data-width="1080" data-height="600">
+    <div id="two-lines-text-wrapper" class="composition-wrapper clip" data-start="0" data-duration="5" data-track-index="1">
+      <div class="line-1-box">
+        <span class="line-1-text">CAMPUS TOUR</span>
+      </div>
+      
+      <div class="line-2-box">
+        <span class="line-2-text">CƠ SỞ TRUNG TÂM</span>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const vars = (window.__hyperframes && typeof window.__hyperframes.getVariables === "function") 
+      ? window.__hyperframes.getVariables() 
+      : {};
+
+    const txt1 = vars.line1 || "CAMPUS TOUR";
+    const txt2 = vars.line2 || "CƠ SỞ TRUNG TÂM";
+
+    const el1 = document.querySelector(".line-1-text");
+    const el2 = document.querySelector(".line-2-text");
+
+    if (el1) el1.textContent = txt1;
+    if (el2) el2.textContent = txt2;
+
+    window.__timelines = window.__timelines || {};
+    const tl = gsap.timeline({ paused: true });
+    
+    tl
+      .from(".line-1-box", { scale: 0, rotation: -15, opacity: 0, duration: 0.35, ease: "back.out(1.5)" }, 0.05)
+      .from(".line-2-box", { scale: 0, rotation: 10, opacity: 0, duration: 0.35, ease: "back.out(1.5)" }, 0.2);
+      
+    window.__timelines["two-lines-text"] = tl;
+  </script>
+</body>
+</html>

@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html lang="vi" data-composition-variables='[{"id":"landmark","type":"string","label":"Địa danh","default":"CƠ SỞ 1 · TP.HCM"},{"id":"distance","type":"string","label":"Khoảng cách","default":"GẦN TUYẾN GIAO THÔNG CHÍNH"}]'>
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=1080, height=600">
+  <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@700;800;900&display=swap" rel="stylesheet">
+  <script src="https://cdn.jsdelivr.net/npm/gsap@3.14.2/dist/gsap.min.js"></script>
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    html, body {
+      width: 1080px; height: 600px;
+      overflow: hidden;
+      background: transparent;
+      font-family: 'Be Vietnam Pro', sans-serif;
+    }
+
+    .composition-wrapper {
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      width: 100%;
+      height: 100%;
+      gap: 25px;
+    }
+
+    .pin-container {
+      width: 155px;
+      height: 155px;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      transform-origin: center bottom;
+      position: relative;
+    }
+
+    .pin-svg {
+      width: 100%;
+      height: 100%;
+      fill: #ffffff;
+      stroke: #000000;
+      stroke-width: 2px;
+      filter: 
+        drop-shadow(-2px -2px 0px #25f4ee)
+        drop-shadow(2px 2px 0px #fe0979);
+    }
+
+    .glitch-bubble-card {
+      background: #121212; /* Solid dark color for perfect contrast */
+      border: 3px solid #ffffff;
+      border-radius: 24px;
+      padding: 35px 60px;
+      box-shadow: 
+        -2px -2px 0px #25f4ee,
+        2px 2px 0px #fe0979,
+        0 15px 40px rgba(0, 0, 0, 0.4);
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 11px;
+      white-space: nowrap;
+      transform-origin: left center;
+    }
+
+    .landmark-text {
+      font-size: 62px;
+      color: #ffffff;
+      font-weight: 900;
+      text-transform: uppercase;
+      line-height: 1.35;
+      padding: 8px 5px;
+      margin-top: -6px;
+      margin-bottom: -6px;
+      display: inline-block;
+      text-shadow: 
+        -2px -2px 0px #25f4ee, /* Tight shadow */
+        2px 2px 0px #fe0979;
+    }
+
+    .distance-text {
+      font-size: 36px;
+      color: #ffffff; /* White text for readability */
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 1.5px;
+      line-height: 1.35;
+      padding: 6px 5px;
+      margin-top: -4px;
+      margin-bottom: -4px;
+      display: inline-block;
+      text-shadow: 
+        -1.5px -1.5px 0px #25f4ee,
+        1.5px 1.5px 0px #fe0979;
+    }
+  </style>
+</head>
+<body>
+  <div id="root" data-composition-id="location-tag" data-start="0" data-duration="5" data-width="1080" data-height="600">
+    <div class="composition-wrapper">
+      <div class="pin-container">
+        <svg class="pin-svg" viewBox="0 0 24 24">
+          <path d="M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7zm0 9.5c-1.38 0-2.5-1.12-2.5-2.5s1.12-2.5 2.5-2.5 2.5 1.12 2.5 2.5-1.12 2.5-2.5 2.5z"/>
+        </svg>
+      </div>
+      <div class="glitch-bubble-card">
+        <div class="landmark-text">CƠ SỞ 1 · TP.HCM</div>
+        <div class="distance-text">GẦN TUYẾN GIAO THÔNG CHÍNH</div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const vars = (window.__hyperframes && typeof window.__hyperframes.getVariables === "function")
+      ? window.__hyperframes.getVariables()
+      : {};
+
+    const landmark = vars.landmark || "CƠ SỞ 1 · TP.HCM";
+    const distance = vars.distance || "GẦN TUYẾN GIAO THÔNG CHÍNH";
+
+    const lmEl = document.querySelector(".landmark-text");
+    const distEl = document.querySelector(".distance-text");
+
+    if (lmEl) lmEl.textContent = landmark;
+    if (distEl) distEl.textContent = distance;
+
+    window.__timelines = window.__timelines || {};
+    const tl = gsap.timeline({ paused: true });
+
+    tl.from(".pin-container", { y: -300, scaleY: 0.6, rotation: 10, duration: 0.55, ease: "bounce.out" })
+      .from(".glitch-bubble-card", { scaleX: 0, opacity: 0, duration: 0.45, ease: "back.out(1.2)" }, 0.35)
+      .from(".landmark-text", { x: -20, opacity: 0, duration: 0.3, ease: "power2.out" }, 0.55)
+      .from(".distance-text", { x: -20, opacity: 0, duration: 0.3, ease: "power2.out" }, 0.63)
+      .to(".pin-svg", { x: -2, duration: 0.05, repeat: 4, yoyo: true }, 0.7)
+      .to(".landmark-text", { x: -2, duration: 0.05, repeat: 5, yoyo: true }, 0.8);
+
+    window.__timelines["location-tag"] = tl;
+  </script>
+</body>
+</html>

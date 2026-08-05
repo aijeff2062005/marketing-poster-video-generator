@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html lang="vi" data-composition-variables='[{"id":"line1","type":"string","label":"Dòng 1","default":"PHÒNG HỌC 60M²"},{"id":"line2","type":"string","label":"Dòng 2","default":"KHÔNG GIAN HIỆN ĐẠI"}]'>
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=1080, height=600">
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet">
+  <script src="https://cdn.jsdelivr.net/npm/gsap@3.14.2/dist/gsap.min.js"></script>
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    html, body {
+      width: 1080px;
+      height: 600px;
+      overflow: hidden;
+      background: transparent;
+      font-family: 'Plus Jakarta Sans', sans-serif;
+    }
+
+    .composition-wrapper {
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      width: 100%;
+      height: 100%;
+    }
+
+    .minimalist-text-card {
+      min-width: 640px;
+      max-width: 820px;
+      padding: 28px 42px 30px;
+      background: #ffffff;
+      border: 3px solid #000000;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.15);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 12px;
+      text-align: center;
+      transform-origin: center center;
+    }
+
+    .minimalist-kicker {
+      font-size: 15px;
+      font-weight: 700;
+      letter-spacing: 5px;
+      color: #374151;
+      text-transform: uppercase;
+    }
+
+    .minimalist-divider {
+      width: 56px;
+      height: 2px;
+      background: #000000;
+    }
+
+    .minimalist-line1 {
+      font-size: 52px;
+      font-weight: 800;
+      color: #000000;
+      line-height: 1;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+    }
+
+    .minimalist-line2 {
+      font-size: 24px;
+      font-weight: 600;
+      color: #111111;
+      line-height: 1.2;
+      text-transform: uppercase;
+      letter-spacing: 3px;
+    }
+  </style>
+</head>
+<body>
+  <div id="root" data-composition-id="two-lines-text" data-start="0" data-duration="5" data-width="1080" data-height="600">
+    <div class="composition-wrapper">
+      <div class="minimalist-text-card">
+        <div class="minimalist-kicker">THÔNG TIN NỔI BẬT</div>
+        <div class="minimalist-divider"></div>
+        <div class="minimalist-line1">PHÒNG HỌC 60M²</div>
+        <div class="minimalist-line2">KHÔNG GIAN HIỆN ĐẠI</div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const vars = (window.__hyperframes && typeof window.__hyperframes.getVariables === "function")
+      ? window.__hyperframes.getVariables()
+      : {};
+
+    const line1 = vars.line1 || "PHÒNG HỌC 60M²";
+    const line2 = vars.line2 || "KHÔNG GIAN HIỆN ĐẠI";
+
+    const line1El = document.querySelector(".minimalist-line1");
+    const line2El = document.querySelector(".minimalist-line2");
+
+    if (line1El) line1El.textContent = line1;
+    if (line2El) line2El.textContent = line2;
+
+    window.__timelines = window.__timelines || {};
+    const tl = gsap.timeline({ paused: true });
+
+    tl.from(".minimalist-text-card", { scale: 0.95, opacity: 0, duration: 0.6, ease: "power2.out" })
+      .from(".minimalist-divider", { width: 0, duration: 0.35, ease: "power2.inOut" }, 0.2)
+      .from(".minimalist-kicker", { y: -8, opacity: 0, duration: 0.3, ease: "power2.out" }, 0.2)
+      .from(".minimalist-line1", { y: 8, opacity: 0, duration: 0.35, ease: "power2.out" }, 0.3)
+      .from(".minimalist-line2", { y: 8, opacity: 0, duration: 0.35, ease: "power2.out" }, 0.4);
+
+    window.__timelines["two-lines-text"] = tl;
+  </script>
+</body>
+</html>

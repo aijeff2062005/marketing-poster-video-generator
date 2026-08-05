@@ -1,0 +1,19 @@
+{
+  "name": "Mẫu Thông Tin Cơ Sở Eco",
+  "templatePath": "compositions/eco/legal-status/template.html",
+  "width": 1080,
+  "height": 600,
+  "hasBackground": false,
+  "format": "webm",
+  "duration": 5,
+  "variables": {
+    "document": "PHÒNG HỌC HIỆN ĐẠI",
+    "status": "SẴN SÀNG THỰC HÀNH",
+    "label": "THÔNG TIN NHÀ TRƯỜNG"
+  },
+  "sound": {
+    "src": "assets/sounds/pop_sound.mp3",
+    "start": 0.1,
+    "duration": 0.8
+  }
+}

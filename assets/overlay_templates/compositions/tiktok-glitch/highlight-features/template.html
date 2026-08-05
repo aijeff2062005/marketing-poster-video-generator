@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="vi" data-composition-variables='[{"id":"feat1","type":"string","label":"Điểm nổi bật 1","default":"THÔNG TIN CẦN BIẾT"},{"id":"feat2","type":"string","label":"Điểm nổi bật 2","default":"LỐI ĐI RỘNG RÃI"},{"id":"feat3","type":"string","label":"Điểm nổi bật 3","default":"ÁNH SÁNG TỰ NHIÊN"}]'>
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=1080, height=600">
+  <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:ital,wght@0,900;1,900&display=swap" rel="stylesheet">
+  <script src="https://cdn.jsdelivr.net/npm/gsap@3.14.2/dist/gsap.min.js"></script>
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    html, body { width: 1080px; height: 600px; overflow: hidden; background: transparent; font-family: 'Be Vietnam Pro', sans-serif; }
+    .composition-wrapper { position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%) rotate(1deg); display: flex; flex-direction: column; justify-content: center; align-items: center; gap: 20px; }
+    .feat-title { font-size: 30px; font-weight: 900; font-style: italic; color: #ffffff; background: #121212; padding: 8px 25px; border-radius: 8px; border: 3px solid #ffffff; text-transform: uppercase; letter-spacing: 2px; box-shadow: -2px -2px 0px #25f4ee, 2px 2px 0px #fe0979; }
+    .feat-grid { display: flex; flex-direction: column; gap: 15px; width: 800px; }
+    .feat-tag { background: #121212; border: 3px solid #ffffff; border-radius: 12px; padding: 12px 30px; box-shadow: -2px -2px 0px #25f4ee, 2px 2px 0px #fe0979; display: flex; align-items: center; justify-content: center; transform-origin: center center; }
+    .feat-text { font-size: 32px; color: #ffffff; font-weight: 900; text-transform: uppercase; line-height: 1.35; text-shadow: -1.5px -1.5px 0px #25f4ee, 1.5px 1.5px 0px #fe0979; }
+  </style>
+</head>
+<body>
+  <div id="root" data-composition-id="highlight-features" data-start="0" data-duration="5" data-width="1080" data-height="600">
+    <div class="composition-wrapper">
+      <div class="feat-title">ĐIỂM NỔI BẬT</div>
+      <div class="feat-grid">
+        <div class="feat-tag"><div class="feat-text">THÔNG TIN CẦN BIẾT</div></div>
+        <div class="feat-tag"><div class="feat-text">LỐI ĐI RỘNG RÃI</div></div>
+        <div class="feat-tag"><div class="feat-text">ÁNH SÁNG TỰ NHIÊN</div></div>
+      </div>
+    </div>
+  </div>
+  <script>
+    const vars = (window.__hyperframes && typeof window.__hyperframes.getVariables === "function") ? window.__hyperframes.getVariables() : {};
+    const texts = document.querySelectorAll(".feat-text");
+    if (texts[0]) texts[0].textContent = vars.feat1 || "THÔNG TIN CẦN BIẾT";
+    if (texts[1]) texts[1].textContent = vars.feat2 || "LỐI ĐI RỘNG RÃI";
+    if (texts[2]) texts[2].textContent = vars.feat3 || "ÁNH SÁNG TỰ NHIÊN";
+    window.__timelines = window.__timelines || {};
+    const tl = gsap.timeline({ paused: true });
+    tl.from(".feat-title", { y: -30, opacity: 0, duration: 0.45, ease: "power2.out" })
+      .from(".feat-tag", { scale: 0.1, rotation: -5, opacity: 0, duration: 0.5, stagger: 0.1, ease: "back.out(1.2)" }, 0.25)
+      .to(".feat-text", { x: -2, duration: 0.05, repeat: 4, yoyo: true }, 0.7);
+    window.__timelines["highlight-features"] = tl;
+  </script>
+</body>
+</html>

@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="vi" data-composition-variables='[{"id":"landmark","type":"string","label":"Địa danh","default":"CƠ SỞ CẦU GIẤY"},{"id":"distance","type":"string","label":"Khoảng cách","default":"GẦN KHÔNG GIAN CÔNG CỘNG"}]'>
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=1080, height=600">
+  <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@800;900&display=swap" rel="stylesheet">
+  <script src="https://cdn.jsdelivr.net/npm/gsap@3.14.2/dist/gsap.min.js"></script>
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    html, body {
+      width: 1080px; height: 600px;
+      overflow: hidden;
+      background: transparent;
+      font-family: 'Be Vietnam Pro', sans-serif;
+    }
+
+    .composition-wrapper {
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      width: 100%;
+      height: 100%;
+      gap: 25px;
+    }
+
+    .pin-container {
+      width: 155px;
+      height: 155px;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      transform-origin: center bottom;
+    }
+
+    .pin-svg {
+      width: 100%;
+      height: 100%;
+      fill: #ff007f; /* Comic Magenta */
+      stroke: #000000;
+      stroke-width: 1.5px;
+      filter: drop-shadow(6px 6px 0px #000000);
+    }
+
+    .pop-bubble-card {
+      background: #00ffff; /* Comic Cyan */
+      border: 4px solid #000000;
+      border-radius: 16px;
+      padding: 35px 60px;
+      box-shadow: 10px 10px 0px #000000;
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 10px;
+      white-space: nowrap;
+      transform-origin: left center;
+    }
+
+    .landmark-text {
+      font-size: 62px;
+      color: #000000;
+      font-weight: 900;
+      text-transform: uppercase;
+      line-height: 1.1;
+    }
+
+    .distance-text {
+      font-size: 36px;
+      color: #ffffff;
+      font-weight: 900;
+      text-transform: uppercase;
+      letter-spacing: 2px;
+      -webkit-text-stroke: 2px #000000;
+      paint-order: stroke fill;
+    }
+  </style>
+</head>
+<body>
+  <div id="root" data-composition-id="location-tag" data-start="0" data-duration="5" data-width="1080" data-height="600">
+    <div class="composition-wrapper">
+      <div class="pin-container">
+        <svg class="pin-svg" viewBox="0 0 24 24">
+          <path d="M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7zm0 9.5c-1.38 0-2.5-1.12-2.5-2.5s1.12-2.5 2.5-2.5 2.5 1.12 2.5 2.5-1.12 2.5-2.5 2.5z"/>
+        </svg>
+      </div>
+      <div class="pop-bubble-card">
+        <div class="landmark-text">CƠ SỞ CẦU GIẤY</div>
+        <div class="distance-text">GẦN KHÔNG GIAN CÔNG CỘNG</div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const vars = (window.__hyperframes && typeof window.__hyperframes.getVariables === "function")
+      ? window.__hyperframes.getVariables()
+      : {};
+
+    const landmark = vars.landmark || "CƠ SỞ CẦU GIẤY";
+    const distance = vars.distance || "GẦN KHÔNG GIAN CÔNG CỘNG";
+
+    const lmEl = document.querySelector(".landmark-text");
+    const distEl = document.querySelector(".distance-text");
+
+    if (lmEl) lmEl.textContent = landmark;
+    if (distEl) distEl.textContent = distance;
+
+    window.__timelines = window.__timelines || {};
+    const tl = gsap.timeline({ paused: true });
+
+    tl.from(".pin-container", { y: -300, scaleY: 0.6, rotation: 15, duration: 0.55, ease: "bounce.out" })
+      .from(".pop-bubble-card", { scaleX: 0, opacity: 0, duration: 0.45, ease: "back.out(1.3)" }, 0.35)
+      .from(".landmark-text", { x: -20, opacity: 0, duration: 0.3, ease: "power2.out" }, 0.55)
+      .from(".distance-text", { x: -20, opacity: 0, duration: 0.3, ease: "power2.out" }, 0.63);
+
+    window.__timelines["location-tag"] = tl;
+  </script>
+</body>
+</html>

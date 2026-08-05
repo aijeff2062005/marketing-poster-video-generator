@@ -1,0 +1,19 @@
+{
+  "name": "Mẫu Vị Trí Modern",
+  "templatePath": "compositions/modern/location-tag/template.html",
+  "width": 1080,
+  "height": 600,
+  "hasBackground": false,
+  "format": "webm",
+  "duration": 3,
+  "variables": {
+    "city": "TP. THỦ ĐỨC",
+    "street": "KHU HỌC TẬP CHÍNH",
+    "label": "KHUÔN VIÊN CHÍNH"
+  },
+  "sound": {
+    "src": "assets/sounds/pop_sound.mp3",
+    "start": 0.1,
+    "duration": 0.8
+  }
+}

@@ -1,0 +1,18 @@
+{
+  "name": "Mẫu Khu Vực Minimalist",
+  "templatePath": "compositions/minimalist/direction-badge/template.html",
+  "width": 1080,
+  "height": 600,
+  "hasBackground": false,
+  "format": "webm",
+  "duration": 5,
+  "variables": {
+    "direction": "KHU TỰ HỌC",
+    "label": "KHU TỰ HỌC"
+  },
+  "sound": {
+    "src": "assets/sounds/pop_sound.mp3",
+    "start": 0.1,
+    "duration": 0.8
+  }
+}

@@ -1,0 +1,19 @@
+{
+  "name": "Mẫu Vị Trí Luxury",
+  "templatePath": "compositions/luxury/location-tag/template.html",
+  "width": 1080,
+  "height": 600,
+  "hasBackground": false,
+  "format": "webm",
+  "duration": 5,
+  "variables": {
+    "city": "CAMPUS PHÍA ĐÔNG",
+    "street": "KHU HỌC TẬP",
+    "label": "VỊ TRÍ CAMPUS"
+  },
+  "sound": {
+    "src": "assets/sounds/pop_sound.mp3",
+    "start": 0.1,
+    "duration": 0.8
+  }
+}

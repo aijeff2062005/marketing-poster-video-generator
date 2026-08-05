@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="vi" data-composition-variables='[{"id":"line1","type":"string","label":"Dòng 1","default":"CAMPUS"},{"id":"line2","type":"string","label":"Dòng 2","default":"HIỆN ĐẠI"},{"id":"line3","type":"string","label":"Dòng 3","default":"HỌC TẬP"},{"id":"line4","type":"string","label":"Dòng 4","default":"TRẢI NGHIỆM"}]'>
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=1080, height=600">
+  <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@800;900&display=swap" rel="stylesheet">
+  <script src="https://cdn.jsdelivr.net/npm/gsap@3.14.2/dist/gsap.min.js"></script>
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    html, body { width: 1080px; height: 600px; overflow: hidden; background: transparent; font-family: 'Be Vietnam Pro', sans-serif; }
+    .composition-wrapper { position: absolute; top: 50%; left: 50%; width: 100%; transform: translate(-50%, -50%) rotate(-2deg); display: flex; flex-direction: column; align-items: center; gap: 8px; }
+    .box-text { font-size: 55px; font-weight: 900; font-style: italic; line-height: 1.35; text-transform: uppercase; letter-spacing: 2px; white-space: nowrap; }
+    .line-1 { background: linear-gradient(135deg, #a855f7 0%, #ec4899 100%); color: #fff; padding: 10px 30px; margin-right: 150px; border-radius: 20px; border: 3px solid #ffffff; box-shadow: 0 10px 20px rgba(236,72,153,0.3); }
+    .line-2 { background: linear-gradient(135deg, #ec4899 0%, #f97316 100%); color: #fff; padding: 12px 35px; font-size: 80px; margin-top: -5px; border-radius: 24px; border: 3px solid #ffffff; box-shadow: 0 12px 24px rgba(249,115,22,0.3); }
+    .layered-text { position: relative; font-size: 110px; font-weight: 900; font-style: italic; line-height: 1.35; text-transform: uppercase; display: inline-block; z-index: 1; letter-spacing: 3px; margin-top: -5px; white-space: nowrap; }
+    .layered-text .fill-layer { position: relative; z-index: 3; -webkit-text-stroke: 2px #ffffff; paint-order: stroke fill; white-space: nowrap; display: inline-block; }
+    .layered-text .fill-green { color: #ffe600; }
+    .layered-text .fill-white { color: #ffffff; }
+    .layered-text .outline-layer { position: absolute; left: 0; top: 0; z-index: 2; color: #ffffff; -webkit-text-stroke: 8px #ffffff; white-space: nowrap; display: inline-block; }
+    .layered-text .shadow-layer { position: absolute; left: 6px; top: 8px; z-index: 1; color: #ec4899; -webkit-text-stroke: 12px #ec4899; white-space: nowrap; display: inline-block; }
+  </style>
+</head>
+<body>
+  <div id="root" data-composition-id="campus-summary" data-start="0" data-duration="10" data-width="1080" data-height="600">
+    <div id="campus-summary-wrapper" class="composition-wrapper clip" data-start="0" data-duration="10" data-track-index="1">
+      <div class="box-text line-1"><span class="text-content">CAMPUS</span></div>
+      <div class="box-text line-2"><span class="text-content">HIỆN ĐẠI</span></div>
+      <div class="layered-text line-3">
+        <span class="shadow-layer">HỌC TẬP</span>
+        <span class="outline-layer">HỌC TẬP</span>
+        <span class="fill-layer fill-green">HỌC TẬP</span>
+      </div>
+      <div class="layered-text line-4">
+        <span class="shadow-layer">TRẢI NGHIỆM</span>
+        <span class="outline-layer">TRẢI NGHIỆM</span>
+        <span class="fill-layer fill-white">TRẢI NGHIỆM</span>
+      </div>
+    </div>
+  </div>
+  <script>
+    const vars = (window.__hyperframes && typeof window.__hyperframes.getVariables === "function") ? window.__hyperframes.getVariables() : {};
+    document.querySelector(".line-1 .text-content").textContent = vars.line1 || "CAMPUS";
+    document.querySelector(".line-2 .text-content").textContent = vars.line2 || "HIỆN ĐẠI";
+    document.querySelectorAll(".line-3 span").forEach(el => el.textContent = vars.line3 || "HỌC TẬP");
+    document.querySelectorAll(".line-4 span").forEach(el => el.textContent = vars.line4 || "TRẢI NGHIỆM");
+    window.__timelines = window.__timelines || {};
+    const tl = gsap.timeline({ paused: true });
+    tl.from(".line-1", { x: -800, rotation: -10, opacity: 0, duration: 0.8, ease: "elastic.out(1, 0.75)" }, 0.1)
+      .from(".line-2", { x: 800, rotation: 10, opacity: 0, duration: 0.8, ease: "elastic.out(1, 0.75)" }, 0.3)
+      .from([".line-3 .outline-layer", ".line-3 .shadow-layer"], { x: -1000, rotation: -8, opacity: 0, duration: 0.8, ease: "elastic.out(1, 0.7)" }, 0.5)
+      .from([".line-4 .outline-layer", ".line-4 .shadow-layer"], { x: 1000, rotation: 8, opacity: 0, duration: 0.8, ease: "elastic.out(1, 0.7)" }, 0.7)
+      .from(".line-1 .text-content", { scale: 0, opacity: 0, duration: 0.5, ease: "back.out(1.7)" }, 0.8)
+      .from(".line-2 .text-content", { scale: 0, opacity: 0, duration: 0.5, ease: "back.out(1.7)" }, 1.0)
+      .from(".line-3 .fill-layer", { scale: 0, opacity: 0, duration: 0.5, ease: "back.out(1.7)" }, 1.2)
+      .from(".line-4 .fill-layer", { scale: 0, opacity: 0, duration: 0.5, ease: "back.out(1.7)" }, 1.4);
+    window.__timelines["campus-summary"] = tl;
+  </script>
+</body>
+</html>

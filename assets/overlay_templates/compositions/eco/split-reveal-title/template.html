@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="vi" data-composition-variables='[{"id":"title","type":"string","label":"Tiêu đề","default":"CAMPUS SINH THÁI"},{"id":"subtitle","type":"string","label":"Tiêu đề phụ","default":"KHÔNG GIAN XANH MÁT"}]'>
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=1080, height=600">
+  <link href="https://fonts.googleapis.com/css2?family=Lora:ital,wght@0,700;0,900;1,700&family=Quicksand:wght@500;700&display=swap" rel="stylesheet">
+  <script src="https://cdn.jsdelivr.net/npm/gsap@3.14.2/dist/gsap.min.js"></script>
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    html, body {
+      width: 1080px;
+      height: 600px;
+      overflow: hidden;
+      background: transparent;
+      font-family: 'Quicksand', sans-serif;
+    }
+
+    .composition-wrapper {
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      width: 100%;
+      height: 100%;
+    }
+
+    .eco-title-box {
+      border: 2px solid rgba(34, 197, 94, 0.5);
+      padding: 40px 75px;
+      background: rgba(240, 253, 244, 0.92);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      box-shadow: 0 25px 55px rgba(0, 0, 0, 0.15),
+                  0 0 25px rgba(34, 197, 94, 0.1);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      border-radius: 35px;
+      transform-origin: center center;
+    }
+
+    .eco-leaf-line {
+      width: 80px;
+      height: 2px;
+      background: #16a34a;
+      margin: 18px 0;
+      border-radius: 1px;
+    }
+
+    .title-text {
+      font-family: 'Lora', serif;
+      font-size: 78px;
+      font-weight: 900;
+      color: #166534;
+      text-transform: uppercase;
+      line-height: 1.1;
+      letter-spacing: 1px;
+      background: linear-gradient(135deg, #166534 50%, #15803d 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      text-align: center;
+    }
+
+    .subtitle-text {
+      font-size: 22px;
+      color: #15803d;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 8px;
+      text-align: center;
+    }
+  </style>
+</head>
+<body>
+  <div id="root" data-composition-id="split-reveal-title" data-start="0" data-duration="5" data-width="1080" data-height="600">
+    <div class="composition-wrapper">
+      <div class="eco-title-box">
+        <div class="subtitle-text">KHÔNG GIAN XANH MÁT</div>
+        <div class="eco-leaf-line"></div>
+        <div class="title-text">CAMPUS SINH THÁI</div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const vars = (window.__hyperframes && typeof window.__hyperframes.getVariables === "function") 
+      ? window.__hyperframes.getVariables() 
+      : {};
+
+    const title = vars.title || "CAMPUS SINH THÁI";
+    const subtitle = vars.subtitle || "KHÔNG GIAN XANH MÁT";
+
+    const titleEl = document.querySelector(".title-text");
+    const subEl = document.querySelector(".subtitle-text");
+
+    if (titleEl) titleEl.textContent = title;
+    if (subEl) subEl.textContent = subtitle;
+
+    window.__timelines = window.__timelines || {};
+    const tl = gsap.timeline({ paused: true });
+
+    tl.from(".eco-title-box", { scale: 0.9, opacity: 0, duration: 0.75, ease: "power3.out" })
+      .from(".eco-leaf-line", { width: 0, duration: 0.5, ease: "power2.inOut" }, 0.3)
+      .from(".subtitle-text", { y: -12, opacity: 0, duration: 0.45, ease: "power2.out" }, 0.35)
+      .from(".title-text", { y: 15, opacity: 0, duration: 0.6, ease: "power2.out" }, 0.45);
+
+    window.__timelines["split-reveal-title"] = tl;
+  </script>
+</body>
+</html>

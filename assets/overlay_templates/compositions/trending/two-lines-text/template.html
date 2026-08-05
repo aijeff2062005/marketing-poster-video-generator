@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html lang="vi" data-composition-variables='[{"id":"line1","type":"string","label":"Dòng 1","default":"CAMPUS NỔI BẬT"},{"id":"line2","type":"string","label":"Dòng 2","default":"KHÔNG GIAN 150M²"}]'>
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=1080, height=600">
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:ital,wght@0,800;1,800&display=swap" rel="stylesheet">
+  <script src="https://cdn.jsdelivr.net/npm/gsap@3.14.2/dist/gsap.min.js"></script>
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    html, body {
+      width: 1080px; height: 600px;
+      overflow: hidden;
+      background: transparent;
+      font-family: 'Plus Jakarta Sans', sans-serif;
+    }
+    
+    .composition-wrapper {
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%) rotate(-4deg);
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 15px;
+    }
+
+    .line-1-container {
+      position: relative;
+      font-size: 115px;
+      font-weight: 800;
+      font-style: italic;
+      line-height: 0.95;
+      text-transform: uppercase;
+      display: inline-block;
+      white-space: nowrap;
+      letter-spacing: 1px;
+    }
+
+    .line-1-container .outline-layer {
+      color: #000;
+      -webkit-text-stroke: 20px #000;
+      display: inline-block;
+    }
+
+    .line-1-container .fill-layer {
+      position: absolute;
+      left: 0;
+      top: 0;
+      color: #00f0ff; /* Cyberpunk Cyan */
+      display: inline-block;
+      z-index: 2;
+      text-shadow: 0 0 15px rgba(0, 240, 255, 0.6);
+    }
+
+    .line-2-box {
+      background: linear-gradient(135deg, #ff007f 0%, #7928ca 100%);
+      padding: 12px 35px 12px 30px;
+      display: inline-block;
+      transform-origin: left center;
+      white-space: nowrap;
+      border-radius: 12px;
+      box-shadow: 0 10px 30px rgba(255, 0, 127, 0.4), 0 0 15px rgba(121, 40, 202, 0.3);
+      border: 2px solid rgba(255, 255, 255, 0.2);
+    }
+
+    .line-2-text {
+      font-size: 80px;
+      font-weight: 800;
+      font-style: italic;
+      color: #ffffff;
+      text-transform: uppercase;
+      line-height: 1;
+      letter-spacing: 1px;
+      display: inline-block;
+    }
+  </style>
+</head>
+<body>
+  <div id="root" data-composition-id="two-lines-text" data-start="0" data-duration="5" data-width="1080" data-height="600">
+    <div id="two-lines-text-wrapper" class="composition-wrapper clip" data-start="0" data-duration="5" data-track-index="1">
+      <div class="line-1-container">
+        <span class="outline-layer">CAMPUS NỔI BẬT</span>
+        <span class="fill-layer">CAMPUS NỔI BẬT</span>
+      </div>
+      
+      <div class="line-2-box">
+        <span class="line-2-text">KHÔNG GIAN 150M²</span>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const vars = (window.__hyperframes && typeof window.__hyperframes.getVariables === "function") 
+      ? window.__hyperframes.getVariables() 
+      : {};
+
+    const txt1 = vars.line1 || "CAMPUS NỔI BẬT";
+    const txt2 = vars.line2 || "KHÔNG GIAN 150M²";
+
+    const el1s = document.querySelectorAll(".line-1-container span");
+    const el2 = document.querySelector(".line-2-text");
+
+    if (el1s.length > 0) {
+      el1s.forEach(el => el.textContent = txt1);
+    }
+    if (el2) {
+      el2.textContent = txt2;
+    }
+
+    window.__timelines = window.__timelines || {};
+    const tl = gsap.timeline({ paused: true });
+    
+    tl
+      .from(".line-1-container .outline-layer", { x: -800, opacity: 0, duration: 0.25, ease: "back.out(1.2)" }, 0.05)
+      .from(".line-2-box", { scaleX: 0, opacity: 0, duration: 0.25, ease: "power3.out" }, 0.15)
+      .from(".line-1-container .fill-layer", { scale: 0, opacity: 0, duration: 0.15, ease: "back.out(1.7)" }, 0.25)
+      .from(".line-2-text", { y: 100, opacity: 0, duration: 0.15, ease: "back.out(1.5)" }, 0.3);
+      
+    window.__timelines["two-lines-text"] = tl;
+  </script>
+</body>
+</html>

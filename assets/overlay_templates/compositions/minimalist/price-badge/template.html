@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="vi" data-composition-variables='[{"id":"price","type":"string","label":"Mức hỗ trợ","default":"3.2"},{"id":"unit","type":"string","label":"Đơn vị","default":"%"},{"id":"label","type":"string","label":"Nhãn phụ","default":"HỌC BỔNG CÔNG BỐ"}]'>
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=1080, height=600">
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;700;800&display=swap" rel="stylesheet">
+  <script src="https://cdn.jsdelivr.net/npm/gsap@3.14.2/dist/gsap.min.js"></script>
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    html, body {
+      width: 1080px;
+      height: 600px;
+      overflow: hidden;
+      background: transparent;
+      font-family: 'Plus Jakarta Sans', sans-serif;
+    }
+
+    .composition-wrapper {
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      width: 100%;
+      height: 100%;
+    }
+
+    .minimalist-badge-card {
+      background: rgba(255, 255, 255, 0.95);
+      border: 2px solid #111111;
+      border-radius: 0px;
+      padding: 48px 82px;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.08);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 10px;
+      transform-origin: center center;
+    }
+
+    .badge-label {
+      font-size: 28px;
+      color: #4b5563;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 4px;
+    }
+
+    .price-row {
+      display: flex;
+      align-items: baseline;
+      gap: 16px;
+    }
+
+    .price-value {
+      font-size: 165px;
+      font-weight: 800;
+      color: #111111;
+      line-height: 1;
+    }
+
+    .price-unit {
+      font-size: 75px;
+      font-weight: 700;
+      color: #111111;
+      line-height: 1;
+      opacity: 0.9;
+    }
+  </style>
+</head>
+<body>
+  <div id="root" data-composition-id="price-badge" data-start="0" data-duration="5" data-width="1080" data-height="600">
+    <div class="composition-wrapper">
+      <div class="minimalist-badge-card">
+        <div class="badge-label">HỌC BỔNG CÔNG BỐ</div>
+        <div class="price-row">
+          <div class="price-value">3.2</div>
+          <div class="price-unit">%</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const vars = (window.__hyperframes && typeof window.__hyperframes.getVariables === "function") 
+      ? window.__hyperframes.getVariables() 
+      : {};
+
+    const price = vars.price || "3.2";
+    const unit = vars.unit || "%";
+    const label = vars.label || "HỌC BỔNG CÔNG BỐ";
+
+    const labelEl = document.querySelector(".badge-label");
+    const priceEl = document.querySelector(".price-value");
+    const unitEl = document.querySelector(".price-unit");
+
+    if (labelEl) labelEl.textContent = label;
+    if (priceEl) priceEl.textContent = price;
+    if (unitEl) unitEl.textContent = unit;
+
+    window.__timelines = window.__timelines || {};
+    const tl = gsap.timeline({ paused: true });
+
+    tl.from(".minimalist-badge-card", { scale: 0.95, opacity: 0, duration: 0.6, ease: "power2.out" })
+      .from(".badge-label", { y: -10, opacity: 0, duration: 0.35, ease: "power2.out" }, 0.2)
+      .from(".price-row", { y: 10, opacity: 0, duration: 0.4, ease: "power2.out" }, 0.3);
+
+    window.__timelines["price-badge"] = tl;
+  </script>
+</body>
+</html>

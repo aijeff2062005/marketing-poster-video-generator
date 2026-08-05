@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html lang="vi" data-composition-variables='[{"id":"city","type":"string","label":"Cơ sở/Thành phố","default":"CAMPUS THỦ ĐỨC"},{"id":"street","type":"string","label":"Tên khu vực","default":"KHUÔN VIÊN XANH"},{"id":"label","type":"string","label":"Nhãn","default":"CAMPUS XANH"}]'>
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=1080, height=600">
+  <link href="https://fonts.googleapis.com/css2?family=Lora:ital,wght@0,700;0,900&family=Quicksand:wght@500;600;700&display=swap" rel="stylesheet">
+  <script src="https://cdn.jsdelivr.net/npm/gsap@3.14.2/dist/gsap.min.js"></script>
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    html, body {
+      width: 1080px;
+      height: 600px;
+      overflow: hidden;
+      background: transparent;
+      font-family: 'Quicksand', sans-serif;
+    }
+
+    .composition-wrapper {
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      width: 100%;
+      height: 100%;
+    }
+
+    .eco-location-card {
+      background: rgba(240, 253, 244, 0.92);
+      backdrop-filter: blur(15px);
+      -webkit-backdrop-filter: blur(15px);
+      border: 2px solid rgba(34, 197, 94, 0.5);
+      border-radius: 30px;
+      padding: 42px 60px;
+      box-shadow: 0 25px 55px rgba(0, 0, 0, 0.15),
+                  0 0 25px rgba(34, 197, 94, 0.1);
+      display: flex;
+      align-items: center;
+      gap: 35px;
+      width: 950px;
+      transform-origin: left center;
+    }
+
+    .eco-pin-icon {
+      width: 110px;
+      height: 110px;
+      background: linear-gradient(135deg, #86efac, #15803d);
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 0 15px rgba(134, 239, 172, 0.4);
+    }
+
+    .eco-pin-icon svg {
+      width: 52px;
+      height: 52px;
+      fill: #ffffff;
+    }
+
+    .text-content {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .tag-label {
+      font-size: 24px;
+      color: #15803d;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 4px;
+    }
+
+    .street-name {
+      font-family: 'Lora', serif;
+      font-size: 56px;
+      font-weight: 900;
+      color: #166534;
+      line-height: 1.1;
+    }
+
+    .city-name {
+      font-size: 32px;
+      color: #374151;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 2px;
+    }
+  </style>
+</head>
+<body>
+  <div id="root" data-composition-id="location-tag" data-start="0" data-duration="5" data-width="1080" data-height="600">
+    <div class="composition-wrapper">
+      <div class="eco-location-card">
+        <div class="eco-pin-icon">
+          <svg viewBox="0 0 24 24">
+            <path d="M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7zm0 9.5c-1.38 0-2.5-1.12-2.5-2.5s1.12-2.5 2.5-2.5 2.5 1.12 2.5 2.5-1.12 2.5-2.5 2.5z"/>
+          </svg>
+        </div>
+        <div class="text-content">
+          <div class="tag-label">CAMPUS XANH</div>
+          <div class="street-name">KHUÔN VIÊN XANH</div>
+          <div class="city-name">CAMPUS THỦ ĐỨC</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const vars = (window.__hyperframes && typeof window.__hyperframes.getVariables === "function") 
+      ? window.__hyperframes.getVariables() 
+      : {};
+
+    const city = vars.city || "CAMPUS THỦ ĐỨC";
+    const street = vars.street || "KHUÔN VIÊN XANH";
+    const label = vars.label || "CAMPUS XANH";
+
+    const labelEl = document.querySelector(".tag-label");
+    const streetEl = document.querySelector(".street-name");
+    const cityEl = document.querySelector(".city-name");
+
+    if (labelEl) labelEl.textContent = label;
+    if (streetEl) streetEl.textContent = street;
+    if (cityEl) cityEl.textContent = city;
+
+    window.__timelines = window.__timelines || {};
+    const tl = gsap.timeline({ paused: true });
+
+    tl.from(".eco-location-card", { x: -150, opacity: 0, duration: 0.7, ease: "power3.out" })
+      .from(".eco-pin-icon", { scale: 0, rotation: -30, duration: 0.45, ease: "back.out(1.4)" }, 0.25)
+      .from(".text-content", { x: 20, opacity: 0, duration: 0.4, ease: "power2.out" }, 0.35);
+
+    window.__timelines["location-tag"] = tl;
+  </script>
+</body>
+</html>

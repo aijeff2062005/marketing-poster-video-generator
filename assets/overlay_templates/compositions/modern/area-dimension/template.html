@@ -1,0 +1,175 @@
+<!DOCTYPE html>
+<html lang="vi" data-composition-variables='[{"id":"area","type":"string","label":"Diện tích","default":"320"},{"id":"length","type":"string","label":"Chiều dài","default":"20"},{"id":"width","type":"string","label":"Chiều rộng","default":"16"},{"id":"label","type":"string","label":"Nhãn","default":"DIỆN TÍCH SỬ DỤNG"}]'>
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=1080, height=600">
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;700;900&display=swap" rel="stylesheet">
+  <script src="https://cdn.jsdelivr.net/npm/gsap@3.14.2/dist/gsap.min.js"></script>
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    html, body {
+      width: 1080px;
+      height: 600px;
+      overflow: hidden;
+      background: transparent;
+      font-family: 'Outfit', sans-serif;
+    }
+
+    .composition-wrapper {
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      width: 100%;
+      height: 100%;
+    }
+
+    .area-card {
+      background: rgba(240, 249, 255, 0.95);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border: 2px solid rgba(168, 85, 247, 0.5);
+      border-radius: 24px;
+      padding: 35px 50px;
+      box-shadow: 0 25px 60px rgba(168, 85, 247, 0.15);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      width: 700px;
+      transform-origin: center center;
+    }
+
+    .card-label {
+      font-size: 24px;
+      color: #0891b2;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 5px;
+      margin-bottom: 20px;
+    }
+
+    .data-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      width: 100%;
+      border-top: 1px solid rgba(15, 23, 42, 0.08);
+      padding-top: 20px;
+    }
+
+    .area-block {
+      flex: 1.2;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      border-right: 1px solid rgba(15, 23, 42, 0.08);
+    }
+
+    .dimension-block {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 5px;
+    }
+
+    .area-value-row {
+      display: flex;
+      align-items: baseline;
+      gap: 5px;
+    }
+
+    .area-value {
+      font-size: 80px;
+      font-weight: 900;
+      color: #0f172a;
+      line-height: 1;
+    }
+
+    .area-unit {
+      font-size: 32px;
+      font-weight: 700;
+      color: #7c3aed;
+    }
+
+    .dimension-label {
+      font-size: 16px;
+      color: #64748b;
+      font-weight: 500;
+      text-transform: uppercase;
+      letter-spacing: 1.5px;
+    }
+
+    .dimension-value {
+      font-size: 40px;
+      font-weight: 700;
+      color: #0f172a;
+      line-height: 1;
+    }
+  </style>
+</head>
+<body>
+  <div id="root" data-composition-id="area-dimension" data-start="0" data-duration="5" data-width="1080" data-height="600">
+    <div class="composition-wrapper">
+      <div class="area-card">
+        <div class="card-label">DIỆN TÍCH SỬ DỤNG</div>
+        <div class="data-row">
+          <div class="area-block">
+            <div class="area-value-row">
+              <div class="area-value">320</div>
+              <div class="area-unit">m²</div>
+            </div>
+          </div>
+          <div class="dimension-block">
+            <span class="dimension-label">Kích thước</span>
+            <div class="dimension-value">20m × 16m</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const vars = (window.__hyperframes && typeof window.__hyperframes.getVariables === "function") 
+      ? window.__hyperframes.getVariables() 
+      : {};
+
+    const normalizeArea = (value) => {
+      const text = String(value || "").toUpperCase().trim();
+      const cleaned = text
+        .replace(/M²/g, "")
+        .replace(/M2/g, "")
+        .replace(/M\b/g, "")
+        .replace(/\s+/g, " ")
+        .trim();
+      return cleaned || "320";
+    };
+
+    const area = normalizeArea(vars.area || "320");
+    const length = vars.length || "20";
+    const width = vars.width || "16";
+    const label = vars.label || "DIỆN TÍCH SỬ DỤNG";
+
+    const labelEl = document.querySelector(".card-label");
+    const areaEl = document.querySelector(".area-value");
+    const dimEl = document.querySelector(".dimension-value");
+
+    if (labelEl) labelEl.textContent = label;
+    if (areaEl) areaEl.textContent = area;
+    if (dimEl) dimEl.textContent = `${length}m × ${width}m`;
+
+    window.__timelines = window.__timelines || {};
+    const tl = gsap.timeline({ paused: true });
+
+    tl.from(".area-card", { scale: 0.8, opacity: 0, duration: 0.6, ease: "power3.out" })
+      .from(".card-label", { y: -15, opacity: 0, duration: 0.35, ease: "power2.out" }, 0.2)
+      .from(".area-block", { x: -30, opacity: 0, duration: 0.45, ease: "power2.out" }, 0.35)
+      .from(".dimension-block", { x: 30, opacity: 0, duration: 0.45, ease: "power2.out" }, 0.35);
+
+    window.__timelines["area-dimension"] = tl;
+  </script>
+</body>
+</html>

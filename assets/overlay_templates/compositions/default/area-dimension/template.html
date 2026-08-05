@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html lang="en" data-composition-variables='[{"id":"dimension","type":"string","label":"Kích thước","default":"8 x 20M"},{"id":"area","type":"string","label":"Diện tích","default":"160M²"},{"id":"label","type":"string","label":"Nhãn","default":"DIỆN TÍCH PHÒNG"}]'>
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=1080, height=600">
+  <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:ital,wght@0,900;1,900&display=swap" rel="stylesheet">
+  <script src="https://cdn.jsdelivr.net/npm/gsap@3.14.2/dist/gsap.min.js"></script>
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    html, body {
+      width: 1080px;
+      height: 600px;
+      overflow: hidden;
+      background: transparent;
+      font-family: 'Be Vietnam Pro', sans-serif;
+    }
+
+    .composition-wrapper {
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      width: 100%;
+      height: 100%;
+    }
+
+    .container-box {
+      position: relative;
+      width: 700px;
+      height: 300px;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      background: rgba(10, 20, 30, 0.8);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      border-radius: 16px;
+      gap: 15px;
+      box-shadow: 0 30px 60px rgba(0,0,0,0.6);
+    }
+
+    .border-svg {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+    }
+
+    .border-rect {
+      stroke-dasharray: 2000;
+      stroke-dashoffset: 2000;
+      filter: drop-shadow(0 0 8px rgba(0, 229, 255, 0.6));
+    }
+
+    .area-label {
+      font-size: 26px;
+      color: #00e5ff;
+      letter-spacing: 6px;
+      text-transform: uppercase;
+      opacity: 0.9;
+    }
+
+    .info-row {
+      display: flex;
+      align-items: center;
+      gap: 30px;
+    }
+
+    .dimension-text {
+      font-size: 70px;
+      color: #ffffff;
+      font-weight: 900;
+    }
+
+    .divider {
+      width: 4px;
+      height: 70px;
+      background: #00e5ff;
+      border-radius: 2px;
+      box-shadow: 0 0 10px rgba(0, 229, 255, 0.8);
+    }
+
+    .area-text {
+      font-size: 85px;
+      color: #ffffff;
+      font-weight: 900;
+      text-shadow: 0 4px 15px rgba(0, 0, 0, 0.5);
+    }
+  </style>
+</head>
+<body>
+  <div id="root" data-composition-id="area-dimension" data-start="0" data-duration="5" data-width="1080" data-height="600">
+    <div class="composition-wrapper">
+      <div class="container-box">
+        <svg class="border-svg" viewBox="0 0 700 300">
+          <rect class="border-rect" x="4" y="4" width="692" height="292" rx="16" fill="none" stroke="#00e5ff" stroke-width="8" />
+        </svg>
+        <div class="area-label">DIỆN TÍCH PHÒNG</div>
+        <div class="info-row">
+          <div class="dimension-text">8 x 20M</div>
+          <div class="divider"></div>
+          <div class="area-text">160M²</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const vars = (window.__hyperframes && typeof window.__hyperframes.getVariables === "function") 
+      ? window.__hyperframes.getVariables() 
+      : {};
+
+    const normalizeArea = (value) => {
+      const text = String(value || "").toUpperCase().trim();
+      const cleaned = text
+        .replace(/M²/g, "")
+        .replace(/M2/g, "")
+        .replace(/M\b/g, "")
+        .replace(/\s+/g, " ")
+        .trim();
+      return cleaned || "160";
+    };
+
+    const dimension = vars.dimension || "8 x 20M";
+    const area = normalizeArea(vars.area || "160M²");
+    const label = vars.label || "DIỆN TÍCH PHÒNG";
+
+    const labelEl = document.querySelector(".area-label");
+    const dimEl = document.querySelector(".dimension-text");
+    const areaEl = document.querySelector(".area-text");
+
+    if (labelEl) labelEl.textContent = label;
+    if (dimEl) dimEl.textContent = dimension;
+    if (areaEl) areaEl.textContent = area;
+
+    window.__timelines = window.__timelines || {};
+    const tl = gsap.timeline({ paused: true });
+
+    tl.to(".border-rect", { strokeDashoffset: 0, duration: 0.7, ease: "power2.inOut" })
+      .from(".area-label", { y: -20, opacity: 0, duration: 0.3, ease: "power2.out" }, 0.4)
+      .from(".dimension-text", { x: -30, opacity: 0, duration: 0.3, ease: "power2.out" }, 0.5)
+      .from(".divider", { scaleY: 0, duration: 0.25, ease: "power2.out" }, 0.55)
+      .from(".area-text", { x: 30, opacity: 0, duration: 0.3, ease: "power2.out" }, 0.6);
+
+    window.__timelines["area-dimension"] = tl;
+  </script>
+</body>
+</html>

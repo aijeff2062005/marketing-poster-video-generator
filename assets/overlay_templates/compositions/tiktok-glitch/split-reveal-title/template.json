@@ -1,0 +1,18 @@
+{
+  "name": "Mẫu Tiêu Đề Cinematic (Tiktok Glitch)",
+  "templatePath": "compositions/tiktok-glitch/split-reveal-title/template.html",
+  "width": 1080,
+  "height": 600,
+  "hasBackground": false,
+  "format": "webm",
+  "duration": 5,
+  "variables": {
+    "title": "KHÁM PHÁ CAMPUS",
+    "subtitle": "BẮT ĐẦU KHÁM PHÁ"
+  },
+  "sound": {
+    "src": "assets/sounds/pop_sound.mp3",
+    "start": 0.1,
+    "duration": 0.95
+  }
+}

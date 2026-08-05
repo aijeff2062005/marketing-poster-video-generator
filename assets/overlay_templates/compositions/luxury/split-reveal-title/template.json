@@ -1,0 +1,18 @@
+{
+  "name": "Mẫu Tiêu Đề Luxury",
+  "templatePath": "compositions/luxury/split-reveal-title/template.html",
+  "width": 1080,
+  "height": 600,
+  "hasBackground": false,
+  "format": "webm",
+  "duration": 5,
+  "variables": {
+    "title": "CAMPUS VEN SÔNG",
+    "subtitle": "KHÔNG GIAN HIỆN ĐẠI"
+  },
+  "sound": {
+    "src": "assets/sounds/floraphonic-echo-pop-3-189794.mp3",
+    "start": 0.0,
+    "duration": 2.5
+  }
+}

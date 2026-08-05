@@ -1,0 +1,194 @@
+<!DOCTYPE html>
+<html lang="en" data-composition-variables='[{"id":"line1","type":"string","label":"Dòng 1","default":"CAMPUS"},{"id":"line2","type":"string","label":"Dòng 2","default":"HIỆN ĐẠI"},{"id":"line3","type":"string","label":"Dòng 3","default":"HỌC TẬP"},{"id":"line4","type":"string","label":"Dòng 4","default":"TRẢI NGHIỆM"}]'>
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=1080, height=600">
+  <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@800;900&display=swap" rel="stylesheet">
+  <script src="https://cdn.jsdelivr.net/npm/gsap@3.14.2/dist/gsap.min.js"></script>
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    html, body { 
+      width: 1080px; height: 600px; 
+      overflow: hidden; 
+      background: transparent;
+      font-family: 'Be Vietnam Pro', sans-serif;
+    }
+    
+    .composition-wrapper {
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      width: 100%;
+      transform: translate(-50%, -50%) rotate(-3deg);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 5px;
+    }
+
+    .box-text {
+      font-size: 55px;
+      font-weight: 900;
+      font-style: italic;
+      line-height: 1;
+      text-transform: uppercase;
+      letter-spacing: 2px;
+      white-space: nowrap;
+    }
+
+    .line-1 {
+      background: #ffeb3b; /* Vàng tươi */
+      color: #000;
+      padding: 10px 30px 8px 30px;
+      margin-right: 150px; /* Thụt lề sang trái thích hợp màn hình dọc */
+    }
+
+    .line-2 {
+      background: #000;
+      color: #fff;
+      padding: 12px 35px 8px 35px;
+      font-size: 80px;
+      margin-top: -8px; /* Chồng lấp nhẹ lên dòng trên */
+      white-space: nowrap;
+    }
+
+    .layered-text {
+      position: relative;
+      font-size: 110px; /* Phù hợp với màn hình dọc điện thoại */
+      font-weight: 1000;
+      font-style: bold italic;
+      line-height: 1.1;
+      text-transform: uppercase;
+      display: inline-block;
+      z-index: 1;
+      letter-spacing: 3px; /* Tăng khoảng cách chữ vừa phải */
+      margin-top: -5px;
+      white-space: nowrap; /* Bắt buộc không xuống hàng để tránh lệch bóng 3D */
+    }
+
+    /* Lớp chữ nội dung trên cùng (định hình kích thước của block cha) */
+    .layered-text .fill-layer {
+      position: relative;
+      z-index: 3;
+      -webkit-text-stroke: 3px #000; /* Viền đen mỏng sát chữ */
+      paint-order: stroke fill;
+      white-space: nowrap;
+      display: inline-block;
+    }
+
+    .layered-text .fill-green {
+      color: #4ade80; /* Xanh lá neon */
+    }
+
+    .layered-text .fill-white {
+      color: #ffffff; /* Trắng */
+    }
+
+    /* Lớp viền trắng dày ở giữa (định vị tuyệt đối theo chữ gốc) */
+    .layered-text .outline-layer {
+      position: absolute;
+      left: 0;
+      top: 0;
+      z-index: 2;
+      color: #fff;
+      -webkit-text-stroke: 10px #fff; 
+      white-space: nowrap;
+      display: inline-block;
+    }
+
+    /* Lớp đổ bóng viền đen dày nhất ở dưới cùng (định vị tuyệt đối lệch tạo 3D) */
+    .layered-text .shadow-layer {
+      position: absolute;
+      left: 6px; /* Đẩy lệch shadow vừa phải */
+      top: 8px;
+      z-index: 1;
+      color: #000;
+      -webkit-text-stroke: 18px #000;
+      white-space: nowrap;
+      display: inline-block;
+    }
+  </style>
+</head>
+<body>
+  <div id="root" data-composition-id="campus-summary" data-start="0" data-duration="10" data-width="1080" data-height="600">
+    
+    <!-- Element bắt buộc phải có class="clip" và khai báo thời gian theo chuẩn Hyperframes -->
+    <div id="campus-summary-wrapper" class="composition-wrapper clip" data-start="0" data-duration="10" data-track-index="1">
+      
+      <!-- Hộp nền và nội dung chữ CAMPUS tách biệt hoạt ảnh -->
+      <div class="box-text line-1">
+        <span class="text-content">CAMPUS</span>
+      </div>
+      
+      <!-- Hộp nền và nội dung chữ HIỆN ĐẠI tách biệt hoạt ảnh -->
+      <div class="box-text line-2">
+        <span class="text-content">HIỆN ĐẠI</span>
+      </div>
+      
+      <!-- Dòng 3D HỌC TẬP tách biệt viền/bóng với lõi chữ xanh -->
+      <div class="layered-text line-3">
+        <span class="shadow-layer">HỌC TẬP</span>
+        <span class="outline-layer">HỌC TẬP</span>
+        <span class="fill-layer fill-green">HỌC TẬP</span>
+      </div>
+      
+      <!-- Dòng 3D TRẢI NGHIỆM tách biệt viền/bóng với lõi chữ trắng -->
+      <div class="layered-text line-4">
+        <span class="shadow-layer">TRẢI NGHIỆM</span>
+        <span class="outline-layer">TRẢI NGHIỆM</span>
+        <span class="fill-layer fill-white">TRẢI NGHIỆM</span>
+      </div>
+      
+    </div>
+    
+  </div>
+
+  <script>
+    // Đăng ký và lấy các biến động từ runtime của Hyperframes
+    const vars = (window.__hyperframes && typeof window.__hyperframes.getVariables === "function") 
+      ? window.__hyperframes.getVariables() 
+      : {};
+
+    const txt1 = vars.line1 || "CAMPUS";
+    const txt2 = vars.line2 || "HIỆN ĐẠI";
+    const txt3 = vars.line3 || "HỌC TẬP";
+    const txt4 = vars.line4 || "TRẢI NGHIỆM";
+
+    // Cập nhật nội dung văn bản động vào DOM trước khi chạy hoạt ảnh (với kiểm tra an toàn)
+    const el1 = document.querySelector(".line-1 .text-content");
+    const el2 = document.querySelector(".line-2 .text-content");
+    const el3s = document.querySelectorAll(".line-3 span");
+    const el4s = document.querySelectorAll(".line-4 span");
+
+    if (el1) el1.textContent = txt1;
+    if (el2) el2.textContent = txt2;
+    if (el3s.length > 0) el3s.forEach(el => el.textContent = txt3);
+    if (el4s.length > 0) el4s.forEach(el => el.textContent = txt4);
+
+    // Đăng ký timeline cho Hyperframes
+    window.__timelines = window.__timelines || {};
+    const tl = gsap.timeline({ paused: true });
+
+    // Quy trình hoạt ảnh chuyên nghiệp: Nền/Viền xuất hiện trước -> Chữ nội dung pop-in sau
+    tl
+      // Bước 1: Cho các hộp nền (line-1, line-2) và viền/bóng (line-3, line-4) trượt từ 2 bên vào trước
+      .from(".line-1", { x: -800, rotation: -10, opacity: 0, duration: 0.8, ease: "back.out(1.2)" }, 0.1)
+      .from(".line-2", { x: 800, rotation: 10, opacity: 0, duration: 0.8, ease: "back.out(1.2)" }, 0.3)
+      .from([".line-3 .outline-layer", ".line-3 .shadow-layer"], { x: -1000, rotation: -8, opacity: 0, duration: 0.8, ease: "back.out(1.2)" }, 0.5)
+      .from([".line-4 .outline-layer", ".line-4 .shadow-layer"], { x: 1000, rotation: 8, opacity: 0, duration: 0.8, ease: "back.out(1.2)" }, 0.7)
+      
+      // Bước 2: Cho các nội dung chữ bên trong pop-in giật nảy cực kỳ đẹp mắt sau khi nền/viền đã yên vị
+      .from(".line-1 .text-content", { scale: 0, opacity: 0, duration: 0.5, ease: "back.out(1.7)" }, 0.8)
+      .from(".line-2 .text-content", { scale: 0, opacity: 0, duration: 0.5, ease: "back.out(1.7)" }, 1.0)
+      .from(".line-4 .fill-layer", { scale: 0, opacity: 0, duration: 0.5, ease: "back.out(1.7)" }, 1.4);
+
+    tl.from(".line-3 .fill-layer", { scale: 0, duration: 0.5, ease: "back.out(1.7)" }, 1.2);
+
+    tl.from(".line-3 .fill-layer", { opacity: 0, duration: 0.5, ease: "back.out(1.7)" }, 1.2);
+
+    tl.to(".line-3 .fill-layer", { keyframes: { "0%": { x: -9, y: -5 }, "70.6%": { x: 0, y: 0 }, "100%": { x: 0, y: 0 } }, duration: 1.7 }, 0);
+
+    window.__timelines["campus-summary"] = tl;
+  </script>
+</body>
+</html>

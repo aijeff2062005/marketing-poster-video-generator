@@ -1,0 +1,18 @@
+{
+  "name": "Mẫu Khu Vực Modern",
+  "templatePath": "compositions/modern/direction-badge/template.html",
+  "width": 1080,
+  "height": 600,
+  "hasBackground": false,
+  "format": "webm",
+  "duration": 5,
+  "variables": {
+    "direction": "KHUÔN VIÊN XANH",
+    "label": "KHU HỌC TẬP"
+  },
+  "sound": {
+    "src": "assets/sounds/pop_sound.mp3",
+    "start": 0.1,
+    "duration": 0.8
+  }
+}

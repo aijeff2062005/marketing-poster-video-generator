@@ -1,0 +1,178 @@
+<!DOCTYPE html>
+<html lang="vi" data-composition-variables='[{"id":"area","type":"string","label":"Diện tích","default":"350"},{"id":"length","type":"string","label":"Chiều dài","default":"25"},{"id":"width","type":"string","label":"Chiều rộng","default":"14"},{"id":"label","type":"string","label":"Nhãn","default":"DIỆN TÍCH KHU HỌC TẬP"}]'>
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=1080, height=600">
+  <link href="https://fonts.googleapis.com/css2?family=Lora:ital,wght@0,700;0,900&family=Quicksand:wght@500;600;700&display=swap" rel="stylesheet">
+  <script src="https://cdn.jsdelivr.net/npm/gsap@3.14.2/dist/gsap.min.js"></script>
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    html, body {
+      width: 1080px;
+      height: 600px;
+      overflow: hidden;
+      background: transparent;
+      font-family: 'Quicksand', sans-serif;
+    }
+
+    .composition-wrapper {
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      width: 100%;
+      height: 100%;
+    }
+
+    .eco-area-card {
+      background: rgba(240, 253, 244, 0.92);
+      backdrop-filter: blur(15px);
+      -webkit-backdrop-filter: blur(15px);
+      border: 2px solid rgba(34, 197, 94, 0.5);
+      border-radius: 30px;
+      padding: 35px 50px;
+      box-shadow: 0 25px 55px rgba(0, 0, 0, 0.15),
+                  0 0 25px rgba(34, 197, 94, 0.1);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      width: 720px;
+      transform-origin: center center;
+    }
+
+    .card-label {
+      font-size: 22px;
+      color: #15803d;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 4px;
+      margin-bottom: 20px;
+    }
+
+    .data-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      width: 100%;
+      border-top: 1px solid rgba(34, 197, 94, 0.3);
+      padding-top: 20px;
+    }
+
+    .area-block {
+      flex: 1.2;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      border-right: 1px solid rgba(34, 197, 94, 0.3);
+    }
+
+    .dimension-block {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 5px;
+    }
+
+    .area-value-row {
+      display: flex;
+      align-items: baseline;
+      gap: 5px;
+    }
+
+    .area-value {
+      font-family: 'Lora', serif;
+      font-size: 75px;
+      font-weight: 900;
+      color: #166534;
+      line-height: 1;
+    }
+
+    .area-unit {
+      font-family: 'Lora', serif;
+      font-size: 32px;
+      font-weight: 700;
+      color: #16a34a;
+    }
+
+    .dimension-label {
+      font-size: 14px;
+      color: #4b5563;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 1.5px;
+    }
+
+    .dimension-value {
+      font-size: 36px;
+      font-weight: 700;
+      color: #166534;
+      line-height: 1;
+    }
+  </style>
+</head>
+<body>
+  <div id="root" data-composition-id="area-dimension" data-start="0" data-duration="5" data-width="1080" data-height="600">
+    <div class="composition-wrapper">
+      <div class="eco-area-card">
+        <div class="card-label">DIỆN TÍCH KHU HỌC TẬP</div>
+        <div class="data-row">
+          <div class="area-block">
+            <div class="area-value-row">
+              <div class="area-value">350</div>
+              <div class="area-unit">m²</div>
+            </div>
+          </div>
+          <div class="dimension-block">
+            <span class="dimension-label">Kích thước</span>
+            <div class="dimension-value">25m × 14m</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const vars = (window.__hyperframes && typeof window.__hyperframes.getVariables === "function") 
+      ? window.__hyperframes.getVariables() 
+      : {};
+
+    const normalizeArea = (value) => {
+      const text = String(value || "").toUpperCase().trim();
+      const cleaned = text
+        .replace(/M²/g, "")
+        .replace(/M2/g, "")
+        .replace(/M\b/g, "")
+        .replace(/\s+/g, " ")
+        .trim();
+      return cleaned || "350";
+    };
+
+    const area = normalizeArea(vars.area || "350");
+    const length = vars.length || "25";
+    const width = vars.width || "14";
+    const label = vars.label || "DIỆN TÍCH KHU HỌC TẬP";
+
+    const labelEl = document.querySelector(".card-label");
+    const areaEl = document.querySelector(".area-value");
+    const dimEl = document.querySelector(".dimension-value");
+
+    if (labelEl) labelEl.textContent = label;
+    if (areaEl) areaEl.textContent = area;
+    if (dimEl) dimEl.textContent = `${length}m × ${width}m`;
+
+    window.__timelines = window.__timelines || {};
+    const tl = gsap.timeline({ paused: true });
+
+    tl.from(".eco-area-card", { scale: 0.9, opacity: 0, duration: 0.7, ease: "power3.out" })
+      .from(".card-label", { y: -12, opacity: 0, duration: 0.4, ease: "power2.out" }, 0.2)
+      .from(".area-block", { x: -25, opacity: 0, duration: 0.45, ease: "power2.out" }, 0.3)
+      .from(".dimension-block", { x: 25, opacity: 0, duration: 0.45, ease: "power2.out" }, 0.3);
+
+    window.__timelines["area-dimension"] = tl;
+  </script>
+</body>
+</html>

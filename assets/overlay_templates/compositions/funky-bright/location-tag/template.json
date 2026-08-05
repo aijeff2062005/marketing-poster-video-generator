@@ -1,0 +1,18 @@
+{
+  "name": "Mẫu Vị Trí (Funky Bright)",
+  "templatePath": "compositions/funky-bright/location-tag/template.html",
+  "width": 1080,
+  "height": 600,
+  "hasBackground": false,
+  "format": "webm",
+  "duration": 5,
+  "variables": {
+    "landmark": "CƠ SỞ CHÍNH",
+    "distance": "KHUÔN VIÊN TRUNG TÂM"
+  },
+  "sound": {
+    "src": "assets/sounds/pop_sound.mp3",
+    "start": 0.1,
+    "duration": 0.95
+  }
+}

@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="vi" data-composition-variables='[{"id":"line1","type":"string","label":"Dòng 1","default":"CƠ HỘI HỌC BỔNG"},{"id":"line2","type":"string","label":"Dòng 2","default":"HỌC BỔNG ĐẾN 50%"}]'>
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=1080, height=600">
+  <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:ital,wght@0,900;1,900&display=swap" rel="stylesheet">
+  <script src="https://cdn.jsdelivr.net/npm/gsap@3.14.2/dist/gsap.min.js"></script>
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    html, body {
+      width: 1080px; height: 600px;
+      overflow: hidden;
+      background: transparent;
+      font-family: 'Be Vietnam Pro', sans-serif;
+    }
+    
+    .composition-wrapper {
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%) rotate(-4deg);
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 15px;
+    }
+
+    .line-1-box {
+      background: linear-gradient(135deg, #ff0000 0%, #ff5722 100%); /* Fire Red to Orange */
+      padding: 10px 30px;
+      border: 4px solid #ffffff;
+      box-shadow: 0 10px 25px rgba(255, 0, 0, 0.4);
+      display: inline-block;
+      transform-origin: left center;
+      white-space: nowrap;
+    }
+
+    .line-1-text {
+      font-size: 75px;
+      font-weight: 900;
+      font-style: italic;
+      color: #ffe600; /* Bright Yellow */
+      text-transform: uppercase;
+      line-height: 1.35;
+      letter-spacing: 2px;
+      padding: 8px 0;
+      margin-top: -6px;
+      margin-bottom: -6px;
+      display: inline-block;
+    }
+
+    .line-2-box {
+      background: #ffe600; /* Bright Yellow */
+      padding: 12px 35px;
+      border: 4px solid #ff0000;
+      box-shadow: 0 10px 25px rgba(255, 230, 0, 0.35);
+      display: inline-block;
+      transform-origin: left center;
+      white-space: nowrap;
+    }
+
+    .line-2-text {
+      font-size: 65px;
+      font-weight: 900;
+      font-style: italic;
+      color: #ff0000; /* Red text */
+      text-transform: uppercase;
+      line-height: 1.35;
+      letter-spacing: 1px;
+      padding: 8px 0;
+      margin-top: -6px;
+      margin-bottom: -6px;
+      display: inline-block;
+    }
+  </style>
+</head>
+<body>
+  <div id="root" data-composition-id="two-lines-text" data-start="0" data-duration="5" data-width="1080" data-height="600">
+    <div id="two-lines-text-wrapper" class="composition-wrapper clip" data-start="0" data-duration="5" data-track-index="1">
+      <div class="line-1-box">
+        <span class="line-1-text">CƠ HỘI HỌC BỔNG</span>
+      </div>
+      
+      <div class="line-2-box">
+        <span class="line-2-text">HỌC BỔNG ĐẾN 50%</span>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const vars = (window.__hyperframes && typeof window.__hyperframes.getVariables === "function") 
+      ? window.__hyperframes.getVariables() 
+      : {};
+
+    const txt1 = vars.line1 || "CƠ HỘI HỌC BỔNG";
+    const txt2 = vars.line2 || "HỌC BỔNG ĐẾN 50%";
+
+    const el1 = document.querySelector(".line-1-text");
+    const el2 = document.querySelector(".line-2-text");
+
+    if (el1) el1.textContent = txt1;
+    if (el2) el2.textContent = txt2;
+
+    window.__timelines = window.__timelines || {};
+    const tl = gsap.timeline({ paused: true });
+    
+    tl
+      .from(".line-1-box", { scale: 0.1, rotation: -15, opacity: 0, duration: 0.45, ease: "back.out(1.4)" }, 0.05)
+      .from(".line-2-box", { scale: 0.1, rotation: 10, opacity: 0, duration: 0.45, ease: "back.out(1.4)" }, 0.18);
+      
+    window.__timelines["two-lines-text"] = tl;
+  </script>
+</body>
+</html>

@@ -1,0 +1,19 @@
+{
+  "name": "Mẫu Thẻ Liên Hệ (TikTok Glitch)",
+  "templatePath": "compositions/tiktok-glitch/agent-card/template.html",
+  "width": 1080,
+  "height": 600,
+  "hasBackground": false,
+  "format": "webm",
+  "duration": 5,
+  "variables": {
+    "name": "TRẦN MINH QUÂN",
+    "phone": "0912 345 678",
+    "cta": "GỌI NGAY HÔM NAY"
+  },
+  "sound": {
+    "src": "assets/sounds/pop_sound.mp3",
+    "start": 0.1,
+    "duration": 0.95
+  }
+}

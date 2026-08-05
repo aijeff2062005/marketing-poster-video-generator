@@ -1,0 +1,19 @@
+{
+  "name": "Mẫu Vị Trí Neon",
+  "templatePath": "compositions/neon/location-tag/template.html",
+  "width": 1080,
+  "height": 600,
+  "hasBackground": false,
+  "format": "webm",
+  "duration": 5,
+  "variables": {
+    "city": "CAMPUS TRUNG TÂM",
+    "street": "KHU THỰC HÀNH",
+    "label": "KHUÔN VIÊN CHÍNH"
+  },
+  "sound": {
+    "src": "assets/sounds/pop_sound.mp3",
+    "start": 0.1,
+    "duration": 0.8
+  }
+}

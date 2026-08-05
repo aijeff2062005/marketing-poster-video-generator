@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html lang="vi" data-composition-variables='[{"id":"city","type":"string","label":"Cơ sở/Thành phố","default":"CAMPUS PHÍA ĐÔNG"},{"id":"street","type":"string","label":"Khu vực/Tòa nhà","default":"KHU HỌC TẬP"},{"id":"label","type":"string","label":"Nhãn","default":"VỊ TRÍ CAMPUS"}]'>
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=1080, height=600">
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,700;0,900&family=Montserrat:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <script src="https://cdn.jsdelivr.net/npm/gsap@3.14.2/dist/gsap.min.js"></script>
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    html, body {
+      width: 1080px;
+      height: 600px;
+      overflow: hidden;
+      background: transparent;
+      font-family: 'Montserrat', sans-serif;
+    }
+
+    .composition-wrapper {
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      width: 100%;
+      height: 100%;
+    }
+
+    .luxury-location-card {
+      background: rgba(18, 16, 13, 0.85);
+      backdrop-filter: blur(15px);
+      -webkit-backdrop-filter: blur(15px);
+      border: 1px solid rgba(212, 175, 55, 0.4);
+      border-radius: 4px;
+      padding: 42px 60px;
+      box-shadow: 0 30px 70px rgba(0, 0, 0, 0.8),
+                  0 0 30px rgba(212, 175, 55, 0.15);
+      display: flex;
+      align-items: center;
+      gap: 35px;
+      width: 950px;
+      transform-origin: left center;
+    }
+
+    .gold-pin-icon {
+      width: 110px;
+      height: 110px;
+      background: linear-gradient(135deg, #d4af37, #fef3c7);
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 0 20px rgba(212, 175, 55, 0.4);
+    }
+
+    .gold-pin-icon svg {
+      width: 52px;
+      height: 52px;
+      fill: #12100d;
+    }
+
+    .text-content {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .tag-label {
+      font-size: 24px;
+      color: #d4af37;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 4px;
+    }
+
+    .street-name {
+      font-family: 'Playfair Display', serif;
+      font-size: 56px;
+      font-weight: 900;
+      color: #ffffff;
+      line-height: 1.1;
+    }
+
+    .city-name {
+      font-size: 32px;
+      color: #e5e7eb;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 2px;
+    }
+  </style>
+</head>
+<body>
+  <div id="root" data-composition-id="location-tag" data-start="0" data-duration="5" data-width="1080" data-height="600">
+    <div class="composition-wrapper">
+      <div class="luxury-location-card">
+        <div class="gold-pin-icon">
+          <svg viewBox="0 0 24 24">
+            <path d="M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7zm0 9.5c-1.38 0-2.5-1.12-2.5-2.5s1.12-2.5 2.5-2.5 2.5 1.12 2.5 2.5-1.12 2.5-2.5 2.5z"/>
+          </svg>
+        </div>
+        <div class="text-content">
+          <div class="tag-label">VỊ TRÍ CAMPUS</div>
+          <div class="street-name">KHU HỌC TẬP</div>
+          <div class="city-name">CAMPUS PHÍA ĐÔNG</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const vars = (window.__hyperframes && typeof window.__hyperframes.getVariables === "function") 
+      ? window.__hyperframes.getVariables() 
+      : {};
+
+    const city = vars.city || "CAMPUS PHÍA ĐÔNG";
+    const street = vars.street || "KHU HỌC TẬP";
+    const label = vars.label || "VỊ TRÍ CAMPUS";
+
+    const labelEl = document.querySelector(".tag-label");
+    const streetEl = document.querySelector(".street-name");
+    const cityEl = document.querySelector(".city-name");
+
+    if (labelEl) labelEl.textContent = label;
+    if (streetEl) streetEl.textContent = street;
+    if (cityEl) cityEl.textContent = city;
+
+    window.__timelines = window.__timelines || {};
+    const tl = gsap.timeline({ paused: true });
+
+    tl.from(".luxury-location-card", { x: -150, opacity: 0, duration: 0.7, ease: "power3.out" })
+      .from(".gold-pin-icon", { scale: 0, rotation: -30, duration: 0.45, ease: "back.out(1.4)" }, 0.25)
+      .from(".text-content", { x: 20, opacity: 0, duration: 0.4, ease: "power2.out" }, 0.35);
+
+    window.__timelines["location-tag"] = tl;
+  </script>
+</body>
+</html>

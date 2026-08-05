@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="vi" data-composition-variables='[{"id":"line1","type":"string","label":"Dòng 1","default":"CƠ SỞ VẬT CHẤT"},{"id":"line2","type":"string","label":"Dòng 2","default":"TRẢI NGHIỆM ĐA DẠNG"}]'>
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=1080, height=600">
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,700;0,900&family=Montserrat:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <script src="https://cdn.jsdelivr.net/npm/gsap@3.14.2/dist/gsap.min.js"></script>
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    html, body {
+      width: 1080px;
+      height: 600px;
+      overflow: hidden;
+      background: transparent;
+      font-family: 'Montserrat', sans-serif;
+    }
+
+    .composition-wrapper {
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      width: 100%;
+      height: 100%;
+    }
+
+    .luxury-text-card {
+      background: rgba(18, 16, 13, 0.85);
+      backdrop-filter: blur(15px);
+      -webkit-backdrop-filter: blur(15px);
+      border: 1px solid rgba(212, 175, 55, 0.4);
+      border-radius: 4px;
+      padding: 30px 50px;
+      box-shadow: 0 30px 70px rgba(0, 0, 0, 0.8),
+                  0 0 30px rgba(212, 175, 55, 0.15);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 12px;
+      width: 780px;
+      transform-origin: center center;
+      text-align: center;
+    }
+
+    .first-line {
+      font-family: 'Playfair Display', serif;
+      font-size: 38px;
+      font-weight: 900;
+      color: #ffffff;
+      line-height: 1.1;
+      text-transform: uppercase;
+    }
+
+    .second-line {
+      font-size: 24px;
+      color: #d4af37;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 4px;
+    }
+  </style>
+</head>
+<body>
+  <div id="root" data-composition-id="two-lines-text" data-start="0" data-duration="5" data-width="1080" data-height="600">
+    <div class="composition-wrapper">
+      <div class="luxury-text-card">
+        <div class="first-line">CƠ SỞ VẬT CHẤT</div>
+        <div class="second-line">TRẢI NGHIỆM ĐA DẠNG</div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const vars = (window.__hyperframes && typeof window.__hyperframes.getVariables === "function") 
+      ? window.__hyperframes.getVariables() 
+      : {};
+
+    const line1 = vars.line1 || "CƠ SỞ VẬT CHẤT";
+    const line2 = vars.line2 || "TRẢI NGHIỆM ĐA DẠNG";
+
+    const line1El = document.querySelector(".first-line");
+    const line2El = document.querySelector(".second-line");
+
+    if (line1El) line1El.textContent = line1;
+    if (line2El) line2El.textContent = line2;
+
+    window.__timelines = window.__timelines || {};
+    const tl = gsap.timeline({ paused: true });
+
+    tl.from(".luxury-text-card", { scale: 0.9, opacity: 0, duration: 0.7, ease: "power3.out" })
+      .from(".first-line", { y: -12, opacity: 0, duration: 0.4, ease: "power2.out" }, 0.2)
+      .from(".second-line", { y: 12, opacity: 0, duration: 0.4, ease: "power2.out" }, 0.3);
+
+    window.__timelines["two-lines-text"] = tl;
+  </script>
+</body>
+</html>

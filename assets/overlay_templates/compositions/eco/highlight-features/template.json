@@ -1,0 +1,20 @@
+{
+  "name": "Mẫu Tiện Ích Campus Eco",
+  "templatePath": "compositions/eco/highlight-features/template.html",
+  "width": 1080,
+  "height": 600,
+  "hasBackground": false,
+  "format": "webm",
+  "duration": 5,
+  "variables": {
+    "feature1": "PHÒNG HỌC HIỆN ĐẠI",
+    "feature2": "PHÒNG LAB THỰC HÀNH",
+    "feature3": "CAMPUS HIỆN ĐẠI",
+    "title": "TIỆN ÍCH CAMPUS"
+  },
+  "sound": {
+    "src": "assets/sounds/floraphonic-echo-pop-3-189794.mp3",
+    "start": 0.0,
+    "duration": 2.5
+  }
+}

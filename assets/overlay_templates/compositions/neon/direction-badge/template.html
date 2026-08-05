@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html lang="vi" data-composition-variables='[{"id":"direction","type":"string","label":"Khu vực","default":"KHU PHÒNG LAB"},{"id":"label","type":"string","label":"Nhãn","default":"KHU PHÒNG THÍ NGHIỆM"}]'>
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=1080, height=600">
+  <link href="https://fonts.googleapis.com/css2?family=Lexend:wght@400;500;700;900&display=swap" rel="stylesheet">
+  <script src="https://cdn.jsdelivr.net/npm/gsap@3.14.2/dist/gsap.min.js"></script>
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    html, body {
+      width: 1080px;
+      height: 600px;
+      overflow: hidden;
+      background: transparent;
+      font-family: 'Lexend', sans-serif;
+    }
+
+    .composition-wrapper {
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      width: 100%;
+      height: 100%;
+    }
+
+    .neon-direction-card {
+      background: rgba(9, 9, 14, 0.95);
+      border: 3px solid #ec4899;
+      border-radius: 16px;
+      padding: 42px 60px;
+      box-shadow: 0 0 25px #ec4899, inset 0 0 15px rgba(236, 72, 153, 0.2);
+      display: flex;
+      align-items: center;
+      gap: 28px;
+      width: 800px;
+      transform-origin: center center;
+    }
+
+    .neon-compass-icon {
+      width: 95px;
+      height: 95px;
+      background: linear-gradient(135deg, #ec4899, #39ff14);
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 0 15px rgba(236, 72, 153, 0.5);
+    }
+
+    .neon-compass-icon svg {
+      width: 52px;
+      height: 52px;
+      fill: #12100d;
+    }
+
+    .text-content {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+
+    .card-label {
+      font-size: 24px;
+      color: #39ff14;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 3px;
+      text-shadow: 0 0 8px #39ff14;
+    }
+
+    .direction-name {
+      font-size: 60px;
+      font-weight: 900;
+      color: #ffffff;
+      line-height: 1.1;
+      text-shadow: 0 0 10px #ec4899;
+    }
+  </style>
+</head>
+<body>
+  <div id="root" data-composition-id="direction-badge" data-start="0" data-duration="5" data-width="1080" data-height="600">
+    <div class="composition-wrapper">
+      <div class="neon-direction-card">
+        <div class="neon-compass-icon">
+          <svg viewBox="0 0 24 24">
+            <path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm1-6.49V5c0-.55-.45-1-1-1s-1 .45-1 1v2.51c-2.92.42-5.22 2.72-5.64 5.64H3c-.55 0-1 .45-1 1s.45 1 1 1h2.36c.42 2.92 2.72 5.22 5.64 5.64V21c0 .55.45 1 1 1s1-.45 1-1v-2.51c2.92-.42 5.22-2.72 5.64-5.64H21c'.55 0 1-.45 1-1s-.45-1-1-1h-2.36c-.42-2.92-2.72-5.22-5.64-5.64zM12 18c-3.31 0-6-2.69-6-6s2.69-6 6-6 6 2.69 6 6-2.69 6-6 6z"/>
+          </svg>
+        </div>
+        <div class="text-content">
+          <div class="card-label">KHU PHÒNG THÍ NGHIỆM</div>
+          <div class="direction-name">KHU PHÒNG LAB</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const vars = (window.__hyperframes && typeof window.__hyperframes.getVariables === "function") 
+      ? window.__hyperframes.getVariables() 
+      : {};
+
+    const direction = vars.direction || "KHU PHÒNG LAB";
+    const label = vars.label || "KHU PHÒNG THÍ NGHIỆM";
+
+    const labelEl = document.querySelector(".card-label");
+    const dirEl = document.querySelector(".direction-name");
+
+    if (labelEl) labelEl.textContent = label;
+    if (dirEl) dirEl.textContent = direction;
+
+    window.__timelines = window.__timelines || {};
+    const tl = gsap.timeline({ paused: true });
+
+    tl.from(".neon-direction-card", { scale: 0.8, opacity: 0, duration: 0.55, ease: "back.out(1.3)" })
+      .from(".neon-compass-icon", { rotation: -180, duration: 0.65, ease: "power2.out" }, 0.1)
+      .from(".text-content", { x: 20, opacity: 0, duration: 0.4, ease: "power2.out" }, 0.25);
+
+    window.__timelines["direction-badge"] = tl;
+  </script>
+</body>
+</html>

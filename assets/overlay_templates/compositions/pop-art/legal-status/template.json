@@ -1,0 +1,18 @@
+{
+  "name": "Mẫu Thông Tin Cơ Sở (Pop Art)",
+  "templatePath": "compositions/pop-art/legal-status/template.html",
+  "width": 1080,
+  "height": 600,
+  "hasBackground": false,
+  "format": "webm",
+  "duration": 5,
+  "variables": {
+    "legal": "THÔNG TIN CHÍNH THỨC",
+    "support": "XEM THÔNG TIN"
+  },
+  "sound": {
+    "src": "assets/sounds/pop_sound.mp3",
+    "start": 0.1,
+    "duration": 0.95
+  }
+}

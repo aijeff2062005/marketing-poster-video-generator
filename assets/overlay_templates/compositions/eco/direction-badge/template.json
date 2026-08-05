@@ -1,0 +1,18 @@
+{
+  "name": "Mẫu Khu Vực Eco",
+  "templatePath": "compositions/eco/direction-badge/template.html",
+  "width": 1080,
+  "height": 600,
+  "hasBackground": false,
+  "format": "webm",
+  "duration": 5,
+  "variables": {
+    "direction": "KHUÔN VIÊN XANH",
+    "label": "KHUÔN VIÊN XANH"
+  },
+  "sound": {
+    "src": "assets/sounds/pop_sound.mp3",
+    "start": 0.1,
+    "duration": 0.8
+  }
+}

@@ -1,0 +1,19 @@
+{
+  "name": "Mẫu Học Bổng (Glass Light)",
+  "templatePath": "compositions/glass-light/price-badge/template.html",
+  "width": 1080,
+  "height": 600,
+  "hasBackground": false,
+  "format": "webm",
+  "duration": 5,
+  "variables": {
+    "price": "24.8",
+    "unit": "%",
+    "label": "HỌC BỔNG THAM KHẢO"
+  },
+  "sound": {
+    "src": "assets/sounds/pop_sound.mp3",
+    "start": 0.1,
+    "duration": 0.95
+  }
+}

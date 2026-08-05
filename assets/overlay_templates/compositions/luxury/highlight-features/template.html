@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html lang="vi" data-composition-variables='[{"id":"feature1","type":"string","label":"Đặc quyền 1","default":"PHÒNG HỌC CHUYÊN ĐỀ"},{"id":"feature2","type":"string","label":"Đặc quyền 2","default":"PHÒNG LAB HIỆN ĐẠI"},{"id":"feature3","type":"string","label":"Đặc quyền 3","default":"KHU SINH HOẠT CHUNG"},{"id":"title","type":"string","label":"Tiêu đề danh sách","default":"TIỆN ÍCH NỔI BẬT"}]'>
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=1080, height=600">
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,700;0,900&family=Montserrat:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <script src="https://cdn.jsdelivr.net/npm/gsap@3.14.2/dist/gsap.min.js"></script>
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    html, body {
+      width: 1080px;
+      height: 600px;
+      overflow: hidden;
+      background: transparent;
+      font-family: 'Montserrat', sans-serif;
+    }
+
+    .composition-wrapper {
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      width: 100%;
+      height: 100%;
+    }
+
+    .luxury-features-card {
+      background: rgba(18, 16, 13, 0.85);
+      backdrop-filter: blur(15px);
+      -webkit-backdrop-filter: blur(15px);
+      border: 1px solid rgba(212, 175, 55, 0.4);
+      border-radius: 4px;
+      padding: 40px 60px;
+      box-shadow: 0 30px 70px rgba(0, 0, 0, 0.8),
+                  0 0 30px rgba(212, 175, 55, 0.15);
+      width: 680px;
+      display: flex;
+      flex-direction: column;
+      transform-origin: center center;
+    }
+
+    .card-title {
+      font-family: 'Playfair Display', serif;
+      font-size: 28px;
+      color: #d4af37;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 4px;
+      margin-bottom: 25px;
+      border-bottom: 1px solid rgba(212, 175, 55, 0.2);
+      padding-bottom: 15px;
+      text-align: center;
+    }
+
+    .features-list {
+      display: flex;
+      flex-direction: column;
+      gap: 15px;
+    }
+
+    .feature-item {
+      display: flex;
+      align-items: center;
+      gap: 15px;
+      font-size: 24px;
+      font-weight: 600;
+      color: #ffffff;
+    }
+
+    .gold-bullet {
+      width: 10px;
+      height: 10px;
+      background: linear-gradient(135deg, #d4af37, #fef3c7);
+      border-radius: 50%;
+      box-shadow: 0 0 8px rgba(212, 175, 55, 0.6);
+    }
+  </style>
+</head>
+<body>
+  <div id="root" data-composition-id="highlight-features" data-start="0" data-duration="5" data-width="1080" data-height="600">
+    <div class="composition-wrapper">
+      <div class="luxury-features-card">
+        <div class="card-title">TIỆN ÍCH NỔI BẬT</div>
+        <div class="features-list">
+          <div class="feature-item">
+            <span class="gold-bullet"></span>
+            <span class="feature-text">PHÒNG HỌC CHUYÊN ĐỀ</span>
+          </div>
+          <div class="feature-item">
+            <span class="gold-bullet"></span>
+            <span class="feature-text">PHÒNG LAB HIỆN ĐẠI</span>
+          </div>
+          <div class="feature-item">
+            <span class="gold-bullet"></span>
+            <span class="feature-text">KHU SINH HOẠT CHUNG</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const vars = (window.__hyperframes && typeof window.__hyperframes.getVariables === "function") 
+      ? window.__hyperframes.getVariables() 
+      : {};
+
+    const feature1 = vars.feature1 || "PHÒNG HỌC CHUYÊN ĐỀ";
+    const feature2 = vars.feature2 || "PHÒNG LAB HIỆN ĐẠI";
+    const feature3 = vars.feature3 || "KHU SINH HOẠT CHUNG";
+    const title = vars.title || "TIỆN ÍCH NỔI BẬT";
+
+    const titleEl = document.querySelector(".card-title");
+    const itemEls = document.querySelectorAll(".feature-text");
+
+    if (titleEl) titleEl.textContent = title;
+    if (itemEls[0]) itemEls[0].textContent = feature1;
+    if (itemEls[1]) itemEls[1].textContent = feature2;
+    if (itemEls[2]) itemEls[2].textContent = feature3;
+
+    window.__timelines = window.__timelines || {};
+    const tl = gsap.timeline({ paused: true });
+
+    tl.from(".luxury-features-card", { scale: 0.9, opacity: 0, duration: 0.7, ease: "power3.out" })
+      .from(".card-title", { y: -10, opacity: 0, duration: 0.4, ease: "power2.out" }, 0.25)
+      .from(".feature-item", {
+        x: -20,
+        opacity: 0,
+        duration: 0.45,
+        stagger: 0.15,
+        ease: "power2.out"
+      }, 0.35);
+
+    window.__timelines["highlight-features"] = tl;
+  </script>
+</body>
+</html>

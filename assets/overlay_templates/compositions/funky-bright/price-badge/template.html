@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="vi" data-composition-variables='[{"id":"price","type":"string","label":"Mức hỗ trợ","default":"6.9"},{"id":"unit","type":"string","label":"Đơn vị","default":"%"},{"id":"label","type":"string","label":"Nhãn","default":"HỌC BỔNG NỔI BẬT"}]'>
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=1080, height=600">
+  <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@700;800;900&display=swap" rel="stylesheet">
+  <script src="https://cdn.jsdelivr.net/npm/gsap@3.14.2/dist/gsap.min.js"></script>
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    html, body {
+      width: 1080px; height: 600px;
+      overflow: hidden;
+      background: transparent;
+      font-family: 'Be Vietnam Pro', sans-serif;
+    }
+
+    .composition-wrapper {
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      width: 100%;
+      height: 100%;
+    }
+
+    .funky-badge-card {
+      background: linear-gradient(135deg, #ffe600 0%, #ff5722 100%);
+      border-radius: 40px;
+      border: 4px solid #ffffff;
+      padding: 55px 90px;
+      box-shadow: 0 15px 40px rgba(255, 87, 34, 0.4);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 18px;
+      transform-origin: center center;
+    }
+
+    .badge-label {
+      font-size: 32px;
+      font-weight: 900;
+      color: #ffffff;
+      text-transform: uppercase;
+      letter-spacing: 2px;
+      background: #000000;
+      padding: 8px 26px;
+      border-radius: 30px;
+      border: 2px solid #ffffff;
+    }
+
+    .price-row {
+      display: flex;
+      align-items: baseline;
+      gap: 18px;
+    }
+
+    .price-value {
+      font-size: 182px;
+      font-weight: 900;
+      color: #ffffff;
+      line-height: 0.95;
+      text-shadow: 0 8px 0px rgba(0,0,0,0.15);
+    }
+
+    .price-unit {
+      font-size: 75px;
+      font-weight: 900;
+      color: #000000;
+      line-height: 0.95;
+    }
+  </style>
+</head>
+<body>
+  <div id="root" data-composition-id="price-badge" data-start="0" data-duration="5" data-width="1080" data-height="600">
+    <div class="composition-wrapper">
+      <div class="funky-badge-card">
+        <div class="badge-label">HỌC BỔNG NỔI BẬT</div>
+        <div class="price-row">
+          <div class="price-value">6.9</div>
+          <div class="price-unit">%</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const vars = (window.__hyperframes && typeof window.__hyperframes.getVariables === "function")
+      ? window.__hyperframes.getVariables()
+      : {};
+
+    const price = vars.price || "6.9";
+    const unit = vars.unit || "%";
+    const label = vars.label || "HỌC BỔNG NỔI BẬT";
+
+    const labelEl = document.querySelector(".badge-label");
+    const priceEl = document.querySelector(".price-value");
+    const unitEl = document.querySelector(".price-unit");
+
+    if (labelEl) labelEl.textContent = label;
+    if (priceEl) priceEl.textContent = price;
+    if (unitEl) unitEl.textContent = unit;
+
+    window.__timelines = window.__timelines || {};
+    const totalDuration = Number(document.getElementById("root")?.dataset.duration || 5);
+    const pulseCycleDuration = 0.8;
+    const pulseRepeats = Math.max(0, Math.floor(totalDuration / pulseCycleDuration) - 2);
+    const tl = gsap.timeline({ paused: true });
+
+    tl.from(".funky-badge-card", { scale: 0.1, rotation: -15, opacity: 0, duration: 0.55, ease: "back.out(1.5)" })
+      .from(".badge-label", { y: -20, opacity: 0, duration: 0.3, ease: "power2.out" }, 0.25)
+      .from(".price-row", { y: 20, opacity: 0, duration: 0.3, ease: "power2.out" }, 0.3)
+      .to(".funky-badge-card", { scale: 1.05, duration: 0.4, yoyo: true, repeat: pulseRepeats, ease: "power1.inOut" });
+
+    window.__timelines["price-badge"] = tl;
+  </script>
+</body>
+</html>

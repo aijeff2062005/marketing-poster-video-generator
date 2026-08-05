@@ -1,0 +1,41 @@
+[build-system]
+requires = ["setuptools>=69", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "edu-media-api"
+version = "0.1.0"
+description = "API-first AI media pipeline for campus and educational-facility review videos."
+readme = "README.md"
+requires-python = ">=3.11"
+dependencies = [
+  "fastapi",
+  "minio",
+  "pillow",
+  "pydantic",
+  "psycopg2-binary",
+  "python-dotenv",
+  "python-multipart",
+  "redis",
+  "sqlalchemy",
+  "taskiq",
+  "taskiq-redis",
+  "uvicorn",
+]
+
+[project.optional-dependencies]
+cli = [
+  "rich",
+]
+worker = [
+  "litellm",
+  "opencv-python",
+  "rich",
+  "scenedetect",
+]
+
+[project.scripts]
+edu-media = "cli.main:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]

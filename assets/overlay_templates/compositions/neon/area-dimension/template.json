@@ -1,0 +1,20 @@
+{
+  "name": "Mẫu Diện Tích Neon",
+  "templatePath": "compositions/neon/area-dimension/template.html",
+  "width": 1080,
+  "height": 600,
+  "hasBackground": false,
+  "format": "webm",
+  "duration": 5,
+  "variables": {
+    "area": "120",
+    "length": "15",
+    "width": "8",
+    "label": "DIỆN TÍCH SỬ DỤNG"
+  },
+  "sound": {
+    "src": "assets/sounds/pop_sound.mp3",
+    "start": 0.1,
+    "duration": 0.8
+  }
+}

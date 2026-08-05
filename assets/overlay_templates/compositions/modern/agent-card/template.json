@@ -1,0 +1,21 @@
+{
+  "name": "Mẫu Thẻ Đại Diện Modern",
+  "templatePath": "compositions/modern/agent-card/template.html",
+  "width": 1080,
+  "height": 600,
+  "hasBackground": false,
+  "format": "webm",
+  "duration": 5,
+  "variables": {
+    "name": "LÊ HOÀNG NAM",
+    "role": "CHUYÊN VIÊN TƯ VẤN",
+    "phone": "0909.123.456",
+    "email": "nam.le@educampus.vn",
+    "avatar": "https://images.unsplash.com/photo-1560250097-0b93528c311a?w=150"
+  },
+  "sound": {
+    "src": "assets/sounds/coin.mp3",
+    "start": 0.1,
+    "duration": 1.0
+  }
+}

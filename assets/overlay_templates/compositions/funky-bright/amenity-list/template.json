@@ -1,0 +1,19 @@
+{
+  "name": "Mẫu Tiện Ích Campus (Funky Bright)",
+  "templatePath": "compositions/funky-bright/amenity-list/template.html",
+  "width": 1080,
+  "height": 600,
+  "hasBackground": false,
+  "format": "webm",
+  "duration": 5,
+  "variables": {
+    "amenity1": "PHÒNG HỌC HIỆN ĐẠI",
+    "amenity2": "PHÒNG LAB THỰC HÀNH",
+    "amenity3": "KÝ TÚC XÁ TIỆN NGHI"
+  },
+  "sound": {
+    "src": "assets/sounds/pop_sound.mp3",
+    "start": 0.1,
+    "duration": 0.95
+  }
+}

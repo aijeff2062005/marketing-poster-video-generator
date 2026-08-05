@@ -1,0 +1,13 @@
+{
+  "name": "assets_repo",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "npx --yes hyperframes@0.6.108 preview",
+    "check": "npx --yes hyperframes@0.6.108 lint && npx --yes hyperframes@0.6.108 validate && npx --yes hyperframes@0.6.108 inspect",
+    "build": "node build.js",
+    "render": "npx --yes hyperframes@0.6.108 render --format webm --no-browser-gpu -o \"E:/Projects/google_adk/proj6/video_engine/temp_overlays/overlay_10_modern_agent-card.webm\"",
+    "render-config": "node render-config.js",
+    "publish": "npx --yes hyperframes@0.6.108 publish"
+  }
+}

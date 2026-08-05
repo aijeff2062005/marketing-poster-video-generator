@@ -1,0 +1,18 @@
+{
+  "name": "Mẫu Thông Báo (Trending)",
+  "templatePath": "compositions/trending/hot-deal-banner/template.html",
+  "width": 1080,
+  "height": 600,
+  "hasBackground": false,
+  "format": "webm",
+  "duration": 5,
+  "variables": {
+    "alert": "THÔNG TIN TUYỂN SINH",
+    "deal": "KHÁM PHÁ CƠ SỞ HÔM NAY"
+  },
+  "sound": {
+    "src": "assets/sounds/pop_sound.mp3",
+    "start": 0.1,
+    "duration": 0.95
+  }
+}

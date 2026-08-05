@@ -1,0 +1,19 @@
+{
+  "name": "Mẫu Học Bổng",
+  "templatePath": "compositions/default/price-badge/template.html",
+  "width": 1080,
+  "height": 600,
+  "hasBackground": false,
+  "format": "webm",
+  "duration": 5,
+  "variables": {
+    "price": "24.5",
+    "unit": "%",
+    "label": "HỌC BỔNG NỔI BẬT"
+  },
+  "sound": {
+    "src": "assets/sounds/ka-ching.mp3",
+    "start": 0.1,
+    "duration": 0.95
+  }
+}

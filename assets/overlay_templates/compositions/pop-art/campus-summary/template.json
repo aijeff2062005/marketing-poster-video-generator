@@ -1,0 +1,20 @@
+{
+  "name": "Mẫu 4 Dòng Campus (Pop Art)",
+  "templatePath": "compositions/pop-art/campus-summary/template.html",
+  "width": 1080,
+  "height": 600,
+  "hasBackground": false,
+  "format": "webm",
+  "duration": 10,
+  "variables": {
+    "line1": "CAMPUS",
+    "line2": "HIỆN ĐẠI",
+    "line3": "HỌC TẬP",
+    "line4": "TRẢI NGHIỆM"
+  },
+  "sound": {
+    "src": "assets/sounds/floraphonic-echo-pop-3-189794.mp3",
+    "start": 0.65,
+    "duration": 0.95
+  }
+}

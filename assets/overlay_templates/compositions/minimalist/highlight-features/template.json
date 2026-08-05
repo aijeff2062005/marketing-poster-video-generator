@@ -1,0 +1,20 @@
+{
+  "name": "Mẫu Tiện Ích Campus Minimalist",
+  "templatePath": "compositions/minimalist/highlight-features/template.html",
+  "width": 1080,
+  "height": 600,
+  "hasBackground": false,
+  "format": "webm",
+  "duration": 5,
+  "variables": {
+    "feature1": "LỚP HỌC LINH HOẠT",
+    "feature2": "THIẾT BỊ HỌC TẬP",
+    "feature3": "KÝ TÚC XÁ TIỆN NGHI",
+    "title": "TIỆN ÍCH CAMPUS"
+  },
+  "sound": {
+    "src": "assets/sounds/floraphonic-echo-pop-3-189794.mp3",
+    "start": 0.0,
+    "duration": 2.5
+  }
+}

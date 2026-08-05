@@ -1,0 +1,18 @@
+{
+  "name": "Mẫu 2 Dòng Không Gian",
+  "templatePath": "compositions/default/two-lines-text/template.html",
+  "width": 1080,
+  "height": 600,
+  "hasBackground": false,
+  "format": "webm",
+  "duration": 5,
+  "variables": {
+    "line1": "PHÒNG HỌC",
+    "line2": "40 CHỖ NGỒI"
+  },
+  "sound": {
+    "src": "assets/sounds/pop_sound.mp3",
+    "start": 0.2,
+    "duration": 0.95
+  }
+}

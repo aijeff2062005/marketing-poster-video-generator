@@ -1,0 +1,161 @@
+<!DOCTYPE html>
+<html lang="vi" data-composition-variables='[{"id":"name","type":"string","label":"Tên đại diện","default":"LÊ THỊ THẢO NGUYÊN"},{"id":"role","type":"string","label":"Chức danh","default":"CHUYÊN VIÊN TƯ VẤN XANH"},{"id":"phone","type":"string","label":"Số điện thoại","default":"0902.333.444"},{"id":"email","type":"string","label":"Email","default":"nguyen.le@educampus.vn"},{"id":"avatar","type":"string","label":"Ảnh đại diện","default":"https://images.unsplash.com/photo-1580489944761-15a19d654956?w=150"}]'>
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=1080, height=600">
+  <link href="https://fonts.googleapis.com/css2?family=Lora:ital,wght@0,700;0,900&family=Quicksand:wght@500;600;700&display=swap" rel="stylesheet">
+  <script src="https://cdn.jsdelivr.net/npm/gsap@3.14.2/dist/gsap.min.js"></script>
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    html, body {
+      width: 1080px;
+      height: 600px;
+      overflow: hidden;
+      background: transparent;
+      font-family: 'Quicksand', sans-serif;
+    }
+
+    .composition-wrapper {
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      width: 100%;
+      height: 100%;
+    }
+
+    .eco-agent-card {
+      background: rgba(240, 253, 244, 0.92);
+      backdrop-filter: blur(15px);
+      -webkit-backdrop-filter: blur(15px);
+      border: 2px solid rgba(34, 197, 94, 0.5);
+      border-radius: 30px;
+      padding: 40px 50px;
+      box-shadow: 0 25px 55px rgba(0, 0, 0, 0.15),
+                  0 0 25px rgba(34, 197, 94, 0.1);
+      display: flex;
+      align-items: center;
+      gap: 40px;
+      width: 780px;
+      transform-origin: center center;
+    }
+
+    .avatar-wrapper {
+      width: 160px;
+      height: 160px;
+      border-radius: 50%;
+      padding: 4px;
+      background: linear-gradient(135deg, #86efac, #15803d);
+      box-shadow: 0 0 15px rgba(134, 239, 172, 0.4);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .avatar-img {
+      width: 100%;
+      height: 100%;
+      border-radius: 50%;
+      object-fit: cover;
+      border: 3px solid #f0fdf4;
+    }
+
+    .details-wrapper {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .agent-name {
+      font-family: 'Lora', serif;
+      font-size: 38px;
+      font-weight: 900;
+      color: #166534;
+      line-height: 1.1;
+    }
+
+    .agent-role {
+      font-size: 18px;
+      color: #15803d;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 3px;
+      margin-bottom: 5px;
+    }
+
+    .contact-item {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      font-size: 20px;
+      font-weight: 500;
+      color: #374151;
+    }
+
+    .contact-icon {
+      color: #16a34a;
+    }
+  </style>
+</head>
+<body>
+  <div id="root" data-composition-id="agent-card" data-start="0" data-duration="5" data-width="1080" data-height="600">
+    <div class="composition-wrapper">
+      <div class="eco-agent-card">
+        <div class="avatar-wrapper">
+          <img class="avatar-img" src="https://images.unsplash.com/photo-1580489944761-15a19d654956?w=150" alt="Avatar">
+        </div>
+        <div class="details-wrapper">
+          <div class="agent-name">LÊ THỊ THẢO NGUYÊN</div>
+          <div class="agent-role">CHUYÊN VIÊN TƯ VẤN XANH</div>
+          <div class="contact-item">
+            <span class="contact-icon">📞</span>
+            <span class="phone-text">0902.333.444</span>
+          </div>
+          <div class="contact-item">
+            <span class="contact-icon">✉</span>
+            <span class="email-text">nguyen.le@educampus.vn</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const vars = (window.__hyperframes && typeof window.__hyperframes.getVariables === "function") 
+      ? window.__hyperframes.getVariables() 
+      : {};
+
+    const name = vars.name || "LÊ THỊ THẢO NGUYÊN";
+    const role = vars.role || "CHUYÊN VIÊN TƯ VẤN XANH";
+    const phone = vars.phone || "0902.333.444";
+    const email = vars.email || "nguyen.le@educampus.vn";
+    const avatar = vars.avatar || "https://images.unsplash.com/photo-1580489944761-15a19d654956?w=150";
+
+    const nameEl = document.querySelector(".agent-name");
+    const roleEl = document.querySelector(".agent-role");
+    const phoneEl = document.querySelector(".phone-text");
+    const emailEl = document.querySelector(".email-text");
+    const avatarEl = document.querySelector(".avatar-img");
+
+    if (nameEl) nameEl.textContent = name;
+    if (roleEl) roleEl.textContent = role;
+    if (phoneEl) phoneEl.textContent = phone;
+    if (emailEl) emailEl.textContent = email;
+    if (avatarEl) avatarEl.src = avatar;
+
+    window.__timelines = window.__timelines || {};
+    const tl = gsap.timeline({ paused: true });
+
+    tl.from(".eco-agent-card", { scale: 0.9, opacity: 0, duration: 0.7, ease: "power3.out" })
+      .from(".avatar-wrapper", { scale: 0, rotation: -20, duration: 0.5, ease: "back.out(1.4)" }, 0.25)
+      .from(".agent-name", { y: -10, opacity: 0, duration: 0.35, ease: "power2.out" }, 0.35)
+      .from(".agent-role", { y: -8, opacity: 0, duration: 0.3, ease: "power2.out" }, 0.45)
+      .from(".contact-item", { x: 20, opacity: 0, duration: 0.4, stagger: 0.12, ease: "power2.out" }, 0.55);
+
+    window.__timelines["agent-card"] = tl;
+  </script>
+</body>
+</html>

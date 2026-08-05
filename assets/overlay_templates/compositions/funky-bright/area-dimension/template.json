@@ -1,0 +1,19 @@
+{
+  "name": "Mẫu Diện Tích (Funky Bright)",
+  "templatePath": "compositions/funky-bright/area-dimension/template.html",
+  "width": 1080,
+  "height": 600,
+  "hasBackground": false,
+  "format": "webm",
+  "duration": 5,
+  "variables": {
+    "dimension": "8 x 20M",
+    "area": "160M²",
+    "label": "DIỆN TÍCH PHÒNG"
+  },
+  "sound": {
+    "src": "assets/sounds/pop_sound.mp3",
+    "start": 0.1,
+    "duration": 0.95
+  }
+}
