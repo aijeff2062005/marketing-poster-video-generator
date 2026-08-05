@@ -3,7 +3,7 @@ from types import SimpleNamespace
 
 from fastapi import HTTPException
 
-from api.services.poster_service import PosterService
+from api.services.poster_service import MAX_IMAGE_BYTES, PosterService
 from api.app import create_app
 
 
@@ -30,6 +30,10 @@ class PosterServiceTests(unittest.TestCase):
         )
         self.assertEqual(schema["paths"]["/v1/posters"]["post"]["tags"], ["Poster"])
         self.assertEqual([tag["name"] for tag in schema["tags"]], ["Video", "Poster", "System"])
+        self.assertIn("10 MB per file", body_schema["properties"]["images"]["description"])
+
+    def test_reference_image_size_limit_is_ten_megabytes(self) -> None:
+        self.assertEqual(MAX_IMAGE_BYTES, 10 * 1024 * 1024)
 
     def test_completed_job_exposes_only_generated_image(self) -> None:
         service = PosterService(SimpleNamespace())

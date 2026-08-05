@@ -23,6 +23,7 @@ class PosterEngineTests(unittest.TestCase):
         self.assertIn("Bố cục social feed cao cấp", prompt)
         self.assertIn("Không có ảnh tham chiếu.", prompt)
         self.assertIn("Hiển thị chính xác tiếng Việt có dấu", prompt)
+        self.assertIn("tuyệt đối không tự tạo, vẽ lại, suy diễn hoặc đặt logo/huy hiệu/", prompt)
 
     def test_prompt_assigns_professional_roles_to_reference_assets(self) -> None:
         prompt = build_poster_prompt(

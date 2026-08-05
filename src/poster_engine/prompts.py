@@ -222,7 +222,9 @@ def build_poster_prompt(
         - Không in tỷ lệ, kích thước, tên phong cách hoặc câu lệnh thiết kế.
         - Không bịa học phí, xếp hạng, giải thưởng, ngày, địa chỉ, số điện thoại, website,
           email, thống kê, đối tác, mã QR, chứng nhận hoặc tuyên bố quảng cáo.
-        - Không tự tạo logo, huy hiệu, con dấu hoặc hàng logo tài trợ.
+        - Chỉ dùng logo khi logo đó xuất hiện rõ trong ảnh tham chiếu thực tế. Nếu không có
+          logo tham chiếu, tuyệt đối không tự tạo, vẽ lại, suy diễn hoặc đặt logo/huy hiệu/
+          tên nhận diện của bất kỳ trường hay tổ chức nào.
         - {text_direction}
 
         MÀU SẮC
@@ -282,4 +284,3 @@ if __name__ == "__main__":
 
     print(poster_prompt)
     print(f"\nĐộ dài prompt: {len(poster_prompt)} ký tự")
-

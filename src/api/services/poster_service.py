@@ -20,7 +20,8 @@ from ..utils.uploads import sanitize_upload_filename, save_upload_file
 from .artifact_storage import MinioArtifactStorage
 
 IMAGE_SUFFIXES = {".jpg", ".jpeg", ".png", ".webp"}
-MAX_IMAGE_BYTES = 50 * 1024 * 1024
+MAX_IMAGE_BYTES = 10 * 1024 * 1024
+MAX_IMAGE_PIXELS = 50_000_000
 MAX_REFERENCES = 10
 OUTPUTS = {
     ("1:1", "1K"): (1024, 1024),
@@ -263,8 +264,10 @@ class PosterService:
         try:
             with Image.open(path) as image:
                 image_format = str(image.format or "").upper()
-                if image_format not in mime_by_format or image.width * image.height > 50_000_000:
-                    raise HTTPException(400, "Invalid or oversized reference image.")
+                if image_format not in mime_by_format:
+                    raise HTTPException(400, "Reference image must be JPEG, PNG or WebP.")
+                if image.width * image.height > MAX_IMAGE_PIXELS:
+                    raise HTTPException(400, "Reference image dimensions exceed the 50-megapixel limit.")
                 image.verify()
         except HTTPException:
             raise

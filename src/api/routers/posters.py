@@ -48,7 +48,7 @@ def poster_templates(service=Depends(get_poster_service)):
     description=(
         "Use mode=ai to generate with Gemini, or mode=template to render without AI. "
         "When mode=template, select one of the documented template_id values. "
-        "Upload zero to ten reference images as multipart files."
+        "Upload zero to ten JPEG, PNG or WebP reference images as multipart files; each file is limited to 10 MB."
     ),
 )
 async def create_poster(
@@ -68,7 +68,7 @@ async def create_poster(
     image_size: PosterImageSize = Form(default=PosterImageSize.TWO_K),
     images: list[UploadFile] = File(
         default=[],
-        description="Optional reference images (JPEG, PNG or WebP); maximum 10 files.",
+        description="Optional reference images (JPEG, PNG or WebP); maximum 10 files and 10 MB per file.",
     ),
     service=Depends(get_poster_service),
 ):

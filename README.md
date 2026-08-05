@@ -95,7 +95,7 @@ Swagger phân nhóm toàn bộ endpoint poster dưới tag `Poster`.
 
 ### AI mode
 
-`mode=ai` không nhận và không cần `template_id`. `images` là danh sách file multipart JPEG/PNG/WebP, tối đa 10 ảnh.
+`mode=ai` không nhận và không cần `template_id`. `images` là danh sách file multipart JPEG/PNG/WebP, tối đa 10 ảnh và tối đa 10 MB mỗi ảnh.
 
 ```bash
 curl -X POST http://localhost:8111/v1/posters \
