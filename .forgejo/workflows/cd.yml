@@ -5,6 +5,7 @@ on:
     branches:
       - dev
       - develop
+      - main
   workflow_dispatch:
     inputs:
       target:
@@ -36,9 +37,17 @@ jobs:
         target: [gdu]
     steps:
       - uses: https://code.forgejo.org/actions/checkout@v4
+      - name: Set environment
+        id: env
+        run: |
+          if [ "${{ github.ref }}" = "refs/heads/main" ]; then
+            echo "env_name=production" >> "$GITHUB_OUTPUT"
+          else
+            echo "env_name=develop" >> "$GITHUB_OUTPUT"
+          fi
       - uses: https://code.imespro.ai/devops/forgejo-dagger-actions@v1-beta
         with:
-          command: call build --source=. --target=${{ matrix.target }} --environment=develop
+          command: call build --source=. --target=${{ matrix.target }} --environment=${{ steps.env.outputs.env_name }}
           enable-openid-connect: true
           pipeline-created: ${{ needs.check.outputs.pipeline_created }}
 
@@ -50,8 +59,16 @@ jobs:
         target: [gdu]
     steps:
       - uses: https://code.forgejo.org/actions/checkout@v4
+      - name: Set environment
+        id: env
+        run: |
+          if [ "${{ github.ref }}" = "refs/heads/main" ]; then
+            echo "env_name=production" >> "$GITHUB_OUTPUT"
+          else
+            echo "env_name=develop" >> "$GITHUB_OUTPUT"
+          fi
       - uses: https://code.imespro.ai/devops/forgejo-dagger-actions@v1-beta
         with:
-          command: call deploy --target=${{ matrix.target }} --environment=develop
+          command: call deploy --target=${{ matrix.target }} --environment=${{ steps.env.outputs.env_name }}
           enable-openid-connect: true
           pipeline-created: ${{ needs.check.outputs.pipeline_created }}
