@@ -1,0 +1,5 @@
+^\.forgejo/workflows/.* @edu-multi-agent/Owners
+^\.dagger/.* @edu-multi-agent/Owners
+^dagger\.json$ @edu-multi-agent/Owners
+^Containerfile$ @edu-multi-agent/Owners
+^CODEOWNERS$ @edu-multi-agent/Owners

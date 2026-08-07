@@ -1,0 +1,12 @@
+{
+  "name": "marketing-poster-video-generator",
+  "engineVersion": "v0.11.4",
+  "sdk": "python",
+  "source": ".dagger",
+  "dependencies": [
+    {
+      "name": "dagger-cd",
+      "source": "code.imespro.ai/devops/dagger-cd"
+    }
+  ]
+}
