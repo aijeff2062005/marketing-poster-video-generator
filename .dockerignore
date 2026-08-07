@@ -34,3 +34,5 @@ infra/docker/.cache
 importtime*.log
 tests
 docs
+.forgejo/
+.dagger/
