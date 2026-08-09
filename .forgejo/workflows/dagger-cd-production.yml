@@ -19,7 +19,6 @@ jobs:
       - uses: https://code.imespro.ai/devops/forgejo-dagger-actions@70fa4254de54fcf922d9972e69ab8067deaf3037 # v1-beta
         with:
           mode: check
-          command: call check --source=.
 
   build:
     needs: check
@@ -32,7 +31,8 @@ jobs:
       - uses: https://code.imespro.ai/devops/forgejo-dagger-actions@70fa4254de54fcf922d9972e69ab8067deaf3037 # v1-beta
         with:
           mode: build
-          command: call build --source=. --target=${{ matrix.target }} --environment=production
+          target: ${{ matrix.target }}
+          environment: production
           pipeline-created: ${{ needs.check.outputs.pipeline_created }}
 
   deploy:
@@ -46,5 +46,6 @@ jobs:
       - uses: https://code.imespro.ai/devops/forgejo-dagger-actions@70fa4254de54fcf922d9972e69ab8067deaf3037 # v1-beta
         with:
           mode: deploy
-          command: call deploy --target=${{ matrix.target }} --environment=production
+          target: ${{ matrix.target }}
+          environment: production
           pipeline-created: ${{ needs.check.outputs.pipeline_created }}
