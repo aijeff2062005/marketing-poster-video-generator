@@ -13,6 +13,8 @@ on:
         options:
           - gdu
 
+enable-openid-connect: true
+
 jobs:
   check:
     if: github.ref == 'refs/heads/dev'
@@ -27,7 +29,6 @@ jobs:
         with:
           mode: check
           command: call check --source=.
-          enable-openid-connect: true
 
   build:
     if: github.ref == 'refs/heads/dev'
@@ -50,7 +51,6 @@ jobs:
         with:
           mode: build
           command: call build --source=. --target=${{ matrix.target }} --environment=${{ steps.env.outputs.env_name }}
-          enable-openid-connect: true
           pipeline-created: ${{ needs.check.outputs.pipeline_created }}
 
   deploy:
@@ -74,5 +74,4 @@ jobs:
         with:
           mode: deploy
           command: call deploy --target=${{ matrix.target }} --environment=${{ steps.env.outputs.env_name }}
-          enable-openid-connect: true
           pipeline-created: ${{ needs.check.outputs.pipeline_created }}

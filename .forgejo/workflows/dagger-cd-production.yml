@@ -5,6 +5,8 @@ on:
     branches:
       - main
 
+enable-openid-connect: true
+
 jobs:
   check:
     runs-on: forgejo-build
@@ -18,7 +20,6 @@ jobs:
         with:
           mode: check
           command: call check --source=.
-          enable-openid-connect: true
 
   build:
     needs: check
@@ -32,7 +33,6 @@ jobs:
         with:
           mode: build
           command: call build --source=. --target=${{ matrix.target }} --environment=production
-          enable-openid-connect: true
           pipeline-created: ${{ needs.check.outputs.pipeline_created }}
 
   deploy:
@@ -47,5 +47,4 @@ jobs:
         with:
           mode: deploy
           command: call deploy --target=${{ matrix.target }} --environment=production
-          enable-openid-connect: true
           pipeline-created: ${{ needs.check.outputs.pipeline_created }}
