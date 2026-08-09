@@ -136,7 +136,6 @@ class MarketingPosterVideoGenerator:
                 ImageSpec(
                     component=COMPONENT,
                     containerfile="Containerfile",
-                    candidate_project="gdu",
                     release_project="gdu",
                     release_lane="develop",
                     image_repository=COMPONENT,
@@ -151,7 +150,6 @@ class MarketingPosterVideoGenerator:
                 ImageSpec(
                     component=COMPONENT,
                     containerfile="Containerfile",
-                    candidate_project="gdu-prod",
                     release_project="gdu-prod",
                     release_lane="production",
                     image_repository=COMPONENT,
