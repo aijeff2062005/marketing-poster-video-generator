@@ -33,6 +33,7 @@ jobs:
           mode: build
           target: ${{ matrix.target }}
           environment: production
+          harbor-audience: icr.imespro.ai:marketing-poster-video-generator:build:gdu-prod:production
           pipeline-created: ${{ needs.check.outputs.pipeline_created }}
 
   deploy:
@@ -48,4 +49,5 @@ jobs:
           mode: deploy
           target: ${{ matrix.target }}
           environment: production
+          harbor-audience: icr.imespro.ai:marketing-poster-video-generator:deploy:gdu-prod:production
           pipeline-created: ${{ needs.check.outputs.pipeline_created }}
