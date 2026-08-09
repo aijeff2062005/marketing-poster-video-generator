@@ -7,7 +7,7 @@ on:
 
 jobs:
   check:
-    runs-on: ubuntu-latest
+    runs-on: forgejo-build
     outputs:
       pipeline_created: ${{ steps.init.outputs.pipeline_created }}
     steps:
@@ -21,10 +21,10 @@ jobs:
 
   build:
     needs: check
-    runs-on: ubuntu-latest
+    runs-on: forgejo-build
     strategy:
       matrix:
-        target: [gdu]
+        target: [gdu-prod]
     steps:
       - uses: https://code.forgejo.org/actions/checkout@v4
       - uses: https://code.imespro.ai/devops/forgejo-dagger-actions@70fa4254de54fcf922d9972e69ab8067deaf3037 # v1-beta
@@ -35,10 +35,10 @@ jobs:
 
   deploy:
     needs: [check, build]
-    runs-on: ubuntu-latest
+    runs-on: forgejo-deploy
     strategy:
       matrix:
-        target: [gdu]
+        target: [gdu-prod]
     steps:
       - uses: https://code.forgejo.org/actions/checkout@v4
       - uses: https://code.imespro.ai/devops/forgejo-dagger-actions@70fa4254de54fcf922d9972e69ab8067deaf3037 # v1-beta

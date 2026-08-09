@@ -16,7 +16,7 @@ on:
 jobs:
   check:
     if: github.ref == 'refs/heads/dev'
-    runs-on: ubuntu-latest
+    runs-on: forgejo-build
     outputs:
       pipeline_created: ${{ steps.init.outputs.pipeline_created }}
     steps:
@@ -31,7 +31,7 @@ jobs:
   build:
     if: github.ref == 'refs/heads/dev'
     needs: check
-    runs-on: ubuntu-latest
+    runs-on: forgejo-build
     strategy:
       matrix:
         target: [gdu]
@@ -54,7 +54,7 @@ jobs:
   deploy:
     if: github.ref == 'refs/heads/dev'
     needs: [check, build]
-    runs-on: ubuntu-latest
+    runs-on: forgejo-deploy
     strategy:
       matrix:
         target: [gdu]
