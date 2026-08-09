@@ -4,8 +4,6 @@ on:
   push:
     branches:
       - dev
-      - develop
-      - main
   workflow_dispatch:
     inputs:
       target:
@@ -17,6 +15,7 @@ on:
 
 jobs:
   check:
+    if: github.ref == 'refs/heads/dev'
     runs-on: ubuntu-latest
     outputs:
       pipeline_created: ${{ steps.init.outputs.pipeline_created }}
@@ -24,12 +23,13 @@ jobs:
       - id: init
         run: echo "pipeline_created=$(date +%s)" >> "$GITHUB_OUTPUT"
       - uses: https://code.forgejo.org/actions/checkout@v4
-      - uses: https://code.imespro.ai/devops/forgejo-dagger-actions@v1-beta
+      - uses: https://code.imespro.ai/devops/forgejo-dagger-actions@70fa4254de54fcf922d9972e69ab8067deaf3037 # v1-beta
         with:
           command: call check --source=.
           enable-openid-connect: true
 
   build:
+    if: github.ref == 'refs/heads/dev'
     needs: check
     runs-on: ubuntu-latest
     strategy:
@@ -45,13 +45,14 @@ jobs:
           else
             echo "env_name=develop" >> "$GITHUB_OUTPUT"
           fi
-      - uses: https://code.imespro.ai/devops/forgejo-dagger-actions@v1-beta
+      - uses: https://code.imespro.ai/devops/forgejo-dagger-actions@70fa4254de54fcf922d9972e69ab8067deaf3037 # v1-beta
         with:
           command: call build --source=. --target=${{ matrix.target }} --environment=${{ steps.env.outputs.env_name }}
           enable-openid-connect: true
           pipeline-created: ${{ needs.check.outputs.pipeline_created }}
 
   deploy:
+    if: github.ref == 'refs/heads/dev'
     needs: [check, build]
     runs-on: ubuntu-latest
     strategy:
@@ -67,7 +68,7 @@ jobs:
           else
             echo "env_name=develop" >> "$GITHUB_OUTPUT"
           fi
-      - uses: https://code.imespro.ai/devops/forgejo-dagger-actions@v1-beta
+      - uses: https://code.imespro.ai/devops/forgejo-dagger-actions@70fa4254de54fcf922d9972e69ab8067deaf3037 # v1-beta
         with:
           command: call deploy --target=${{ matrix.target }} --environment=${{ steps.env.outputs.env_name }}
           enable-openid-connect: true

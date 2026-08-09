@@ -1,0 +1,267 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+VERSION="0.5.0"
+
+usage() {
+  cat <<EOF
+dagger-cd ${VERSION}
+
+Usage:
+  dagger-cd watch
+  dagger-cd version
+
+Environment:
+  DEPLOY_LANE, CI_PIPELINE_CREATED, CI_COMMIT_SHA
+  DEPLOY_NAMESPACE, DEPLOY_IMAGE_POLICY, DEPLOY_KUSTOMIZATION, DEPLOY_HELM_RELEASE
+  DEPLOY_WORKLOADS or DEPLOY_WORKLOAD_SELECTOR
+EOF
+}
+
+log() {
+  printf '%s\n' "$*" >&2
+}
+
+die() {
+  log "error: $*"
+  exit 1
+}
+
+need() {
+  command -v "$1" >/dev/null 2>&1 || die "missing required command: $1"
+}
+
+env_or_die() {
+  local name="$1"
+  local value="${!name:-}"
+  [ -n "$value" ] || die "missing required environment variable: ${name}"
+  printf '%s' "$value"
+}
+
+sha7() {
+  local sha
+  sha="$(env_or_die CI_COMMIT_SHA)"
+  printf '%s' "$sha" | cut -c1-7
+}
+
+pipeline_created() {
+  env_or_die CI_PIPELINE_CREATED
+}
+
+target_tag() {
+  if [ -n "${DEPLOY_TARGET_TAG:-}" ]; then
+    printf '%s' "$DEPLOY_TARGET_TAG"
+    return
+  fi
+
+  printf '%s-%s-%s' \
+    "$(env_or_die DEPLOY_LANE)" \
+    "$(pipeline_created)" \
+    "$(sha7)"
+}
+
+parse_duration_seconds() {
+  local duration="$1"
+  case "$duration" in
+    *s) printf '%s' "${duration%s}" ;;
+    *m) printf '%s' "$(( ${duration%m} * 60 ))" ;;
+    *h) printf '%s' "$(( ${duration%h} * 3600 ))" ;;
+    *[!0-9]*) die "unsupported duration: ${duration}" ;;
+    *) printf '%s' "$duration" ;;
+  esac
+}
+
+deadline_epoch() {
+  local seconds="$1"
+  printf '%s' "$(( $(date +%s) + seconds ))"
+}
+
+remaining_seconds() {
+  local deadline="$1"
+  local now
+  now="$(date +%s)"
+  if [ "$now" -ge "$deadline" ]; then
+    printf '0'
+  else
+    printf '%s' "$(( deadline - now ))"
+  fi
+}
+
+condition_status() {
+  local type="$1"
+  jq -r --arg type "$type" '
+    .status.conditions // []
+    | map(select(.type == $type))
+    | .[0].status // ""
+  '
+}
+
+condition_reason() {
+  local type="$1"
+  jq -r --arg type "$type" '
+    .status.conditions // []
+    | map(select(.type == $type))
+    | .[0].reason // ""
+  '
+}
+
+get_json() {
+  local resource="$1" namespace="$2"
+  kubectl -n "$namespace" get "$resource" -o json
+}
+
+wait_loop() {
+  local description="$1" deadline="$2"
+  shift 2
+
+  while [ "$(remaining_seconds "$deadline")" -gt 0 ]; do
+    if "$@"; then
+      log "${description}: ready"
+      return 0
+    fi
+    sleep "${DEPLOY_POLL_INTERVAL_SECONDS:-10}"
+  done
+
+  die "${description}: timed out"
+}
+
+maybe_reconcile() {
+  [ "${DEPLOY_RECONCILE:-true}" = "true" ] || return 0
+  need flux
+
+  local timeout="${DEPLOY_RECONCILE_TIMEOUT:-5m}"
+  local ns="${DEPLOY_NAMESPACE:-default}"
+  local image_policy="${DEPLOY_IMAGE_POLICY:-}"
+  local image_policy_ns="${DEPLOY_IMAGE_POLICY_NAMESPACE:-$ns}"
+  local image_repo="${DEPLOY_IMAGE_REPOSITORY:-$image_policy}"
+  local image_repo_ns="${DEPLOY_IMAGE_REPOSITORY_NAMESPACE:-$image_policy_ns}"
+  local automation="${DEPLOY_IMAGE_UPDATE_AUTOMATION:-flux-system}"
+  local automation_ns="${DEPLOY_IMAGE_UPDATE_AUTOMATION_NAMESPACE:-$ns}"
+  local kustomization="${DEPLOY_KUSTOMIZATION:-}"
+  local kustomization_ns="${DEPLOY_KUSTOMIZATION_NAMESPACE:-$ns}"
+  local helmrelease="${DEPLOY_HELM_RELEASE:-}"
+  local helmrelease_ns="${DEPLOY_HELM_RELEASE_NAMESPACE:-$ns}"
+
+  if [ -n "$image_repo" ]; then
+    flux reconcile image repository "$image_repo" -n "$image_repo_ns" --timeout "$timeout" || true
+  fi
+  if [ -n "$image_policy" ]; then
+    flux reconcile image policy "$image_policy" -n "$image_policy_ns" --timeout "$timeout" || true
+  fi
+  if [ -n "$automation" ]; then
+    flux reconcile image update "$automation" -n "$automation_ns" --timeout "$timeout" || true
+  fi
+  if [ -n "$kustomization" ]; then
+    flux reconcile kustomization "$kustomization" -n "$kustomization_ns" --with-source --timeout "$timeout" || true
+  fi
+  if [ -n "$helmrelease" ]; then
+    flux reconcile helmrelease "$helmrelease" -n "$helmrelease_ns" --timeout "$timeout" || true
+  fi
+}
+
+image_policy_has_target() {
+  local ns="$1" name="$2" expected="$3" obj tag ready stalled reason
+  obj="$(get_json "imagepolicy/${name}" "$ns")" || return 1
+  tag="$(printf '%s' "$obj" | jq -r '.status.latestRef.tag // ""')"
+  ready="$(printf '%s' "$obj" | condition_status Ready)"
+  stalled="$(printf '%s' "$obj" | condition_status Stalled)"
+  reason="$(printf '%s' "$obj" | condition_reason Stalled)"
+  [ "$stalled" = "True" ] && die "ImagePolicy ${ns}/${name} stalled: ${reason}"
+  [ "$ready" = "True" ] && [ "$tag" = "$expected" ]
+}
+
+wait_image_policy() {
+  local deadline="$1"
+  local ns="${DEPLOY_NAMESPACE:-default}"
+  local name="${DEPLOY_IMAGE_POLICY:-}"
+  [ -n "$name" ] || return 0
+
+  wait_loop "ImagePolicy ${DEPLOY_IMAGE_POLICY_NAMESPACE:-$ns}/${name} target $(target_tag)" "$deadline" \
+    image_policy_has_target "${DEPLOY_IMAGE_POLICY_NAMESPACE:-$ns}" "$name" "$(target_tag)"
+}
+
+resource_ready() {
+  local resource="$1" namespace="$2" obj ready stalled reason
+  obj="$(get_json "$resource" "$namespace")" || return 1
+  ready="$(printf '%s' "$obj" | condition_status Ready)"
+  stalled="$(printf '%s' "$obj" | condition_status Stalled)"
+  reason="$(printf '%s' "$obj" | condition_reason Stalled)"
+  [ "$stalled" = "True" ] && die "${resource} ${namespace} stalled: ${reason}"
+  [ "$ready" = "True" ]
+}
+
+wait_ready_resource() {
+  local resource="$1" namespace="$2" deadline="$3"
+  wait_loop "${resource} ${namespace}" "$deadline" resource_ready "$resource" "$namespace"
+}
+
+wait_flux_resources() {
+  local deadline="$1"
+  local ns="${DEPLOY_NAMESPACE:-default}"
+
+  if [ -n "${DEPLOY_IMAGE_UPDATE_AUTOMATION:-flux-system}" ]; then
+    wait_ready_resource "imageupdateautomation/${DEPLOY_IMAGE_UPDATE_AUTOMATION:-flux-system}" \
+      "${DEPLOY_IMAGE_UPDATE_AUTOMATION_NAMESPACE:-$ns}" "$deadline"
+  fi
+  if [ -n "${DEPLOY_KUSTOMIZATION:-}" ]; then
+    wait_ready_resource "kustomization/${DEPLOY_KUSTOMIZATION}" \
+      "${DEPLOY_KUSTOMIZATION_NAMESPACE:-$ns}" "$deadline"
+  fi
+  if [ -n "${DEPLOY_HELM_RELEASE:-}" ]; then
+    wait_ready_resource "helmrelease/${DEPLOY_HELM_RELEASE}" \
+      "${DEPLOY_HELM_RELEASE_NAMESPACE:-$ns}" "$deadline"
+  fi
+}
+
+wait_workloads() {
+  local deadline="$1"
+  local ns="${DEPLOY_NAMESPACE:-default}"
+  local timeout
+  timeout="$(remaining_seconds "$deadline")s"
+
+  if [ -n "${DEPLOY_WORKLOADS:-}" ]; then
+    IFS=',' read -r -a workloads <<< "$DEPLOY_WORKLOADS"
+    for workload in "${workloads[@]}"; do
+      workload="$(printf '%s' "$workload" | xargs)"
+      [ -n "$workload" ] || continue
+      log "waiting for workload ${ns}/${workload}"
+      kubectl -n "$ns" rollout status "$workload" --timeout "$timeout"
+    done
+    return
+  fi
+
+  if [ -n "${DEPLOY_WORKLOAD_SELECTOR:-}" ]; then
+    mapfile -t workloads < <(
+      kubectl -n "$ns" get deployments,statefulsets,daemonsets \
+        -l "$DEPLOY_WORKLOAD_SELECTOR" \
+        -o jsonpath='{range .items[*]}{.kind}/{.metadata.name}{"\n"}{end}'
+    )
+    [ "${#workloads[@]}" -gt 0 ] || die "no workloads matched selector ${DEPLOY_WORKLOAD_SELECTOR} in ${ns}"
+    for workload in "${workloads[@]}"; do
+      log "waiting for workload ${ns}/${workload}"
+      kubectl -n "$ns" rollout status "$workload" --timeout "$timeout"
+    done
+  fi
+}
+
+cmd_watch() {
+  need kubectl
+  need jq
+
+  local timeout deadline
+  timeout="$(parse_duration_seconds "${DEPLOY_TIMEOUT:-45m}")"
+  deadline="$(deadline_epoch "$timeout")"
+
+  log "watching deployment for tag $(target_tag)"
+  maybe_reconcile
+  wait_image_policy "$deadline"
+  wait_flux_resources "$deadline"
+  wait_workloads "$deadline"
+}
+
+case "${1:-}" in
+  watch) cmd_watch ;;
+  version|--version|-v) printf '%s\n' "$VERSION" ;;
+  ""|help|--help|-h) usage ;;
+  *) usage >&2; exit 64 ;;
+esac
