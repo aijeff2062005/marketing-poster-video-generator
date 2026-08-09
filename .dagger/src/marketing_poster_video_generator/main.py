@@ -1,7 +1,7 @@
 from __future__ import annotations
 
 import dagger
-from dagger import field, function, object_type
+from dagger import dag, field, function, object_type
 from dagger_cd import DaggerCdPipeline, ImageSpec, TargetSpec
 
 
@@ -36,9 +36,8 @@ CI_TEST_ENV = {
 @object_type
 class ImageBuildResult:
     component: str = field()
-    candidate_ref: str = field()
-    candidate_digest: str = field()
     release_ref: str = field()
+    digest: str = field()
     source_repo: str = field()
     source_branch: str = field()
     source_commit: str = field()
@@ -80,20 +79,20 @@ class MarketingPosterVideoGenerator:
         source_repo: str = "",
         source_branch: str = "",
         registry: str = REGISTRY,
-        component: str = "",
+        publish_concurrency: int = 3,
     ) -> list[ImageBuildResult]:
-        results = await self._pipeline().publish_candidates(
-            source=source,
-            target=target,
-            environment=environment,
-            registry_username=registry_username,
-            registry_password=registry_password,
-            commit_sha=commit_sha,
-            pipeline_created=pipeline_created,
-            source_repo=source_repo,
-            source_branch=source_branch,
-            registry=registry,
-            component=component,
+        results = await self._pipeline().publish_releases(
+            source,
+            target,
+            environment,
+            registry_username,
+            registry_password,
+            commit_sha,
+            pipeline_created,
+            source_repo,
+            source_branch,
+            registry,
+            publish_concurrency,
         )
         return [ImageBuildResult(**result.__dict__) for result in results]
 
@@ -111,23 +110,19 @@ class MarketingPosterVideoGenerator:
         helper_registry: str = REGISTRY,
         deploy_registry: str = "",
         deploy_registry_insecure: bool = False,
-        component: str = "",
     ) -> None:
         await self._pipeline().deploy(
-            target=target,
-            environment=environment,
-            promotion_username=registry_username,
-            promotion_password=registry_password,
-            helper_registry_username=registry_username,
-            helper_registry_password=registry_password,
+            registry_username=registry_username,
+            registry_password=registry_password,
             kubeconfig=kubeconfig,
             commit_sha=commit_sha,
             pipeline_created=pipeline_created,
+            target=target,
+            environment=environment,
             registry=registry,
             helper_registry=helper_registry,
-            promotion_registry=deploy_registry,
-            promotion_registry_insecure=deploy_registry_insecure,
-            component=component,
+            deploy_registry=deploy_registry,
+            deploy_registry_insecure=deploy_registry_insecure,
         )
 
     def _pipeline(self) -> DaggerCdPipeline:
