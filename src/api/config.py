@@ -47,3 +47,6 @@ CORS_ORIGINS = [
     for origin in (get_env_optional("CORS_ORIGINS") or "").split(",")
     if origin.strip()
 ]
+_raw_root_path = get_env_optional("ROOT_PATH")
+ROOT_PATH = _raw_root_path.rstrip("/") if _raw_root_path is not None else "/mkt-media-generator"
+

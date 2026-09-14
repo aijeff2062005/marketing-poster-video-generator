@@ -12,7 +12,7 @@ from fastapi.middleware.cors import CORSMiddleware
 from fastapi.openapi.utils import get_openapi
 
 from common.logging_utils import configure_logging, log_event
-from .config import CORS_ORIGINS
+from .config import CORS_ORIGINS, ROOT_PATH
 from .database import check_database, init_database
 from .routers import health, overlays, posters, projects, templates, uploads
 
@@ -60,6 +60,8 @@ def create_app() -> FastAPI:
             "No authentication is required."
         ),
         version="1.0.0",
+        root_path=ROOT_PATH,
+        servers=[{"url": ROOT_PATH}] if ROOT_PATH else None,
         lifespan=lifespan,
         openapi_tags=[
             {

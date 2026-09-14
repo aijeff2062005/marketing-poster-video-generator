@@ -63,5 +63,6 @@ RUN groupadd --gid 10001 app \
 USER 10001:10001
 
 ENV UVICORN_HOST=0.0.0.0 \
-    UVICORN_PORT=8111
+    UVICORN_PORT=8111 \
+    ROOT_PATH=/mkt-media-generator
 CMD ["uvicorn", "src.api.app:app"]
