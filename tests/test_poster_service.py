@@ -33,11 +33,11 @@ class PosterServiceTests(unittest.TestCase):
             [tag["name"] for tag in schema["tags"]],
             ["Video", "Poster", "Course Thumbnail", "System"],
         )
-        self.assertIn("10 MB per file", body_schema["properties"]["images"]["description"])
+        self.assertIn("30 MB per file", body_schema["properties"]["images"]["description"])
         self.assertIn("30 MB total", body_schema["properties"]["images"]["description"])
 
-    def test_reference_image_size_limit_is_ten_megabytes_per_file(self) -> None:
-        self.assertEqual(MAX_IMAGE_BYTES, 10 * 1024 * 1024)
+    def test_reference_image_size_limit_is_thirty_megabytes_per_file(self) -> None:
+        self.assertEqual(MAX_IMAGE_BYTES, 30 * 1024 * 1024)
 
     def test_completed_job_exposes_only_generated_image(self) -> None:
         service = PosterService(SimpleNamespace())

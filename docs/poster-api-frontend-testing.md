@@ -25,7 +25,7 @@ Content-Type: multipart/form-data
 | `mode` | string | Có | Dùng `ai` để tạo bằng AI |
 | `aspect_ratio` | string | Không | `1:1`, `4:5`, `16:9`, hoặc `9:16` |
 | `image_size` | string | Không | `1K` hoặc `2K` |
-| `images` | File[] | Không | Ảnh tham chiếu JPEG/PNG/WebP; tối đa 10 ảnh, 10 MB/ảnh, 30 MB tổng |
+| `images` | File[] | Không | Ảnh tham chiếu JPEG/PNG/WebP; tối đa 10 ảnh, 30 MB/ảnh, 30 MB tổng |
 
 Frontend phải gửi nhiều ảnh bằng cách lặp lại cùng key `images` trong `FormData`.
 
@@ -92,4 +92,4 @@ aspect_ratio=9:16
 
 Nếu request không có field `aspect_ratio`, frontend cần bổ sung dropdown chọn tỷ lệ và gửi field này trong `FormData`.
 
-Backend hiện đã nhận và truyền `aspect_ratio` sang AI Gateway. Mỗi ảnh reference tối đa 10 MB và tổng dung lượng tối đa 30 MB.
+Backend hiện đã nhận và truyền `aspect_ratio` sang AI Gateway. Mỗi ảnh reference tối đa 30 MB và tổng dung lượng tối đa 30 MB.

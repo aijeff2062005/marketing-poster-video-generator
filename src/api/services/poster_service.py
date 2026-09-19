@@ -20,7 +20,7 @@ from ..utils.uploads import sanitize_upload_filename, save_upload_file
 from .artifact_storage import MinioArtifactStorage
 
 IMAGE_SUFFIXES = {".jpg", ".jpeg", ".png", ".webp"}
-MAX_IMAGE_BYTES = 10 * 1024 * 1024
+MAX_IMAGE_BYTES = 30 * 1024 * 1024
 MAX_TOTAL_IMAGE_BYTES = 30 * 1024 * 1024
 MAX_IMAGE_PIXELS = 50_000_000
 MAX_REFERENCES = 10

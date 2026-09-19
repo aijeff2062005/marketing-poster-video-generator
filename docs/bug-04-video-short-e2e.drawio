@@ -1,0 +1,188 @@
+<mxfile host="app.diagrams.net" modified="2026-09-19T00:00:00.000Z" agent="Codex" version="24.7.17" type="device">
+  <diagram id="bug04-e2e" name="BUG-04 Video Short E2E">
+    <mxGraphModel dx="1600" dy="1000" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1600" pageHeight="1000" math="0" shadow="0">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+
+        <mxCell id="title" value="BUG-04 — Video Short: Current Flow vs Prompt/Image-to-Video Flow" style="text;html=1;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;fontSize=22;fontStyle=1;fontColor=#1f2937;" vertex="1" parent="1">
+          <mxGeometry x="40" y="20" width="900" height="40" as="geometry" />
+        </mxCell>
+        <mxCell id="subtitle" value="E2E architecture — orthogonal connectors only" style="text;html=1;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;fontSize=13;fontColor=#64748b;" vertex="1" parent="1">
+          <mxGeometry x="42" y="58" width="500" height="24" as="geometry" />
+        </mxCell>
+
+        <mxCell id="lane_current" value="LUỒNG HIỆN TẠI — VIDEO GỐC ĐƯỢC UPLOAD" style="swimlane;html=1;rounded=0;horizontal=1;startSize=32;fillColor=#eff6ff;strokeColor=#3b82f6;fontStyle=1;fontColor=#1e3a8a;" vertex="1" parent="1">
+          <mxGeometry x="40" y="100" width="740" height="720" as="geometry" />
+        </mxCell>
+        <mxCell id="lane_new" value="LUỒNG MỚI ĐỀ XUẤT — PROMPT / ẢNH → VIDEO SHORT" style="swimlane;html=1;rounded=0;horizontal=1;startSize=32;fillColor=#f0fdf4;strokeColor=#22c55e;fontStyle=1;fontColor=#166534;" vertex="1" parent="1">
+          <mxGeometry x="820" y="100" width="740" height="720" as="geometry" />
+        </mxCell>
+        <mxCell id="lane_shared" value="HẠ TẦNG DÙNG CHUNG" style="swimlane;html=1;rounded=0;horizontal=1;startSize=32;fillColor=#fff7ed;strokeColor=#f97316;fontStyle=1;fontColor=#9a3412;" vertex="1" parent="1">
+          <mxGeometry x="40" y="850" width="1520" height="120" as="geometry" />
+        </mxCell>
+
+        <mxCell id="c_start" value="Bắt đầu" style="ellipse;html=1;whiteSpace=wrap;fillColor=#dbeafe;strokeColor=#2563eb;fontStyle=1;" vertex="1" parent="lane_current">
+          <mxGeometry x="28" y="65" width="86" height="42" as="geometry" />
+        </mxCell>
+        <mxCell id="c_upload" value="POST /v1/uploads&lt;br&gt;Video MP4 + brief + style" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#3b82f6;" vertex="1" parent="lane_current">
+          <mxGeometry x="150" y="55" width="150" height="62" as="geometry" />
+        </mxCell>
+        <mxCell id="c_validate" value="Validate upload&lt;br&gt;format / size / metadata" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#3b82f6;" vertex="1" parent="lane_current">
+          <mxGeometry x="335" y="55" width="150" height="62" as="geometry" />
+        </mxCell>
+        <mxCell id="c_store_source" value="Store source video&lt;br&gt;MinIO + project record" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#3b82f6;" vertex="1" parent="lane_current">
+          <mxGeometry x="520" y="55" width="150" height="62" as="geometry" />
+        </mxCell>
+
+        <mxCell id="c_scene" value="Scene detection&lt;br&gt;extract keyframes" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#3b82f6;" vertex="1" parent="lane_current">
+          <mxGeometry x="90" y="180" width="160" height="62" as="geometry" />
+        </mxCell>
+        <mxCell id="c_vlm" value="VLM analyzes frames&lt;br&gt;describe visual content" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#3b82f6;" vertex="1" parent="lane_current">
+          <mxGeometry x="290" y="180" width="160" height="62" as="geometry" />
+        </mxCell>
+        <mxCell id="c_script" value="LLM creates script&lt;br&gt;subtitle manifest" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#3b82f6;" vertex="1" parent="lane_current">
+          <mxGeometry x="490" y="180" width="160" height="62" as="geometry" />
+        </mxCell>
+        <mxCell id="c_tts" value="TTS voice-over&lt;br&gt;+ FFmpeg mux" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#3b82f6;" vertex="1" parent="lane_current">
+          <mxGeometry x="190" y="305" width="160" height="62" as="geometry" />
+        </mxCell>
+        <mxCell id="c_plan" value="LLM overlay plan&lt;br&gt;template selection" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#3b82f6;" vertex="1" parent="lane_current">
+          <mxGeometry x="390" y="305" width="160" height="62" as="geometry" />
+        </mxCell>
+        <mxCell id="c_review" value="Review mode?&lt;br&gt;edit draft / continue" style="rhombus;whiteSpace=wrap;html=1;fillColor=#fef3c7;strokeColor=#d97706;fontStyle=1;" vertex="1" parent="lane_current">
+          <mxGeometry x="245" y="425" width="150" height="86" as="geometry" />
+        </mxCell>
+        <mxCell id="c_compile" value="HyperFrames + FFmpeg&lt;br&gt;overlay text / subtitles / audio&lt;br&gt;onto source video" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#3b82f6;" vertex="1" parent="lane_current">
+          <mxGeometry x="450" y="435" width="190" height="72" as="geometry" />
+        </mxCell>
+        <mxCell id="c_final" value="final_video.mp4&lt;br&gt;preview / download" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#dcfce7;strokeColor=#16a34a;fontStyle=1;" vertex="1" parent="lane_current">
+          <mxGeometry x="275" y="590" width="180" height="62" as="geometry" />
+        </mxCell>
+        <mxCell id="c_end" value="Hoàn tất" style="ellipse;html=1;whiteSpace=wrap;fillColor=#dcfce7;strokeColor=#16a34a;fontStyle=1;" vertex="1" parent="lane_current">
+          <mxGeometry x="500" y="600" width="86" height="42" as="geometry" />
+        </mxCell>
+        <mxCell id="c_note" value="Không sinh hình ảnh/video mới;&lt;br&gt;chỉ hậu kỳ video đầu vào" style="shape=note;whiteSpace=wrap;html=1;fillColor=#fef2f2;strokeColor=#ef4444;fontColor=#991b1b;" vertex="1" parent="lane_current">
+          <mxGeometry x="60" y="590" width="170" height="72" as="geometry" />
+        </mxCell>
+
+        <mxCell id="n_start" value="Bắt đầu" style="ellipse;html=1;whiteSpace=wrap;fillColor=#dcfce7;strokeColor=#16a34a;fontStyle=1;" vertex="1" parent="lane_new">
+          <mxGeometry x="28" y="65" width="86" height="42" as="geometry" />
+        </mxCell>
+        <mxCell id="n_request" value="POST /v1/video-generations&lt;br&gt;prompt + reference_images[]&lt;br&gt;duration + 9:16" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#22c55e;" vertex="1" parent="lane_new">
+          <mxGeometry x="145" y="45" width="185" height="82" as="geometry" />
+        </mxCell>
+        <mxCell id="n_validate" value="Validate request&lt;br&gt;prompt / image / limits&lt;br&gt;aspect ratio / duration" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#22c55e;" vertex="1" parent="lane_new">
+          <mxGeometry x="370" y="45" width="175" height="82" as="geometry" />
+        </mxCell>
+        <mxCell id="n_decision" value="Valid?" style="rhombus;whiteSpace=wrap;html=1;fillColor=#fef3c7;strokeColor=#d97706;fontStyle=1;" vertex="1" parent="lane_new">
+          <mxGeometry x="585" y="55" width="110" height="62" as="geometry" />
+        </mxCell>
+        <mxCell id="n_error" value="400/413&lt;br&gt;return validation error" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#fee2e2;strokeColor=#ef4444;fontColor=#991b1b;" vertex="1" parent="lane_new">
+          <mxGeometry x="560" y="155" width="135" height="58" as="geometry" />
+        </mxCell>
+        <mxCell id="n_job" value="Create generation job&lt;br&gt;status = queued" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#22c55e;" vertex="1" parent="lane_new">
+          <mxGeometry x="80" y="190" width="160" height="62" as="geometry" />
+        </mxCell>
+        <mxCell id="n_storage" value="Store prompt + refs&lt;br&gt;MinIO + DB payload" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#22c55e;" vertex="1" parent="lane_new">
+          <mxGeometry x="280" y="190" width="160" height="62" as="geometry" />
+        </mxCell>
+        <mxCell id="n_queue" value="Enqueue background job&lt;br&gt;Redis / TaskIQ" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#22c55e;" vertex="1" parent="lane_new">
+          <mxGeometry x="480" y="190" width="160" height="62" as="geometry" />
+        </mxCell>
+        <mxCell id="n_worker" value="Worker claims job&lt;br&gt;status = processing" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#22c55e;" vertex="1" parent="lane_new">
+          <mxGeometry x="80" y="315" width="160" height="62" as="geometry" />
+        </mxCell>
+        <mxCell id="n_ai" value="LLM / VLM orchestration&lt;br&gt;analyze reference images&lt;br&gt;rewrite prompt + storyboard / scene plan" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#dbeafe;strokeColor=#2563eb;fontStyle=1;" vertex="1" parent="lane_new">
+          <mxGeometry x="280" y="420" width="210" height="92" as="geometry" />
+        </mxCell>
+        <mxCell id="n_provider" value="Video Generation Provider&lt;br&gt;text-to-video / image-to-video&lt;br&gt;async API" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#dcfce7;strokeColor=#16a34a;fontStyle=1;" vertex="1" parent="lane_new">
+          <mxGeometry x="505" y="420" width="185" height="92" as="geometry" />
+        </mxCell>
+        <mxCell id="n_poll" value="Poll provider job&lt;br&gt;queued → processing → completed" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#22c55e;" vertex="1" parent="lane_new">
+          <mxGeometry x="530" y="315" width="160" height="62" as="geometry" />
+        </mxCell>
+        <mxCell id="n_check" value="Provider result?" style="rhombus;whiteSpace=wrap;html=1;fillColor=#fef3c7;strokeColor=#d97706;fontStyle=1;" vertex="1" parent="lane_new">
+          <mxGeometry x="285" y="535" width="160" height="82" as="geometry" />
+        </mxCell>
+        <mxCell id="n_retry" value="Retry / timeout&lt;br&gt;failed status + error" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#fee2e2;strokeColor=#ef4444;fontColor=#991b1b;" vertex="1" parent="lane_new">
+          <mxGeometry x="80" y="545" width="150" height="62" as="geometry" />
+        </mxCell>
+        <mxCell id="n_output" value="Download generated MP4&lt;br&gt;normalize / validate / store" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#22c55e;" vertex="1" parent="lane_new">
+          <mxGeometry x="505" y="535" width="180" height="72" as="geometry" />
+        </mxCell>
+        <mxCell id="n_preview" value="completed&lt;br&gt;preview + download + publish/schedule" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#dcfce7;strokeColor=#16a34a;fontStyle=1;" vertex="1" parent="lane_new">
+          <mxGeometry x="255" y="635" width="220" height="62" as="geometry" />
+        </mxCell>
+        <mxCell id="n_end" value="Hoàn tất" style="ellipse;html=1;whiteSpace=wrap;fillColor=#dcfce7;strokeColor=#16a34a;fontStyle=1;" vertex="1" parent="lane_new">
+          <mxGeometry x="525" y="645" width="86" height="42" as="geometry" />
+        </mxCell>
+        <mxCell id="n_note" value="Đây mới là luồng đáp ứng Bug-04" style="shape=note;whiteSpace=wrap;html=1;fillColor=#ecfdf5;strokeColor=#16a34a;fontColor=#166534;" vertex="1" parent="lane_new">
+          <mxGeometry x="45" y="635" width="170" height="72" as="geometry" />
+        </mxCell>
+
+        <mxCell id="s_api" value="FastAPI Gateway&lt;br&gt;REST + SSE status" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#fff7ed;strokeColor=#f97316;fontStyle=1;" vertex="1" parent="lane_shared">
+          <mxGeometry x="70" y="45" width="190" height="52" as="geometry" />
+        </mxCell>
+        <mxCell id="s_db" value="PostgreSQL&lt;br&gt;project/job state" style="shape=cylinder;whiteSpace=wrap;html=1;fillColor=#fff7ed;strokeColor=#f97316;fontStyle=1;" vertex="1" parent="lane_shared">
+          <mxGeometry x="330" y="40" width="170" height="62" as="geometry" />
+        </mxCell>
+        <mxCell id="s_queue" value="Redis / TaskIQ&lt;br&gt;background queue" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#fff7ed;strokeColor=#f97316;fontStyle=1;" vertex="1" parent="lane_shared">
+          <mxGeometry x="570" y="45" width="180" height="52" as="geometry" />
+        </mxCell>
+        <mxCell id="s_minio" value="MinIO / S3&lt;br&gt;images + MP4 artifacts" style="shape=cylinder;whiteSpace=wrap;html=1;fillColor=#fff7ed;strokeColor=#f97316;fontStyle=1;" vertex="1" parent="lane_shared">
+          <mxGeometry x="820" y="40" width="180" height="62" as="geometry" />
+        </mxCell>
+        <mxCell id="s_client" value="Frontend / Marketing user&lt;br&gt;preview, schedule, publish" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#fff7ed;strokeColor=#f97316;fontStyle=1;" vertex="1" parent="lane_shared">
+          <mxGeometry x="1070" y="45" width="220" height="52" as="geometry" />
+        </mxCell>
+        <mxCell id="s_provider" value="External provider&lt;br&gt;API key + webhook/polling" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#fff7ed;strokeColor=#f97316;fontStyle=1;" vertex="1" parent="lane_shared">
+          <mxGeometry x="1360" y="40" width="150" height="62" as="geometry" />
+        </mxCell>
+
+        <mxCell id="e_c1" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;endArrow=block;" edge="1" parent="1" source="c_start" target="c_upload"><mxGeometry relative="1" as="geometry" /></mxCell>
+        <mxCell id="e_c2" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;endArrow=block;" edge="1" parent="1" source="c_upload" target="c_validate"><mxGeometry relative="1" as="geometry" /></mxCell>
+        <mxCell id="e_c3" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;endArrow=block;" edge="1" parent="1" source="c_validate" target="c_store_source"><mxGeometry relative="1" as="geometry" /></mxCell>
+        <mxCell id="e_c4" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;endArrow=block;" edge="1" parent="1" source="c_store_source" target="c_scene"><mxGeometry relative="1" as="geometry" /></mxCell>
+        <mxCell id="e_c5" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;endArrow=block;" edge="1" parent="1" source="c_scene" target="c_vlm"><mxGeometry relative="1" as="geometry" /></mxCell>
+        <mxCell id="e_c6" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;endArrow=block;" edge="1" parent="1" source="c_vlm" target="c_script"><mxGeometry relative="1" as="geometry" /></mxCell>
+        <mxCell id="e_c7" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;endArrow=block;" edge="1" parent="1" source="c_script" target="c_tts"><mxGeometry relative="1" as="geometry" /></mxCell>
+        <mxCell id="e_c8" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;endArrow=block;" edge="1" parent="1" source="c_script" target="c_plan"><mxGeometry relative="1" as="geometry" /></mxCell>
+        <mxCell id="e_c9" value="review" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;endArrow=block;" edge="1" parent="1" source="c_plan" target="c_review"><mxGeometry relative="1" as="geometry" /></mxCell>
+        <mxCell id="e_c10" value="auto / continue" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;endArrow=block;" edge="1" parent="1" source="c_review" target="c_compile"><mxGeometry relative="1" as="geometry" /></mxCell>
+        <mxCell id="e_c11" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;endArrow=block;" edge="1" parent="1" source="c_tts" target="c_compile"><mxGeometry relative="1" as="geometry" /></mxCell>
+        <mxCell id="e_c12" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;endArrow=block;" edge="1" parent="1" source="c_compile" target="c_final"><mxGeometry relative="1" as="geometry" /></mxCell>
+        <mxCell id="e_c13" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;endArrow=block;" edge="1" parent="1" source="c_final" target="c_end"><mxGeometry relative="1" as="geometry" /></mxCell>
+
+        <mxCell id="e_n1" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;endArrow=block;" edge="1" parent="1" source="n_start" target="n_request"><mxGeometry relative="1" as="geometry" /></mxCell>
+        <mxCell id="e_n2" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;endArrow=block;" edge="1" parent="1" source="n_request" target="n_validate"><mxGeometry relative="1" as="geometry" /></mxCell>
+        <mxCell id="e_n3" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;endArrow=block;" edge="1" parent="1" source="n_validate" target="n_decision"><mxGeometry relative="1" as="geometry" /></mxCell>
+        <mxCell id="e_n4" value="Không" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;endArrow=block;" edge="1" parent="1" source="n_decision" target="n_error"><mxGeometry relative="1" as="geometry" /></mxCell>
+        <mxCell id="e_n5" value="Có" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;endArrow=block;" edge="1" parent="1" source="n_decision" target="n_job"><mxGeometry relative="1" as="geometry" /></mxCell>
+        <mxCell id="e_n6" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;endArrow=block;" edge="1" parent="1" source="n_job" target="n_storage"><mxGeometry relative="1" as="geometry" /></mxCell>
+        <mxCell id="e_n7" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;endArrow=block;" edge="1" parent="1" source="n_storage" target="n_queue"><mxGeometry relative="1" as="geometry" /></mxCell>
+        <mxCell id="e_n8" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;endArrow=block;" edge="1" parent="1" source="n_queue" target="n_worker"><mxGeometry relative="1" as="geometry" /></mxCell>
+        <mxCell id="e_n9" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;endArrow=block;" edge="1" parent="1" source="n_worker" target="n_ai"><mxGeometry relative="1" as="geometry" /></mxCell>
+        <mxCell id="e_n9b" value="structured prompt / scenes" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;endArrow=block;" edge="1" parent="1" source="n_ai" target="n_provider"><mxGeometry relative="1" as="geometry" /></mxCell>
+        <mxCell id="e_n10" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;endArrow=block;" edge="1" parent="1" source="n_provider" target="n_poll"><mxGeometry relative="1" as="geometry" /></mxCell>
+        <mxCell id="e_n11" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;endArrow=block;" edge="1" parent="1" source="n_poll" target="n_check"><mxGeometry relative="1" as="geometry" /></mxCell>
+        <mxCell id="e_n12" value="Failed / timeout" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;endArrow=block;" edge="1" parent="1" source="n_check" target="n_retry"><mxGeometry relative="1" as="geometry" /></mxCell>
+        <mxCell id="e_n13" value="Retry" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;endArrow=block;" edge="1" parent="1" source="n_retry" target="n_worker"><mxGeometry relative="1" as="geometry" /></mxCell>
+        <mxCell id="e_n14" value="Completed" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;endArrow=block;" edge="1" parent="1" source="n_check" target="n_output"><mxGeometry relative="1" as="geometry" /></mxCell>
+        <mxCell id="e_n15" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;endArrow=block;" edge="1" parent="1" source="n_output" target="n_preview"><mxGeometry relative="1" as="geometry" /></mxCell>
+        <mxCell id="e_n16" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;endArrow=block;" edge="1" parent="1" source="n_preview" target="n_end"><mxGeometry relative="1" as="geometry" /></mxCell>
+
+        <mxCell id="e_shared_api" style="edgeStyle=orthogonalEdgeStyle;rounded=0;dashed=1;html=1;endArrow=none;strokeColor=#f97316;" edge="1" parent="1" source="s_api" target="n_request"><mxGeometry relative="1" as="geometry" /></mxCell>
+        <mxCell id="e_shared_db" style="edgeStyle=orthogonalEdgeStyle;rounded=0;dashed=1;html=1;endArrow=none;strokeColor=#f97316;" edge="1" parent="1" source="s_db" target="n_job"><mxGeometry relative="1" as="geometry" /></mxCell>
+        <mxCell id="e_shared_queue" style="edgeStyle=orthogonalEdgeStyle;rounded=0;dashed=1;html=1;endArrow=none;strokeColor=#f97316;" edge="1" parent="1" source="s_queue" target="n_queue"><mxGeometry relative="1" as="geometry" /></mxCell>
+        <mxCell id="e_shared_storage" style="edgeStyle=orthogonalEdgeStyle;rounded=0;dashed=1;html=1;endArrow=none;strokeColor=#f97316;" edge="1" parent="1" source="s_minio" target="n_output"><mxGeometry relative="1" as="geometry" /></mxCell>
+        <mxCell id="e_shared_client" style="edgeStyle=orthogonalEdgeStyle;rounded=0;dashed=1;html=1;endArrow=none;strokeColor=#f97316;" edge="1" parent="1" source="s_client" target="n_preview"><mxGeometry relative="1" as="geometry" /></mxCell>
+        <mxCell id="e_shared_provider" style="edgeStyle=orthogonalEdgeStyle;rounded=0;dashed=1;html=1;endArrow=none;strokeColor=#f97316;" edge="1" parent="1" source="s_provider" target="n_provider"><mxGeometry relative="1" as="geometry" /></mxCell>
+
+        <mxCell id="legend" value="Chú thích: mũi tên liền = trình tự xử lý; đường nét đứt = dependency/hạ tầng dùng chung; hình thoi = decision; cylinder = database/object storage" style="text;html=1;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;fontSize=12;fontColor=#475569;" vertex="1" parent="1">
+          <mxGeometry x="40" y="980" width="1100" height="24" as="geometry" />
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>
