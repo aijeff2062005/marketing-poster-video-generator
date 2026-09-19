@@ -21,6 +21,7 @@ from .artifact_storage import MinioArtifactStorage
 
 IMAGE_SUFFIXES = {".jpg", ".jpeg", ".png", ".webp"}
 MAX_IMAGE_BYTES = 10 * 1024 * 1024
+MAX_TOTAL_IMAGE_BYTES = 30 * 1024 * 1024
 MAX_IMAGE_PIXELS = 50_000_000
 MAX_REFERENCES = 10
 OUTPUTS = {
@@ -107,6 +108,7 @@ class PosterService:
             db.commit()
 
         upload_dir = self._work_dir(poster_id) / "uploads"
+        total_image_bytes = 0
         try:
             for index, upload in enumerate(images):
                 filename = sanitize_upload_filename(
@@ -115,7 +117,14 @@ class PosterService:
                     IMAGE_SUFFIXES,
                 )
                 path = upload_dir / f"{index}-{filename}"
-                await save_upload_file(upload, path, MAX_IMAGE_BYTES)
+                written = await save_upload_file(upload, path, MAX_IMAGE_BYTES)
+                total_image_bytes += written
+                if total_image_bytes > MAX_TOTAL_IMAGE_BYTES:
+                    path.unlink(missing_ok=True)
+                    raise HTTPException(
+                        status_code=413,
+                        detail="Total reference images exceed 30MB limit.",
+                    )
                 content_type = await asyncio.to_thread(self._validate_image, path)
                 stored = self.artifact_storage.store_file(
                     storage_namespace="public",
