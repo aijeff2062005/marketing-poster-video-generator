@@ -44,8 +44,12 @@ def _worker_boot_id() -> str:
 
 @broker.on_event(TaskiqEvents.WORKER_STARTUP)
 async def recover_runs(_context) -> None:
-    from api.dependencies import get_poster_service, get_project_runner
-    from jobs.tasks import generate_poster
+    from api.dependencies import (
+        get_course_thumbnail_service,
+        get_poster_service,
+        get_project_runner,
+    )
+    from jobs.tasks import generate_course_thumbnail, generate_poster
 
     redis = Redis.from_url(redis_url)
     try:
@@ -63,3 +67,5 @@ async def recover_runs(_context) -> None:
     await get_project_runner().recover_incomplete_runs()
     for poster_id in get_poster_service().recover_incomplete():
         await generate_poster.kiq(poster_id)
+    for thumbnail_id in get_course_thumbnail_service().recover_incomplete():
+        await generate_course_thumbnail.kiq(thumbnail_id)

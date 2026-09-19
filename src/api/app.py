@@ -14,7 +14,7 @@ from fastapi.openapi.utils import get_openapi
 from common.logging_utils import configure_logging, log_event
 from .config import CORS_ORIGINS, ROOT_PATH
 from .database import check_database, init_database
-from .routers import health, overlays, posters, projects, templates, uploads
+from .routers import course_thumbnails, health, overlays, posters, projects, templates, uploads
 
 LOG_PATH = configure_logging()
 logger = logging.getLogger("edu_media.api")
@@ -71,6 +71,10 @@ def create_app() -> FastAPI:
             {
                 "name": "Poster",
                 "description": "Gemini AI generation and deterministic poster templates.",
+            },
+            {
+                "name": "Course Thumbnail",
+                "description": "Asynchronous generation of course thumbnail images.",
             },
             {
                 "name": "System",
@@ -157,6 +161,7 @@ def create_app() -> FastAPI:
         projects.router,
         overlays.router,
         posters.router,
+        course_thumbnails.router,
     ):
         app.include_router(router, prefix="/v1")
     log_event(logger, logging.INFO, "api_started", log_path=LOG_PATH)

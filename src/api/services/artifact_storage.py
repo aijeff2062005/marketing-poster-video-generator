@@ -212,7 +212,7 @@ class MinioArtifactStorage:
 
     @staticmethod
     def _object_key(storage_namespace: str, session_id: str, artifact: str, filename: str) -> str:
-        prefix = "public" if artifact in {"final-video", "poster-image"} else "private" if artifact in {"source-video", "subtitle", "script-manifest", "plan"} or artifact.startswith("poster-reference-") else "tmp"
+        prefix = "public" if artifact in {"final-video", "poster-image", "course-thumbnail-image"} else "private" if artifact in {"source-video", "subtitle", "script-manifest", "plan", "course-thumbnail-template"} or artifact.startswith("poster-reference-") else "tmp"
         return f"{prefix}/namespaces/{storage_namespace}/projects/{session_id}/artifacts/{artifact}{Path(filename).suffix}"
 
     def cleanup_path(self, path: Path | None) -> None:

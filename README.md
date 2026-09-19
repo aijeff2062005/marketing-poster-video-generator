@@ -1,9 +1,10 @@
 # EDU Marketing Media API Gateway
 
-FastAPI gateway tạo nội dung marketing cho giáo dục theo hai nhóm API độc lập:
+FastAPI gateway tạo nội dung marketing cho giáo dục theo ba nhóm API:
 
 - Video giới thiệu/review lớp học, phòng thí nghiệm, thư viện, ký túc xá và khuôn viên.
 - Poster bằng Gemini AI hoặc ba template dựng local có kết quả xác định.
+- Thumbnail môn học từ template sáng hoặc tối do người dùng tải lên.
 
 Dự án chỉ có backend và worker, không có frontend hoặc tầng xác thực. PostgreSQL lưu trạng thái job, Redis vận hành hàng đợi TaskIQ/SSE và storage S3-compatible lưu input cùng artifact đầu ra.
 
@@ -135,6 +136,24 @@ curl -o poster.png http://localhost:8111/v1/posters/POSTER_ID/image
 ```
 
 `POST /v1/posters` trả HTTP `202`; poll endpoint trạng thái đến khi job hoàn tất rồi tải `image_url` hoặc endpoint `/image`.
+
+## API thumbnail môn học
+
+Swagger phân nhóm các endpoint dưới tag `Course Thumbnail`. API dùng chung PostgreSQL,
+Taskiq và MinIO của dự án.
+
+```bash
+curl -X POST http://localhost:8111/v1/course-thumbnails \
+  -F 'subject=Nguyên lý Marketing' \
+  -F 'description=Kiến thức nền tảng về marketing hiện đại và hành vi khách hàng.' \
+  -F 'image=@./course-template.png'
+
+curl http://localhost:8111/v1/course-thumbnails/THUMBNAIL_ID
+curl http://localhost:8111/v1/course-thumbnails/THUMBNAIL_ID/image -o thumbnail.png
+```
+
+Endpoint tạo trả HTTP `202` cùng `thumbnail_id` 8 ký tự. Endpoint `/image` trả ảnh
+PNG dạng inline khi job hoàn tất.
 
 ## API video
 

@@ -62,3 +62,21 @@ class Poster(Base):
     updated_at: Mapped[str] = mapped_column(Text, nullable=False)
 
     __table_args__ = (Index("ix_posters_created", "created_at"),)
+
+
+class CourseThumbnail(Base):
+    """A course thumbnail generation job."""
+
+    __tablename__ = "course_thumbnails"
+
+    id: Mapped[str] = mapped_column("thumbnail_id", Text, primary_key=True)
+    status: Mapped[str] = mapped_column(Text, nullable=False)
+    subject: Mapped[str] = mapped_column(Text, nullable=False)
+    description: Mapped[str] = mapped_column(Text, nullable=False)
+    theme: Mapped[str] = mapped_column(Text, nullable=False)
+    payload: Mapped[dict] = mapped_column(JSON, nullable=False, default=dict)
+    error: Mapped[str | None] = mapped_column(Text)
+    created_at: Mapped[str] = mapped_column(Text, nullable=False)
+    updated_at: Mapped[str] = mapped_column(Text, nullable=False)
+
+    __table_args__ = (Index("ix_course_thumbnails_created", "created_at"),)

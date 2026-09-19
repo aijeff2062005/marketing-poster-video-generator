@@ -11,6 +11,8 @@ requires-python = ">=3.11"
 dependencies = [
   "fastapi",
   "minio",
+  "numpy",
+  "opencv-python-headless",
   "pillow",
   "pydantic",
   "psycopg2-binary",
@@ -29,7 +31,6 @@ cli = [
 ]
 worker = [
   "litellm",
-  "opencv-python",
   "rich",
   "scenedetect",
 ]

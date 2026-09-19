@@ -35,6 +35,13 @@ async def generate_poster(poster_id: str) -> None:
     await get_poster_service().process(poster_id)
 
 
+@broker.task(task_name="edu_media.generate_course_thumbnail")
+async def generate_course_thumbnail(thumbnail_id: str) -> None:
+    from api.dependencies import get_course_thumbnail_service
+
+    await asyncio.to_thread(get_course_thumbnail_service().process, thumbnail_id)
+
+
 @broker.task(task_name="edu_media.run_project_step")
 async def run_project_step(project_id: str, run_id: str, stage: str) -> None:
     from api.dependencies import get_project_pipeline_service, get_project_runner
