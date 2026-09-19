@@ -1,12 +1,10 @@
 from __future__ import annotations
 
 import json
-from pathlib import Path
 
 from fastapi import HTTPException, UploadFile
 from sqlalchemy import select
 
-from common.env import get_env_optional
 from course_thumbnail.image_processor import (
     BOX_PATH,
     create_thumbnail,
