@@ -1,6 +1,7 @@
 from overlay_engine.utils.registry import TemplateRegistry
 
 from .services.artifact_storage import MinioArtifactStorage
+from .services.course_thumbnail_service import CourseThumbnailService
 from .services.project_event_service import ProjectEventService
 from .services.project_pipeline_service import ProjectPipelineService
 from .services.project_runner import ProjectRunner
@@ -22,6 +23,7 @@ _project_service = ProjectService(
     _project_runner,
 )
 _poster_service = PosterService(_artifact_storage)
+_course_thumbnail_service = CourseThumbnailService(_artifact_storage)
 
 
 def get_template_registry() -> TemplateRegistry:
@@ -54,3 +56,7 @@ def get_project_runner() -> ProjectRunner:
 
 def get_poster_service() -> PosterService:
     return _poster_service
+
+
+def get_course_thumbnail_service() -> CourseThumbnailService:
+    return _course_thumbnail_service

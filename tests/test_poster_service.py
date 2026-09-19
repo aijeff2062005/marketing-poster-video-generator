@@ -29,7 +29,10 @@ class PosterServiceTests(unittest.TestCase):
             ["campus-modern", "campus-clean", "campus-bold"],
         )
         self.assertEqual(schema["paths"]["/v1/posters"]["post"]["tags"], ["Poster"])
-        self.assertEqual([tag["name"] for tag in schema["tags"]], ["Video", "Poster", "System"])
+        self.assertEqual(
+            [tag["name"] for tag in schema["tags"]],
+            ["Video", "Poster", "Course Thumbnail", "System"],
+        )
         self.assertIn("10 MB per file", body_schema["properties"]["images"]["description"])
 
     def test_reference_image_size_limit_is_ten_megabytes(self) -> None:
