@@ -138,7 +138,7 @@ class MarketingPosterVideoGenerator:
                     helm_release=COMPONENT,
                     target="gdu",
                     workloads=(
-                        "deployment/marketing-poster-video-generator-marketing-poster-video-generator",
+                        "deployment/marketing-poster-video-generator",
                         "deployment/marketing-poster-video-generator-worker",
                     ),
                 ),
@@ -152,7 +152,7 @@ class MarketingPosterVideoGenerator:
                     helm_release=COMPONENT,
                     target="gdu-prod",
                     workloads=(
-                        "deployment/marketing-poster-video-generator-marketing-poster-video-generator",
+                        "deployment/marketing-poster-video-generator",
                         "deployment/marketing-poster-video-generator-worker",
                     ),
                 ),
@@ -167,7 +167,7 @@ class MarketingPosterVideoGenerator:
                     image_policies=(COMPONENT,),
                     helm_releases=(COMPONENT,),
                     workloads=(
-                        "deployment/marketing-poster-video-generator-marketing-poster-video-generator",
+                        "deployment/marketing-poster-video-generator",
                         "deployment/marketing-poster-video-generator-worker",
                     ),
                 ),
@@ -180,7 +180,7 @@ class MarketingPosterVideoGenerator:
                     image_policies=(COMPONENT,),
                     helm_releases=(COMPONENT,),
                     workloads=(
-                        "deployment/marketing-poster-video-generator-marketing-poster-video-generator",
+                        "deployment/marketing-poster-video-generator",
                         "deployment/marketing-poster-video-generator-worker",
                     ),
                 ),
