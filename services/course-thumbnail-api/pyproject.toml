@@ -1,0 +1,17 @@
+[project]
+name = "course-thumbnail-service"
+version = "1.0.0"
+description = "Asynchronous API for generating university course thumbnails"
+requires-python = ">=3.11,<3.12"
+dependencies = [
+    "fastapi==0.138.0",
+    "litellm==1.89.3",
+    "numpy==2.3.5",
+    "opencv-python-headless==4.11.0.86",
+    "python-dotenv==1.0.1",
+    "python-multipart==0.0.32",
+    "uvicorn[standard]==0.42.0",
+]
+
+[tool.uv]
+package = false
