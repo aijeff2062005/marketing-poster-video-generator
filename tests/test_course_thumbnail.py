@@ -58,6 +58,25 @@ class CourseThumbnailTests(unittest.TestCase):
         self.assertIn("Render no written language", prompt)
         self.assertIn("No illustration, 3D render, watermark", prompt)
 
+    def test_resolve_box_with_relative_coordinates(self) -> None:
+        from course_thumbnail.image_processor import resolve_box
+
+        rel_box = [0.462321, 0.131775, 0.977273, 0.863974]
+        # Standard 1672x941
+        x1, y1, x2, y2 = resolve_box(rel_box, 1672, 941)
+        self.assertEqual((x1, y1, x2, y2), (773, 124, 1634, 813))
+
+        # 2x scale 3344x1882
+        x1_2, y1_2, x2_2, y2_2 = resolve_box(rel_box, 3344, 1882)
+        self.assertEqual((x1_2, y1_2, x2_2, y2_2), (1546, 248, 3268, 1626))
+
+    def test_resolve_box_with_absolute_coordinates_backwards_compatible(self) -> None:
+        from course_thumbnail.image_processor import resolve_box
+
+        abs_box = [773, 124, 1634, 813]
+        x1, y1, x2, y2 = resolve_box(abs_box, 1672, 941)
+        self.assertEqual((x1, y1, x2, y2), (773, 124, 1634, 813))
+
 
 if __name__ == "__main__":
     unittest.main()

@@ -10,6 +10,7 @@ from course_thumbnail.image_processor import (
     create_thumbnail,
     decode_upload,
     detect_theme,
+    resolve_box,
     write_image,
 )
 
@@ -47,7 +48,12 @@ class CourseThumbnailService:
         x1, y1, x2, y2 = json.loads(BOX_PATH.read_text(encoding="utf-8"))["box"]
         height, width = template_image.shape[:2]
         if width < x2 or height < y2:
+        raw_box = json.loads(BOX_PATH.read_text(encoding="utf-8"))["box"]
+        x1, y1, x2, y2 = resolve_box(raw_box, width, height)
+        if max(raw_box) > 1.0 and (width < raw_box[2] or height < raw_box[3]):
             raise HTTPException(400, "Ảnh nhỏ hơn vùng tọa độ cố định")
+        if (x2 - x1) <= 16 or (y2 - y1) <= 16:
+            raise HTTPException(400, "Kích thước ảnh quá nhỏ để chèn thumbnail")
 
         thumbnail_id = self._unique_id()
         theme = detect_theme(template_image)
