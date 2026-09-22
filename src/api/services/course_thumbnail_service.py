@@ -45,9 +45,7 @@ class CourseThumbnailService:
             raise HTTPException(413, "Ảnh upload vượt quá 20 MB")
 
         template_image = decode_upload(data)
-        x1, y1, x2, y2 = json.loads(BOX_PATH.read_text(encoding="utf-8"))["box"]
         height, width = template_image.shape[:2]
-        if width < x2 or height < y2:
         raw_box = json.loads(BOX_PATH.read_text(encoding="utf-8"))["box"]
         x1, y1, x2, y2 = resolve_box(raw_box, width, height)
         if max(raw_box) > 1.0 and (width < raw_box[2] or height < raw_box[3]):

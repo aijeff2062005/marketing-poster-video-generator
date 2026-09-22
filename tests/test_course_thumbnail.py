@@ -77,6 +77,16 @@ class CourseThumbnailTests(unittest.TestCase):
         x1, y1, x2, y2 = resolve_box(abs_box, 1672, 941)
         self.assertEqual((x1, y1, x2, y2), (773, 124, 1634, 813))
 
+    def test_box_json_structure_and_validity(self) -> None:
+        import json
+        from course_thumbnail.image_processor import BOX_PATH, resolve_box
+
+        data = json.loads(BOX_PATH.read_text(encoding="utf-8"))
+        self.assertIn("box", data)
+        self.assertEqual(len(data["box"]), 4)
+        x1, y1, x2, y2 = resolve_box(data["box"], 1672, 941)
+        self.assertEqual((x1, y1, x2, y2), (773, 124, 1634, 813))
+
 
 if __name__ == "__main__":
     unittest.main()
