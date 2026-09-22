@@ -82,11 +82,34 @@ def compose(cover, art, box, background_color):
     return cover
 
 
+def resolve_box(box, width, height):
+    x1, y1, x2, y2 = box
+    if max(x1, y1, x2, y2) <= 1.0:
+        x1 = int(round(x1 * width))
+        y1 = int(round(y1 * height))
+        x2 = int(round(x2 * width))
+        y2 = int(round(y2 * height))
+    else:
+        x1 = int(round(x1))
+        y1 = int(round(y1))
+        x2 = int(round(x2))
+        y2 = int(round(y2))
+
+    x1 = max(0, min(width - 1, x1))
+    y1 = max(0, min(height - 1, y1))
+    x2 = max(x1 + 1, min(width, x2))
+    y2 = max(y1 + 1, min(height, y2))
+    return x1, y1, x2, y2
+
+
 def create_thumbnail(subject, description, theme, template_path, output_path):
     from .generator import generate_art
 
     cover = read_image(template_path)
     box = json.loads(BOX_PATH.read_text(encoding="utf-8"))["box"]
+    height, width = cover.shape[:2]
+    raw_box = json.loads(BOX_PATH.read_text(encoding="utf-8"))["box"]
+    box = resolve_box(raw_box, width, height)
     x1, y1, x2, y2 = box
     background_color = tuple(cover[min(y1 + 5, y2 - 1), min(x1 + 5, x2 - 1)])
     b, g, r = background_color
