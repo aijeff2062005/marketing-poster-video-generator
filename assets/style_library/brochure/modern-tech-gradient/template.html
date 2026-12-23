@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Modern Tech Gradient & Phygital Brochure — Reference Template</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500&display=swap" rel="stylesheet" />
+<style>
+  :root {
+    --bg: #0B1120;
+    --card: rgba(255, 255, 255, 0.055);
+    --card-border: rgba(255, 255, 255, 0.12);
+    --text: #F8FAFC;
+    --muted: #94A3B8;
+    --cyan: #22D3EE;
+    --indigo: #818CF8;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    background: #020617;
+    color: var(--text);
+    font-family: 'Be Vietnam Pro', system-ui, sans-serif;
+    padding: 32px 16px;
+    display: flex;
+    justify-content: center;
+  }
+  .canvas {
+    width: 100%;
+    max-width: 960px;
+    background:
+      radial-gradient(circle at 88% 12%, rgba(99, 102, 241, 0.34), transparent 42%),
+      radial-gradient(circle at 12% 88%, rgba(34, 211, 238, 0.22), transparent 38%),
+      var(--bg);
+    border: 1px solid var(--card-border);
+    border-radius: 24px;
+    padding: 44px;
+  }
+  .pill {
+    display: inline-block;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    padding: 6px 12px;
+    border-radius: 999px;
+    background: rgba(99, 102, 241, 0.16);
+    border: 1px solid rgba(129, 140, 248, 0.35);
+    color: #C7D2FE;
+    margin-bottom: 18px;
+  }
+  h1 { font-size: clamp(32px, 4.4vw, 48px); line-height: 1.08; font-weight: 800; letter-spacing: -0.02em; margin-bottom: 14px; }
+  .grad {
+    background: linear-gradient(90deg, var(--cyan), var(--indigo));
+    -webkit-background-clip: text;
+    color: transparent;
+  }
+  .lead { font-size: 15px; line-height: 1.6; color: var(--muted); max-width: 60ch; margin-bottom: 32px; }
+  .bento {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 14px;
+    margin-bottom: 20px;
+  }
+  .card {
+    background: var(--card);
+    border: 1px solid var(--card-border);
+    border-radius: 16px;
+    padding: 22px;
+  }
+  .card.span-2 { grid-column: span 2; }
+  .metric { font-size: 38px; font-weight: 800; margin-bottom: 4px; color: #FFFFFF; }
+  .card h3 { font-size: 15px; font-weight: 700; margin-bottom: 8px; }
+  .card p { font-size: 13px; line-height: 1.55; color: var(--muted); }
+  .bridge {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 20px;
+    background: linear-gradient(120deg, rgba(34, 211, 238, 0.12), rgba(99, 102, 241, 0.18));
+    border: 1px solid rgba(129, 140, 248, 0.35);
+    border-radius: 16px;
+    padding: 20px 24px;
+  }
+  .qr {
+    width: 68px; height: 68px; background: #FFFFFF; color: #0B1120;
+    border-radius: 10px; display: grid; place-items: center;
+    font-weight: 800; font-size: 12px; flex-shrink: 0;
+  }
+  @media (max-width: 720px) {
+    .canvas { padding: 28px 20px; }
+    .bento { grid-template-columns: 1fr; }
+    .card.span-2 { grid-column: span 1; }
+    .bridge { flex-direction: column; align-items: flex-start; }
+  }
+</style>
+</head>
+<body>
+  <main class="canvas">
+    <span class="pill">Platform Overview • 2026</span>
+    <h1>Tự động hóa chiến dịch <span class="grad">AI-Native CRM</span> thế hệ mới</h1>
+    <p class="lead">Kết nối liền mạch ấn phẩm offline và trải nghiệm số hóa qua AI cá nhân hóa, phân tích hành vi và cầu nối QR thông minh.</p>
+
+    <section class="bento">
+      <div class="card span-2">
+        <h3>Kiến trúc Đa kênh Hợp nhất</h3>
+        <p>Quản lý toàn bộ kịch bản Email, Zalo OA, SMS và ấn phẩm QR trong một luồng làm việc trực quan. Tối ưu nội dung tự động theo từng nhóm đối tượng.</p>
+      </div>
+      <div class="card">
+        <div class="metric grad">3.4×</div>
+        <p>Tốc độ ra mắt chiến dịch nhanh hơn so với quy trình thủ công</p>
+      </div>
+      <div class="card">
+        <h3>Cá nhân hóa AI</h3>
+        <p>Sinh biến thể tiêu đề, hình ảnh và ưu đãi phù hợp theo phân khúc khách hàng.</p>
+      </div>
+      <div class="card">
+        <h3>Phygital Tracking</h3>
+        <p>Mỗi tờ rơi/brochure mang mã QR riêng để đo chính xác lượt quét &amp; chuyển đổi.</p>
+      </div>
+      <div class="card">
+        <h3>Bảo mật Enterprise</h3>
+        <p>Phân quyền chi tiết, mã hóa dữ liệu đầu cuối và nhật ký kiểm toán đầy đủ.</p>
+      </div>
+    </section>
+
+    <section class="bridge">
+      <div>
+        <strong style="font-size:16px; display:block; margin-bottom:4px;">Trải nghiệm bản Demo tương tác ngay</strong>
+        <span style="font-size:13px; color:#CBD5E1;">Quét mã QR hoặc truy cập <strong style="color:#fff;">platform.brand.vn/demo</strong></span>
+      </div>
+      <div class="qr">QR</div>
+    </section>
+  </main>
+</body>
+</html>

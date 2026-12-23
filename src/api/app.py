@@ -6,17 +6,29 @@ import logging
 import secrets
 import time
 from contextlib import asynccontextmanager
+from pathlib import Path
 
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
+from fastapi.openapi.docs import get_swagger_ui_html
 from fastapi.openapi.utils import get_openapi
-from fastapi.responses import FileResponse
+from fastapi.responses import FileResponse, HTMLResponse
+from fastapi.staticfiles import StaticFiles
 
+from campaign.core.http_client import close_http_client
+from campaign.routers import (
+    content as campaign_content,
+    design as campaign_design,
+    engagement as campaign_engagement,
+)
+from campaign.services.artifact_store import ArtifactStore
 from common.logging_utils import configure_logging, log_event
 from common.paths import project_path
 from .config import CORS_ORIGINS, ROOT_PATH
 from .database import check_database, init_database
 from .routers import course_thumbnails, health, overlays, posters, projects, templates, uploads
+
+CAMPAIGN_STATIC_DIR = Path(__file__).resolve().parents[1] / "campaign" / "static"
 
 LOG_PATH = configure_logging()
 logger = logging.getLogger("edu_media.api")
@@ -45,6 +57,7 @@ def create_app() -> FastAPI:
 
         check_database()
         init_database()
+        ArtifactStore()
         await broker.startup()
         recovery_task = asyncio.create_task(_recover_runs_forever())
         try:
@@ -54,25 +67,39 @@ def create_app() -> FastAPI:
             with contextlib.suppress(asyncio.CancelledError):
                 await recovery_task
             await broker.shutdown()
+            await close_http_client()
 
     app = FastAPI(
         title="Edu Media API Gateway",
         description=(
-            "Public gateway for educational-facility video production and poster generation. "
-            "No authentication is required."
+            "Unified gateway for educational-facility video production, poster generation, "
+            "and campaign content/design (article, email, brochure, leaflet, audit, engagement)."
         ),
         version="1.0.0",
         root_path=ROOT_PATH,
         servers=[{"url": ROOT_PATH}] if ROOT_PATH else None,
+        docs_url=None,
         lifespan=lifespan,
         openapi_tags=[
             {
-                "name": "Video",
-                "description": "Campus review video uploads, projects, overlays and artifacts.",
+                "name": "Social Content",
+                "description": "Multi-channel social media article copywriting (Facebook, Instagram, TikTok, YouTube, Zalo, LinkedIn) and content audit.",
             },
             {
                 "name": "Poster",
-                "description": "Gemini AI generation and deterministic poster templates.",
+                "description": "Poster copywriting, Gemini AI generation and deterministic poster templates.",
+            },
+            {
+                "name": "Design Content & Templates",
+                "description": "Copywriting and visual HTML/PDF template generation for Email, Brochure and Leaflet.",
+            },
+            {
+                "name": "Video",
+                "description": "Video scriptwriting plus campus review video uploads, projects, overlays and artifacts.",
+            },
+            {
+                "name": "Campaign Engagement",
+                "description": "Lead sentiment analysis and comment reply suggestions.",
             },
             {
                 "name": "Course Thumbnail",
@@ -166,12 +193,42 @@ def create_app() -> FastAPI:
         course_thumbnails.router,
     ):
         app.include_router(router, prefix="/v1")
-
     @app.get("/ui", include_in_schema=False)
     @app.get("/ui/", include_in_schema=False)
     def serve_frontend_ui():
         ui_path = project_path("frontend", "index.html")
         return FileResponse(path=str(ui_path), media_type="text/html; charset=utf-8")
+
+    app.include_router(campaign_content.router, prefix="/v1")
+    app.include_router(
+        campaign_design.router, prefix="/v1", tags=["Design Content & Templates"]
+    )
+    app.include_router(
+        campaign_engagement.router, prefix="/v1", tags=["Campaign Engagement"]
+    )
+    if CAMPAIGN_STATIC_DIR.is_dir():
+        app.mount("/static", StaticFiles(directory=CAMPAIGN_STATIC_DIR), name="static")
+
+    ui_html_path = CAMPAIGN_STATIC_DIR / "smart-crm-campaign-gdu-v1.html"
+
+    @app.get("/", include_in_schema=False)
+    async def serve_ui():
+        if ui_html_path.is_file():
+            return FileResponse(ui_html_path, media_type="text/html; charset=utf-8")
+        return HTMLResponse(
+            '<h1>Edu Media API Gateway</h1><p>Mở <a href="/docs">/docs</a> để xem API.</p>'
+        )
+
+    @app.get("/docs", include_in_schema=False)
+    async def swagger_docs() -> HTMLResponse:
+        docs = get_swagger_ui_html(
+            openapi_url=app.openapi_url,
+            title=f"{app.title} - Swagger UI",
+        )
+        page = docs.body.decode("utf-8").replace(
+            "</body>", '<script src="/static/swagger-preview.js"></script></body>'
+        )
+        return HTMLResponse(page)
 
     log_event(logger, logging.INFO, "api_started", log_path=LOG_PATH)
     return app

@@ -33,7 +33,7 @@ services:
     restart: unless-stopped
 
   minio:
-    image: quay.io/minio/minio:latest
+    image: pgsty/minio:latest
     env_file:
       - ../../.env
       - ./.env
@@ -46,20 +46,37 @@ services:
     restart: unless-stopped
 
   minio-init:
-    image: minio/mc:latest
+    build:
+      context: ../..
+      dockerfile: infra/docker/backend.Dockerfile
     depends_on:
       minio:
         condition: service_started
     entrypoint:
-      [
-        "/bin/sh",
-        "-c",
-        "until mc alias set local http://minio:9000 \"$${MINIO_ACCESS_KEY}\" \"$${MINIO_SECRET_KEY}\"; do sleep 2; done && mc mb --ignore-existing \"local/$${MINIO_BUCKET_NAME}\"",
-      ]
+      - python
+      - -c
+      - |
+        import os, time
+        from minio import Minio
+        client = Minio("minio:9000", access_key=os.environ["MINIO_ACCESS_KEY"], secret_key=os.environ["MINIO_SECRET_KEY"], secure=False)
+        bucket = os.environ["MINIO_BUCKET_NAME"]
+        for _ in range(30):
+            try:
+                if not client.bucket_exists(bucket):
+                    client.make_bucket(bucket)
+                break
+            except Exception:
+                time.sleep(2)
+        else:
+            raise SystemExit("MinIO not ready")
     env_file:
       - ../../.env
       - ./.env
     restart: "no"
+
+  gotenberg:
+    image: gotenberg/gotenberg:9
+    restart: unless-stopped
 
   backend:
     build:
@@ -68,6 +85,9 @@ services:
     env_file:
       - ../../.env
       - ./.env
+    environment:
+      ARTIFACT_DB_PATH: ${ARTIFACT_DB_PATH:-/data/ai_campaign_artifacts.sqlite3}
+      GOTENBERG_BASE_URL: ${GOTENBERG_BASE_URL:-http://gotenberg:3000}
     depends_on:
       postgres:
         condition: service_healthy
@@ -75,10 +95,13 @@ services:
         condition: service_healthy
       minio-init:
         condition: service_completed_successfully
+      gotenberg:
+        condition: service_started
     volumes:
       - ../../runtime:/app/runtime
       - ../../frontend:/app/frontend:ro
       - ../../secrets:/secrets:ro
+      - campaign_data:/data
     ports:
       - "${API_PORT:-8111}:8111"
     healthcheck:
@@ -121,3 +144,4 @@ volumes:
   postgres_data:
   redis_data:
   minio_data:
+  campaign_data:

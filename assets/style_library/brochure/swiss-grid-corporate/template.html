@@ -1,0 +1,146 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Swiss Grid Corporate Brochure — Reference Template</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500&display=swap" rel="stylesheet" />
+<style>
+  :root {
+    --ink: #0F172A;
+    --signal: #D92B2B;
+    --muted-bg: #F1F5F9;
+    --border: #CBD5E1;
+    --text: #334155;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    background: #E2E8F0;
+    color: var(--ink);
+    font-family: 'Be Vietnam Pro', system-ui, sans-serif;
+    padding: 32px 16px;
+    display: flex;
+    justify-content: center;
+  }
+  .sheet {
+    width: 100%;
+    max-width: 920px;
+    background: #FFFFFF;
+    padding: 40px;
+    display: grid;
+    grid-template-columns: repeat(12, 1fr);
+    gap: 20px;
+  }
+  .mono { font-family: 'JetBrains Mono', monospace; font-size: 11px; letter-spacing: 0.06em; text-transform: uppercase; }
+  .meta-bar {
+    grid-column: span 12;
+    display: flex;
+    justify-content: space-between;
+    border-top: 2px solid var(--ink);
+    border-bottom: 1px solid var(--border);
+    padding: 10px 0;
+  }
+  .hero-left { grid-column: span 8; padding-top: 16px; }
+  .hero-left h1 { font-size: clamp(32px, 4vw, 48px); line-height: 1.05; font-weight: 800; letter-spacing: -0.02em; margin-bottom: 16px; }
+  .hero-left p { font-size: 14px; line-height: 1.6; color: var(--text); max-width: 52ch; }
+  .hero-stat {
+    grid-column: span 4;
+    background: var(--signal);
+    color: #FFFFFF;
+    padding: 24px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+  }
+  .hero-stat .big { font-size: 56px; font-weight: 800; line-height: 1; }
+  .hero-stat .label { font-size: 12px; line-height: 1.4; opacity: 0.92; }
+  .kpi {
+    grid-column: span 4;
+    background: var(--muted-bg);
+    border-left: 3px solid var(--ink);
+    padding: 18px 20px;
+  }
+  .kpi strong { display: block; font-size: 30px; font-weight: 800; margin-bottom: 4px; }
+  .kpi span { font-size: 12px; color: var(--text); }
+  .module {
+    grid-column: span 4;
+    border-top: 2px solid var(--ink);
+    padding-top: 14px;
+  }
+  .module .num { color: var(--signal); font-family: 'JetBrains Mono', monospace; font-size: 13px; font-weight: 700; display: block; margin-bottom: 8px; }
+  .module h3 { font-size: 15px; font-weight: 700; margin-bottom: 8px; }
+  .module p { font-size: 12.5px; line-height: 1.6; color: var(--text); }
+  .footer {
+    grid-column: span 12;
+    background: var(--ink);
+    color: #FFFFFF;
+    padding: 20px 24px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-top: 12px;
+  }
+  .footer p { font-size: 12px; color: #CBD5E1; margin-top: 4px; }
+  .qr {
+    width: 52px; height: 52px; background: #FFFFFF; color: var(--ink);
+    display: grid; place-items: center; font-weight: 700; font-size: 11px;
+  }
+  @media (max-width: 720px) {
+    .hero-left, .hero-stat, .kpi, .module { grid-column: span 12; }
+  }
+  @media print { body { background: none; padding: 0; } .sheet { max-width: none; } }
+</style>
+</head>
+<body>
+  <main class="sheet">
+    <header class="meta-bar mono">
+      <span>Company Profile / 2026</span>
+      <span>Swiss Grid System</span>
+      <span>Ref: B2B—01</span>
+    </header>
+
+    <section class="hero-left">
+      <h1>Giải pháp dữ liệu &amp; vận hành chiến dịch chuẩn mực.</h1>
+      <p>Cấu trúc lưới 12 cột chặt chẽ giúp người ra quyết định doanh nghiệp nắm bắt nhanh năng lực cốt lõi, số liệu tăng trưởng và lộ trình triển khai chỉ trong một trang nhìn.</p>
+    </section>
+
+    <aside class="hero-stat">
+      <span class="mono">Hiệu quả trung bình</span>
+      <div>
+        <div class="big">+42%</div>
+        <div class="label">Tỷ lệ chuyển đổi sau 90 ngày áp dụng quy trình chuẩn hóa.</div>
+      </div>
+    </aside>
+
+    <div class="kpi"><strong>120+</strong><span>Dự án doanh nghiệp triển khai thành công</span></div>
+    <div class="kpi"><strong>99.9%</strong><span>Độ ổn định hệ thống &amp; báo cáo thời gian thực</span></div>
+    <div class="kpi"><strong>24/7</strong><span>Đội ngũ kỹ thuật &amp; tư vấn đồng hành trực tiếp</span></div>
+
+    <article class="module">
+      <span class="num">01</span>
+      <h3>Phân tích &amp; Hoạch định</h3>
+      <p>Chuẩn hóa dữ liệu khách hàng đa kênh, xác định chân dung mục tiêu và KPI đo lường rõ ràng trước khi chạy.</p>
+    </article>
+    <article class="module">
+      <span class="num">02</span>
+      <h3>Triển khai Đa kênh</h3>
+      <p>Đồng bộ thông điệp trên ấn phẩm in (leaflet/brochure), email marketing và nền tảng CRM nội bộ.</p>
+    </article>
+    <article class="module">
+      <span class="num">03</span>
+      <h3>Báo cáo &amp; Tối ưu</h3>
+      <p>Đo lường hiệu quả qua mã QR động, UTM tracking và bảng chỉ số chi phí trên mỗi chuyển đổi.</p>
+    </article>
+
+    <footer class="footer">
+      <div>
+        <strong>TẬP ĐOÀN / ĐƠN VỊ TƯ VẤN</strong>
+        <p>Hotline: 1900 1234 &nbsp;|&nbsp; Email: hello@company.vn &nbsp;|&nbsp; Website: company.vn</p>
+      </div>
+      <div class="qr">QR</div>
+    </footer>
+  </main>
+</body>
+</html>

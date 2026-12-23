@@ -13,17 +13,27 @@ services:
       retries: 10
     restart: unless-stopped
 
+  gotenberg:
+    image: gotenberg/gotenberg:9
+    restart: unless-stopped
+
   backend:
     build:
       context: ../..
       dockerfile: infra/docker/backend.Dockerfile
     env_file:
       - ${APP_ENV_FILE:-../../.env.production}
+    environment:
+      ARTIFACT_DB_PATH: ${ARTIFACT_DB_PATH:-/data/ai_campaign_artifacts.sqlite3}
+      GOTENBERG_BASE_URL: ${GOTENBERG_BASE_URL:-http://gotenberg:3000}
     depends_on:
       redis:
         condition: service_healthy
+      gotenberg:
+        condition: service_started
     volumes:
       - runtime_data:/app/runtime
+      - campaign_data:/data
     ports:
       - "${API_PORT:-8111}:8111"
     healthcheck:
@@ -58,3 +68,4 @@ services:
 volumes:
   redis_data:
   runtime_data:
+  campaign_data:

@@ -1,0 +1,193 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Editorial Luxury Magazine Brochure — Reference Template</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@300;400;500;600&family=Playfair+Display:ital,wght@0,400;0,600;1,400&display=swap" rel="stylesheet" />
+<style>
+  :root {
+    --surface: #F8F5F0;
+    --surface-alt: #FFFFFF;
+    --ink: #1C1917;
+    --accent: #B08D57;
+    --muted: #6B6560;
+    --rule: #DFD8CE;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    background: #EAE5DD;
+    color: var(--ink);
+    font-family: 'Be Vietnam Pro', system-ui, sans-serif;
+    padding: 32px 16px;
+    display: flex;
+    justify-content: center;
+  }
+  .spread {
+    width: 100%;
+    max-width: 1040px;
+    background: var(--surface);
+    display: grid;
+    grid-template-columns: 1.05fr 0.95fr;
+    border: 1px solid var(--rule);
+    min-height: 680px;
+  }
+  .page {
+    padding: 48px 44px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+  }
+  .page-left { border-right: 1px solid var(--rule); }
+  .eyebrow {
+    font-size: 11px;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    color: var(--accent);
+    display: flex;
+    justify-content: space-between;
+    border-bottom: 1px solid var(--rule);
+    padding-bottom: 14px;
+    margin-bottom: 36px;
+  }
+  .hero-title {
+    font-family: 'Playfair Display', Georgia, serif;
+    font-size: clamp(36px, 4.2vw, 52px);
+    font-weight: 400;
+    line-height: 1.08;
+    margin-bottom: 28px;
+  }
+  .hero-title em { font-style: italic; color: var(--accent); }
+  .photo-frame {
+    margin-left: auto;
+    width: 88%;
+    aspect-ratio: 4 / 3;
+    background: linear-gradient(135deg, #2D2926 0%, #575049 55%, #8F8373 100%);
+    display: flex;
+    align-items: flex-end;
+    padding: 18px;
+    color: #F8F5F0;
+    font-size: 11px;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+  }
+  .caption {
+    text-align: right;
+    font-size: 10px;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--muted);
+    margin-top: 10px;
+  }
+  .pull-quote {
+    font-family: 'Playfair Display', Georgia, serif;
+    font-style: italic;
+    font-size: 24px;
+    line-height: 1.4;
+    border-left: 2px solid var(--accent);
+    padding-left: 20px;
+    margin-bottom: 28px;
+  }
+  .editorial-cols {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 24px;
+    font-size: 12.5px;
+    line-height: 1.72;
+    color: #3A3531;
+    margin-bottom: 32px;
+  }
+  .spec-table { width: 100%; border-collapse: collapse; margin-bottom: 28px; }
+  .spec-table td {
+    padding: 10px 0;
+    border-bottom: 1px solid var(--rule);
+    font-size: 12px;
+  }
+  .spec-table td:first-child {
+    color: var(--muted);
+    text-transform: uppercase;
+    letter-spacing: 0.12em;
+    font-size: 10px;
+  }
+  .spec-table td:last-child { text-align: right; font-weight: 500; }
+  .footer-bar {
+    border-top: 1px solid var(--rule);
+    padding-top: 16px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-size: 11px;
+    color: var(--muted);
+  }
+  .qr-box {
+    width: 56px;
+    height: 56px;
+    border: 1px solid var(--ink);
+    background: var(--surface-alt);
+    display: grid;
+    place-items: center;
+    font-size: 9px;
+    letter-spacing: 0.08em;
+    color: var(--ink);
+  }
+  @media (max-width: 760px) {
+    .spread { grid-template-columns: 1fr; }
+    .page-left { border-right: none; border-bottom: 1px solid var(--rule); }
+    .editorial-cols { grid-template-columns: 1fr; }
+  }
+  @media print {
+    body { background: none; padding: 0; }
+    .spread { border: none; max-width: none; }
+  }
+</style>
+</head>
+<body>
+  <article class="spread">
+    <!-- Left Spread / Cover -->
+    <section class="page page-left">
+      <div>
+        <div class="eyebrow">
+          <span>Tên Thương Hiệu</span>
+          <span>No. 04 — 2026</span>
+        </div>
+        <h1 class="hero-title">Không gian sống<br/>mang dấu ấn <em>tinh tuyển</em></h1>
+      </div>
+      <div>
+        <div class="photo-frame">[Chèn ảnh kiến trúc / sản phẩm tỷ lệ 4:3]</div>
+        <p class="caption">Fig. 01 — Góc nhìn tổng quan dự án &amp; vật liệu tự nhiên</p>
+      </div>
+    </section>
+
+    <!-- Right Spread / Editorial Details -->
+    <section class="page">
+      <div>
+        <div class="eyebrow">
+          <span>Triết Lý Thiết Kế</span>
+          <span>Trang 02</span>
+        </div>
+        <blockquote class="pull-quote">
+          “Sự sang trọng đích thực không nằm ở số lượng chi tiết, mà ở khoảng thở giữa chúng.”
+        </blockquote>
+        <div class="editorial-cols">
+          <p>Mỗi ấn phẩm, không gian hay sản phẩm đều được chắt lọc theo tỷ lệ biên tập chuẩn mực, nơi ánh sáng và chất liệu đóng vai trò dẫn dắt cảm xúc tự nhiên nhất.</p>
+          <p>Dòng thiết kế Editorial Magazine phù hợp cho bất động sản cao cấp, resort, kiến trúc, thời trang hoặc các chương trình đào tạo chất lượng cao.</p>
+        </div>
+        <table class="spec-table">
+          <tr><td>Quy mô / Hạng mục</td><td>Phiên bản giới hạn 2026</td></tr>
+          <tr><td>Địa điểm / Triển khai</td><td>Quận 1, TP. Hồ Chí Minh</td></tr>
+          <tr><td>Liên hệ tư vấn</td><td>0900 123 456</td></tr>
+        </table>
+      </div>
+      <div class="footer-bar">
+        <div>
+          <strong style="color:var(--ink); display:block; margin-bottom:2px;">brand-website.vn</strong>
+          <span>Đăng ký tham quan riêng tư qua mã QR</span>
+        </div>
+        <div class="qr-box">QR</div>
+      </div>
+    </section>
+  </article>
+</body>
+</html>

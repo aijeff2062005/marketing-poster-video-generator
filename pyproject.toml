@@ -11,6 +11,7 @@ requires-python = ">=3.11"
 dependencies = [
   "fastapi",
   "gtts",
+  "httpx>=0.28",
   "minio",
   "numpy",
   "opencv-python-headless",

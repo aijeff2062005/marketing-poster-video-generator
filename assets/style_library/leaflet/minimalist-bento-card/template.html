@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Minimalist Bento Card Leaflet — Reference Template</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+<style>
+  :root {
+    --canvas: #F2F4F7;
+    --card: #FFFFFF;
+    --border: #E2E8F0;
+    --accent: #1D4ED8;
+    --accent-soft: #EFF6FF;
+    --dark: #0F172A;
+    --muted: #475569;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    background: #E5E9F0;
+    font-family: 'Be Vietnam Pro', system-ui, sans-serif;
+    padding: 28px 16px;
+    display: flex;
+    justify-content: center;
+    color: var(--dark);
+  }
+  .bento-sheet {
+    width: 100%;
+    max-width: 640px;
+    background: var(--canvas);
+    border-radius: 24px;
+    padding: 20px;
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 12px;
+  }
+  .top-row {
+    grid-column: span 3;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 4px 6px 8px;
+  }
+  .badge {
+    font-size: 11px;
+    font-weight: 700;
+    color: var(--accent);
+    background: var(--accent-soft);
+    padding: 6px 12px;
+    border-radius: 999px;
+  }
+  .card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 18px;
+    padding: 20px;
+  }
+  .hero { grid-column: span 2; }
+  .hero h1 { font-size: 26px; line-height: 1.18; font-weight: 800; margin-bottom: 10px; }
+  .hero p { font-size: 13px; line-height: 1.55; color: var(--muted); }
+  .stat {
+    background: var(--accent);
+    border-color: var(--accent);
+    color: #FFFFFF;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+  }
+  .stat strong { font-size: 40px; font-weight: 800; line-height: 1; }
+  .stat span { font-size: 12px; opacity: 0.92; }
+  .feat .icon {
+    width: 34px; height: 34px; border-radius: 10px;
+    background: var(--accent-soft); color: var(--accent);
+    display: grid; place-items: center; font-weight: 800; font-size: 14px;
+    margin-bottom: 12px;
+  }
+  .feat h3 { font-size: 14px; font-weight: 700; margin-bottom: 6px; }
+  .feat p { font-size: 12px; line-height: 1.5; color: var(--muted); }
+  .contact {
+    grid-column: span 2;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    gap: 6px;
+  }
+  .contact strong { font-size: 15px; }
+  .contact span { font-size: 12.5px; color: var(--muted); }
+  .qr-card {
+    background: var(--dark);
+    border-color: var(--dark);
+    color: #FFFFFF;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+  }
+  .qr-box {
+    width: 64px; height: 64px; border-radius: 10px;
+    background: #FFFFFF; color: var(--dark);
+    display: grid; place-items: center; font-weight: 800; font-size: 11px;
+  }
+  @media (max-width: 560px) {
+    .bento-sheet { grid-template-columns: 1fr; }
+    .top-row, .hero, .contact { grid-column: span 1; }
+  }
+</style>
+</head>
+<body>
+  <main class="bento-sheet">
+    <div class="top-row">
+      <strong style="font-size:15px;">BRAND LOGO</strong>
+      <span class="badge">TUYỂN SINH 2026</span>
+    </div>
+
+    <section class="card hero">
+      <h1>Hành trình đại học chuẩn thực tiễn &amp; kết nối doanh nghiệp.</h1>
+      <p>Mỗi khối thông tin nằm gọn trong một thẻ riêng, giúp phụ huynh và học sinh quét nhanh lợi thế chỉ trong vài giây.</p>
+    </section>
+
+    <aside class="card stat">
+      <strong>98%</strong>
+      <span>Sinh viên có việc làm đúng ngành sau tốt nghiệp</span>
+    </aside>
+
+    <article class="card feat">
+      <div class="icon">01</div>
+      <h3>Học bổng sớm</h3>
+      <p>Ưu đãi học phí hấp dẫn cho thí sinh đăng ký trong đợt đầu.</p>
+    </article>
+    <article class="card feat">
+      <div class="icon">02</div>
+      <h3>Thực tập thật</h3>
+      <p>Hợp tác trực tiếp với hơn 200 doanh nghiệp trong &amp; ngoài nước.</p>
+    </article>
+    <article class="card feat">
+      <div class="icon">03</div>
+      <h3>Cố vấn 1-1</h3>
+      <p>Lộ trình cá nhân hóa từ học tập đến định hướng nghề nghiệp.</p>
+    </article>
+
+    <section class="card contact">
+      <strong>Đăng ký tư vấn ngay hôm nay</strong>
+      <span>Hotline: 1900 1234 &nbsp;•&nbsp; tuyensinh@brand.edu.vn</span>
+      <span>123 Đường Mẫu, TP. Hồ Chí Minh</span>
+    </section>
+
+    <aside class="card qr-card">
+      <div class="qr-box">QR</div>
+      <span style="font-size:11px; color:#CBD5E1;">Quét đăng ký</span>
+    </aside>
+  </main>
+</body>
+</html>
