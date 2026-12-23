@@ -49,6 +49,7 @@ def _tts_cache_path(text: str, *, atempo: float = 1.15, pad_dur: float = 0.35) -
         ref_sig = f"{Path(ref_path_str).name}:{st.st_size}:{int(st.st_mtime)}"
     key_payload = {
         "schema": CACHE_SCHEMA_VERSION,
+        "audio_fx": "v7_strip_omnivoice_pop",
         "text": text.strip(),
         "tts_base_url": (os.getenv("TTS_BASE_URL") or "").rstrip("/"),
         "ref_audio": ref_sig,
@@ -74,6 +75,15 @@ def _allocate_continuous_durations(scenes: list[StoryboardScene], total_audio_se
     return [max(1.5, round(total_audio_sec * (w / total_w), 2)) for w in weights]
 
 
+def _scene_pause_sec(idx: int, total_scenes: int) -> float:
+    """Return natural marketing pause duration after a scene."""
+    if idx == 0:
+        return float(os.getenv("TTS_HOOK_PAUSE_SEC") or "0.28")
+    if idx >= total_scenes - 1:
+        return float(os.getenv("TTS_OUTRO_PAUSE_SEC") or "0.20")
+    return float(os.getenv("TTS_SCENE_PAUSE_SEC") or "0.22")
+
+
 def _synthesize_scene_audio(
     text: str,
     out_wav: Path,
@@ -84,7 +94,7 @@ def _synthesize_scene_audio(
     pad_dur: float | None = None,
 ) -> float:
     """Synthesize TTS (cached by SHA-256 of narration + voice settings) and return exact duration."""
-    eff_atempo = atempo if atempo is not None else float(os.getenv("TTS_ATEMPO") or "1.0")
+    eff_atempo = atempo if atempo is not None else float(os.getenv("TTS_ATEMPO") or "1.06")
     eff_pad = pad_dur if pad_dur is not None else float(os.getenv("TTS_PAD_DUR") or "0.0")
     cached_wav = _tts_cache_path(text, atempo=eff_atempo, pad_dur=eff_pad)
     if cached_wav.is_file() and cached_wav.stat().st_size > 0:
@@ -109,12 +119,18 @@ def _synthesize_scene_audio(
         gTTS(text=text, lang="vi").save(str(raw_audio))
 
     filters = [
-        "silenceremove=start_periods=1:start_duration=0.05:start_threshold=-45dB",
-        "areverse",
-        "silenceremove=start_periods=1:start_duration=0.05:start_threshold=-45dB",
-        "areverse",
-        "afade=t=in:st=0:d=0.015",
+        "atrim=start=0.20",
+        "asetpts=PTS-STARTPTS",
+        "silenceremove=start_periods=1:start_duration=0.02:start_threshold=-45dB",
+        "highpass=f=80",
+        "treble=g=2.0:f=4000",
+        "acompressor=threshold=-18dB:ratio=3:attack=5:release=60:makeup=2dB",
         f"atempo={eff_atempo:.2f}",
+        "afade=t=in:st=0:d=0.02",
+        "areverse",
+        "silenceremove=start_periods=1:start_duration=0.02:start_threshold=-50dB",
+        "afade=t=in:st=0:d=0.08",
+        "areverse",
     ]
     if eff_pad > 0:
         filters.append(f"apad=pad_dur={eff_pad:.2f}")
@@ -348,8 +364,8 @@ def render_from_storyboard(
             full_audio_path,
             storyboard.total_duration_sec,
             audio_dir,
-            atempo=float(os.getenv("TTS_ATEMPO") or "1.0"),
-            pad_dur=0.0,
+            atempo=float(os.getenv("TTS_ATEMPO") or "1.06"),
+            pad_dur=0.25,
         )
         allocated = _allocate_continuous_durations(storyboard.scenes, total_audio_sec)
         updated_scenes = [
@@ -359,10 +375,11 @@ def render_from_storyboard(
     else:
         audio_paths: list[Path] = []
         updated_scenes = []
-        for scene in storyboard.scenes:
+        for idx, scene in enumerate(storyboard.scenes):
             wav_path = audio_dir / f"scene_{scene.scene_id:02d}.wav"
+            pause_sec = _scene_pause_sec(idx, len(storyboard.scenes))
             actual_sec = _synthesize_scene_audio(
-                scene.narration, wav_path, scene.estimated_sec, audio_dir, pad_dur=0.15
+                scene.narration, wav_path, scene.estimated_sec, audio_dir, pad_dur=pause_sec
             )
             audio_paths.append(wav_path)
             updated_scenes.append(scene.model_copy(update={"actual_sec": round(actual_sec, 2)}))
@@ -507,7 +524,8 @@ def run_prompt_to_video(
     def _tts_one(idx: int, scene: StoryboardScene) -> tuple[int, Path, float]:
         scene_trace[idx]["tts_start"] = _rel()
         wav = audio_dir / f"scene_{scene.scene_id:02d}.wav"
-        dur = _synthesize_scene_audio(scene.narration, wav, scene.estimated_sec, audio_dir, pad_dur=0.15)
+        pause_sec = _scene_pause_sec(idx, len(storyboard.scenes))
+        dur = _synthesize_scene_audio(scene.narration, wav, scene.estimated_sec, audio_dir, pad_dur=pause_sec)
         scene_trace[idx]["tts_end"] = _rel()
         return scene.scene_id, wav, round(dur, 2)
 
@@ -637,18 +655,32 @@ def synthesize_storyboard_audio(
     audio_paths: list[Path] = []
     updated_scenes: list[StoryboardScene] = []
     cache_hits = 0
+    preview_wav = audio_dir / "voiceover_preview.wav"
     try:
-        eff_atempo = float(os.getenv("TTS_ATEMPO") or "1.0")
-        for scene in storyboard.scenes:
+        eff_atempo = float(os.getenv("TTS_ATEMPO") or "1.06")
+        total_scenes = len(storyboard.scenes)
+
+        def _synth_one(idx: int, scene: StoryboardScene) -> tuple[int, Path, float, bool]:
             wav_path = audio_dir / f"scene_{scene.scene_id:02d}.wav"
-            cached = _tts_cache_path(scene.narration, atempo=eff_atempo, pad_dur=0.15)
-            if cached.is_file() and cached.stat().st_size > 0:
-                cache_hits += 1
+            pause_sec = _scene_pause_sec(idx, total_scenes)
+            cached = _tts_cache_path(scene.narration, atempo=eff_atempo, pad_dur=pause_sec)
+            hit = cached.is_file() and cached.stat().st_size > 0
             actual_sec = _synthesize_scene_audio(
-                scene.narration, wav_path, scene.estimated_sec, audio_dir, atempo=eff_atempo, pad_dur=0.15
+                scene.narration, wav_path, scene.estimated_sec, audio_dir, atempo=eff_atempo, pad_dur=pause_sec
             )
+            return idx, wav_path, round(actual_sec, 2), hit
+
+        max_workers = max(1, min(int(os.getenv("TTS_MAX_CONCURRENCY") or "6"), total_scenes))
+        with ThreadPoolExecutor(max_workers=max_workers) as pool:
+            results = sorted(
+                (f.result() for f in [pool.submit(_synth_one, i, sc) for i, sc in enumerate(storyboard.scenes)]),
+                key=lambda r: r[0],
+            )
+        for idx, wav_path, actual_sec, hit in results:
+            if hit:
+                cache_hits += 1
             audio_paths.append(wav_path)
-            updated_scenes.append(scene.model_copy(update={"actual_sec": round(actual_sec, 2)}))
+            updated_scenes.append(storyboard.scenes[idx].model_copy(update={"actual_sec": actual_sec}))
     finally:
         if voice:
             if prev_ref is None:
@@ -658,7 +690,6 @@ def synthesize_storyboard_audio(
 
     concat_txt = audio_dir / "concat.txt"
     concat_txt.write_text("\n".join(f"file '{p.as_posix()}'" for p in audio_paths), encoding="utf-8")
-    preview_wav = audio_dir / "voiceover_preview.wav"
     subprocess.run(
         ["ffmpeg", "-y", "-f", "concat", "-safe", "0", "-i", str(concat_txt), "-c", "copy", str(preview_wav)],
         check=True,

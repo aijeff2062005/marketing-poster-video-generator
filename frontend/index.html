@@ -4539,6 +4539,38 @@ A.regenAiAudio = async function() {
   }
 };
 
+let _vidProgTimer = null;
+function startRenderVideoProgress(d, jobId) {
+  stopRenderVideoProgress();
+  const t0 = Date.now();
+  const isPreview = (d._vidOpts?.quality || 'final') === 'preview';
+  const estTotal = isPreview ? 120 : 210;
+  const paint = () => {
+    const sec = Math.floor((Date.now() - t0) / 1000);
+    const pct = Math.min(95, 5 + Math.round((sec / estTotal) * 90));
+    let stage = '1/3 • Đang chuẩn bị giọng đọc & khởi tạo worker...';
+    if (sec >= 15 && sec < estTotal - 25) stage = '2/3 • Đang render các cảnh hoạt ảnh HTML & ảnh AI...';
+    else if (sec >= estTotal - 25) stage = '3/3 • Đang ghép video MP4 & lồng nhạc nền...';
+    const mm = Math.floor(sec / 60), ss = sec % 60;
+    const elapsedStr = mm > 0 ? `${mm}p ${String(ss).padStart(2, '0')}s` : `${ss}s`;
+    const box = $('#vid-render-progress');
+    if (!box) return;
+    box.innerHTML =
+      `<div class="row" style="justify-content:space-between;font-size:13px;font-weight:600;margin-bottom:8px">` +
+        `<span>${stage}</span><span>${pct}%</span>` +
+      `</div>` +
+      `<div style="height:8px;border-radius:999px;background:#e2e8f0;overflow:hidden">` +
+        `<div style="height:100%;width:${pct}%;background:#2563eb;border-radius:999px;transition:width .4s ease"></div>` +
+      `</div>` +
+      `<div class="sm mute" style="margin-top:8px">Job: <b>${jobId || '...'}</b> • Đã chạy: <b>${elapsedStr}</b> • Dự kiến ~${isPreview ? '2 phút (720p)' : '3–4 phút (1080p)'}</div>`;
+  };
+  paint();
+  _vidProgTimer = setInterval(paint, 500);
+}
+function stopRenderVideoProgress() {
+  if (_vidProgTimer) { clearInterval(_vidProgTimer); _vidProgTimer = null; }
+}
+
 A.renderAiVideo = async function() {
   const c = U.st.cur;
   if (!c || c.type !== 'video') return;
@@ -4583,11 +4615,11 @@ A.renderAiVideo = async function() {
     const jobId = job.job_id;
     d._vidBusy = `Đang render video (Job: ${jobId})...`;
     outDraw();
+    startRenderVideoProgress(d, jobId);
     await pollJob(job.status_url || `/v1/projects/generated/${jobId}`, st => {
       d._vidBusy = `Render video (${jobId}): ${st.status || 'processing'}${st.stage ? ' - ' + st.stage : ''}...`;
-      const el = $('#vid-status-msg');
-      if (el) el.textContent = d._vidBusy;
     }, 180, 3000);
+    stopRenderVideoProgress();
     d._videoUrl = apiUrl(job.video_url || `/v1/projects/generated/${jobId}/video`);
     d.ai = true;
     delete d._vidBusy;
@@ -4595,6 +4627,7 @@ A.renderAiVideo = async function() {
     outDraw();
     toast('Đã render video MP4 thành công!');
   } catch (err) {
+    stopRenderVideoProgress();
     delete d._vidBusy;
     outDraw();
     toast('Lỗi render video: ' + (err.message || err));
@@ -4667,9 +4700,15 @@ pv = function() {
       const bar = document.createElement('div');
       bar.className = 'row mts';
       bar.innerHTML = `<button class="btn p" data-a="renderAiVideo" ${d._vidBusy || d._audioBusy ? 'disabled' : ''}>${ico('sparkles')}${d._vidBusy ? 'Đang xuất video MP4...' : 'Chốt kịch bản & Xuất Video MP4'}</button>` +
-        (d._vidBusy ? `<span id="vid-status-msg" class="sm mute">${esc(d._vidBusy)}</span>` : '') +
         (d._videoUrl ? `<a class="btn" href="${esc(d._videoUrl)}" download="video-gdu.mp4">Tải MP4</a>` : '');
       e.appendChild(bar);
+      if (d._vidBusy) {
+        const pbox = document.createElement('div');
+        pbox.id = 'vid-render-progress';
+        pbox.className = 'mts';
+        pbox.style.cssText = 'padding:12px 14px;border:1px solid var(--ln);border-radius:12px;background:#fff';
+        e.appendChild(pbox);
+      }
     }
     if (d._videoUrl) {
       const vw = document.createElement('div');

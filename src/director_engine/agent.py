@@ -38,8 +38,8 @@ QUY TẮC CẤU TRÚC JSON:
 2. Chia video thành 5 đến 6 phân cảnh (scenes) mạch lạc theo đúng khung AIDA/PAS trên.
 3. Đảo màu nền bg_variant xen kẽ ("dark", "light", "dark", "light"...) giữa các cảnh liên tiếp để giữ chú ý người xem.
 4. Lời đọc (narration) của TẤT CẢ các cảnh khi ghép nối tiếp nhau PHẢI tạo thành MỘT BÀI NÓI LIỀN MẠCH, TỰ NHIÊN như 1 MC/Marketer đang trò chuyện trực tiếp (KHÔNG viết từng câu rời rạc kiểu đọc gạch đầu dòng):
-   - Dùng từ nối tự nhiên giữa các cảnh ("Thích thì tốt rồi. Nhưng khoan đã...", "Nhiều bạn bước vào ngành...", "Cái em cần là...", "Đầu tiên... Tiếp theo... Rồi...", "Bốn năm trôi nhanh lắm...").
-   - Đan xen câu ngắn gắt (5-8 từ) và câu dẫn mượt mà; riêng trong "narration", BẮT BUỘC Việt hóa / phiên âm 100% từ tiếng Anh và ký hiệu để TTS tiếng Việt đọc mượt tuyệt đối ("IT" -> "Ai Ti", "AI" -> "A I", "C++" -> "Xi cộng cộng", "SQL" -> "Ét Quy Eo", "deploy" -> "triển khai thực tế", "GitHub" -> "hồ sơ dự án", "app" -> "ứng dụng", "web" -> "trang web"), trong khi "title" và "data" trên màn hình giữ nguyên chữ gốc đẹp.
+   - Dùng từ nối tự nhiên, giàu năng lượng kiểu MC/TikToker ("Khoan đã!", "Sự thật là...", "Điểm ăn tiền nằm ở đây!", "Đừng chọn theo đám đông!", "Chốt lại...").
+   - Chia mỗi lời thoại thành các câu NGẮN GỌN (8–12 từ/câu), dùng dấu chấm (.), dấu chấm than (!), dấu hỏi (?) để tạo nhịp nhấn nhá tự nhiên khi TTS đọc — TRÁNH viết câu dài lê thê 25–30 từ không ngắt nhịp; riêng trong "narration", BẮT BUỘC Việt hóa / phiên âm 100% từ tiếng Anh và ký hiệu để TTS tiếng Việt đọc mượt tuyệt đối ("IT" -> "Ai Ti", "AI" -> "A I", "C++" -> "Xi cộng cộng", "SQL" -> "Ét Quy Eo", "deploy" -> "triển khai thực tế", "GitHub" -> "hồ sơ dự án", "app" -> "ứng dụng", "web" -> "trang web"), trong khi "title" và "data" trên màn hình giữ nguyên chữ gốc đẹp.
 5. Tiêu đề (title) viết hoa ngắn gọn, súc tích; highlights là 1-2 cụm từ khóa quan trọng xuất hiện đúng trong title để bôi màu nổi bật.
 6. Chọn đa dạng layout_type giữa các cảnh:
    - "intro-script-card": Cảnh mở đầu. data: {"badge": "NHÃN NGẮN"}
