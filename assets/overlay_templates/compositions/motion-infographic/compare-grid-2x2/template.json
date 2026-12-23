@@ -1,0 +1,27 @@
+{
+  "name": "Compare Grid 2x2 (9:16)",
+  "templatePath": "compositions/motion-infographic/compare-grid-2x2/template.html",
+  "width": 1080,
+  "height": 1920,
+  "hasBackground": true,
+  "format": "mp4",
+  "duration": 5,
+  "variables": {
+    "step_number": "2",
+    "title": "CÓ CÂU NÀO CHUNG CHUNG QUÁ MÙI AI?",
+    "highlights": "MÙI AI?",
+    "quote": "Tôi viết lại hook 12 lần trước khi bấm quay.",
+    "pills": "CHI TIẾT|CON SỐ|HÀNH ĐỘNG|TÌNH HUỐNG THẬT",
+    "footer": "Đừng để AI nói hộ trải nghiệm của bạn.",
+    "bg_color": "#111116",
+    "text_color": "#FFFFFF",
+    "accent_color": "#FF1F71",
+    "scene_index": 2,
+    "total_scenes": 6
+  },
+  "sound": {
+    "src": "assets/sounds/pop_sound.mp3",
+    "start": 0.1,
+    "duration": 0.8
+  }
+}

@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=1080, height=1920">
+  <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@600;700;900&display=swap" rel="stylesheet">
+  <script src="https://cdn.jsdelivr.net/npm/gsap@3.14.2/dist/gsap.min.js"></script>
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    html, body {
+      width: 1080px; height: 1920px; overflow: hidden;
+      font-family: 'Be Vietnam Pro', sans-serif;
+      background: var(--bg, #111116); color: var(--fg, #FFFFFF);
+    }
+    .page { width: 100%; height: 100%; padding: 110px 76px; display: flex; flex-direction: column; gap: 56px; }
+    .progress-row { display: flex; gap: 14px; width: 100%; }
+    .prog-seg { flex: 1; height: 12px; border-radius: 999px; background: rgba(128,128,140,0.35); overflow: hidden; }
+    .prog-fill { height: 100%; width: 0%; background: var(--accent, #FF1F71); border-radius: 999px; }
+    .title { font-size: 84px; font-weight: 900; line-height: 1.18; text-transform: uppercase; letter-spacing: -1px; }
+    .hl { background: var(--accent, #FF1F71); color: #FFFFFF; padding: 2px 18px; border-radius: 16px; display: inline-block; }
+    .card {
+      background: #FFFFFF; color: #111116; border-radius: 40px; padding: 54px;
+      box-shadow: 0 28px 60px rgba(0,0,0,0.22); display: flex; flex-direction: column; gap: 36px;
+    }
+    .badge {
+      align-self: flex-start; background: var(--accent, #FF1F71); color: #FFFFFF;
+      font-size: 32px; font-weight: 800; padding: 14px 36px; border-radius: 999px; text-transform: uppercase;
+    }
+    .skel { height: 22px; border-radius: 999px; background: #DCDCE4; width: 0%; }
+  </style>
+</head>
+<body>
+  <div id="root" data-composition-id="intro-script-card" data-start="0" data-duration="5" data-width="1080" data-height="1920">
+    <div class="page">
+      <div class="progress-row" id="progress"></div>
+      <div class="title" id="title"></div>
+      <div class="card" id="card">
+        <div class="badge" id="badge">SCRIPT AI</div>
+        <div class="skel s1"></div>
+        <div class="skel s2"></div>
+        <div class="skel s3"></div>
+        <div class="skel s4"></div>
+      </div>
+    </div>
+  </div>
+  <script>
+    const v = window.__COMPOSITION_VARIABLES__ || {};
+    document.documentElement.style.setProperty('--bg', v.bg_color || '#111116');
+    document.documentElement.style.setProperty('--fg', v.text_color || '#FFFFFF');
+    document.documentElement.style.setProperty('--accent', v.accent_color || '#FF1F71');
+    const total = Number(v.total_scenes || 6);
+    const idx = Number(v.scene_index || 0);
+    const prog = document.getElementById('progress');
+    for (let i = 0; i < total; i++) {
+      const seg = document.createElement('div'); seg.className = 'prog-seg';
+      const fill = document.createElement('div'); fill.className = 'prog-fill';
+      if (i < idx) fill.style.width = '100%';
+      if (i === idx) fill.id = 'active-fill';
+      seg.appendChild(fill); prog.appendChild(seg);
+    }
+    let htmlTitle = String(v.title || 'TRƯỚC KHI DÙNG KỊCH BẢN AI HÃY TỰ KIỂM TRA 4 THỨ NÀY');
+    String(v.highlights || '4 THỨ').split('|').filter(Boolean).forEach(h => {
+      htmlTitle = htmlTitle.replace(h, `<span class="hl">${h}</span>`);
+    });
+    document.getElementById('title').innerHTML = htmlTitle;
+    document.getElementById('badge').textContent = v.badge || 'SCRIPT AI';
+    const dur = Number(document.getElementById('root').dataset.duration || 5);
+    const tl = gsap.timeline();
+    tl.to('#active-fill', { width: '100%', duration: dur, ease: 'none' }, 0);
+    tl.from('#title', { y: 40, opacity: 0, duration: 0.55, ease: 'power3.out' }, 0.05);
+    tl.from('#card', { y: 60, opacity: 0, duration: 0.6, ease: 'power3.out' }, 0.25);
+    tl.to('.s1', { width: '100%', duration: 0.45 }, 0.55);
+    tl.to('.s2', { width: '92%', duration: 0.45 }, 0.72);
+    tl.to('.s3', { width: '96%', duration: 0.45 }, 0.89);
+    tl.to('.s4', { width: '78%', duration: 0.45 }, 1.06);
+  </script>
+</body>
+</html>

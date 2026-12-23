@@ -40,8 +40,10 @@ const format = config.format || 'webm';
 const fps = config.fps || 30;
 const outputPath = config.output || `output.${format}`;
 const configuredBin = process.env.HYPERFRAMES_BIN;
-const renderCommand = configuredBin || (isWindows ? 'npx.cmd' : 'npx');
-const renderArgs = configuredBin
+const localBin = path.join(scriptDir, 'node_modules', '.bin', isWindows ? 'hyperframes.cmd' : 'hyperframes');
+const resolvedBin = configuredBin || (fs.existsSync(localBin) ? localBin : null);
+const renderCommand = resolvedBin || (isWindows ? 'npx.cmd' : 'npx');
+const renderArgs = resolvedBin
   ? ['render', '--format', format]
   : ['--yes', 'hyperframes@0.6.108', 'render', '--format', format];
 
@@ -49,7 +51,8 @@ if (config.noBrowserGpu !== false) {
   renderArgs.push('--no-browser-gpu');
 }
 
-renderArgs.push('--fps', String(fps), '--workers', '1');
+const hfWorkers = String(process.env.HYPERFRAMES_WORKERS || '2');
+renderArgs.push('--fps', String(fps), '--workers', hfWorkers);
 renderArgs.push('-o', outputPath);
 
 const renderResult = spawnSync(renderCommand, renderArgs, {

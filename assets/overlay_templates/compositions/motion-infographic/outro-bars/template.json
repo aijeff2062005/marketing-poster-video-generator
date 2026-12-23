@@ -1,0 +1,25 @@
+{
+  "name": "Outro Bars (9:16)",
+  "templatePath": "compositions/motion-infographic/outro-bars/template.html",
+  "width": 1080,
+  "height": 1920,
+  "hasBackground": true,
+  "format": "mp4",
+  "duration": 5,
+  "variables": {
+    "title": "SAU ĐÓ, SỬA LẠI THEO CHÍNH BẠN",
+    "highlights": "CHÍNH BẠN",
+    "label": "Bản của bạn",
+    "bars": "CÁCH NÓI CỦA BẠN|QUAN ĐIỂM CỦA BẠN|PHONG CÁCH CỦA BẠN|TRẢI NGHIỆM CỦA BẠN",
+    "bg_color": "#FFF0F5",
+    "text_color": "#111116",
+    "accent_color": "#FF1F71",
+    "scene_index": 5,
+    "total_scenes": 6
+  },
+  "sound": {
+    "src": "assets/sounds/ka-ching.mp3",
+    "start": 0.1,
+    "duration": 0.9
+  }
+}

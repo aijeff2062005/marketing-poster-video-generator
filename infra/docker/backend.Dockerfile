@@ -7,11 +7,15 @@ ENV PYTHONDONTWRITEBYTECODE=1 \
 
 WORKDIR /app
 
+RUN apt-get update \
+    && apt-get install -y --no-install-recommends ffmpeg \
+    && rm -rf /var/lib/apt/lists/*
+
 COPY pyproject.toml README.md /app/
 COPY assets /app/assets
 COPY src /app/src
 
-RUN pip install .
+RUN pip install . litellm
 
 EXPOSE 8111
 

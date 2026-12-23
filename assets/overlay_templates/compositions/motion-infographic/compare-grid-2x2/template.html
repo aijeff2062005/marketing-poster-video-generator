@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=1080, height=1920">
+  <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@600;700;900&display=swap" rel="stylesheet">
+  <script src="https://cdn.jsdelivr.net/npm/gsap@3.14.2/dist/gsap.min.js"></script>
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    html, body {
+      width: 1080px; height: 1920px; overflow: hidden;
+      font-family: 'Be Vietnam Pro', sans-serif;
+      background: var(--bg, #111116); color: var(--fg, #FFFFFF);
+    }
+    .page { width: 100%; height: 100%; padding: 110px 76px; display: flex; flex-direction: column; gap: 40px; }
+    .progress-row { display: flex; gap: 14px; width: 100%; }
+    .prog-seg { flex: 1; height: 12px; border-radius: 999px; background: rgba(128,128,140,0.32); overflow: hidden; }
+    .prog-fill { height: 100%; width: 0%; background: var(--accent, #FF1F71); border-radius: 999px; }
+    .step-badge {
+      width: 132px; height: 132px; border-radius: 32px; background: var(--accent, #FF1F71);
+      color: #FFFFFF; font-size: 72px; font-weight: 900; display: flex; align-items: center; justify-content: center;
+    }
+    .title { font-size: 76px; font-weight: 900; line-height: 1.18; text-transform: uppercase; }
+    .hl { background: var(--accent, #FF1F71); color: #FFFFFF; padding: 2px 18px; border-radius: 16px; display: inline-block; }
+    .quote {
+      background: #FFFFFF; color: #111116; border-radius: 32px; padding: 42px 48px;
+      font-size: 42px; font-weight: 800; text-align: center; line-height: 1.35;
+    }
+    .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; }
+    .pill {
+      background: var(--accent, #FF1F71); color: #FFFFFF; border-radius: 28px; padding: 42px 24px;
+      font-size: 40px; font-weight: 900; text-align: center; text-transform: uppercase;
+      display: flex; align-items: center; justify-content: center;
+    }
+    .footer { font-size: 36px; font-weight: 700; text-align: center; opacity: 0.9; line-height: 1.4; }
+  </style>
+</head>
+<body>
+  <div id="root" data-composition-id="compare-grid-2x2" data-start="0" data-duration="5" data-width="1080" data-height="1920">
+    <div class="page">
+      <div class="progress-row" id="progress"></div>
+      <div class="step-badge" id="step">2</div>
+      <div class="title" id="title"></div>
+      <div class="quote" id="quote"></div>
+      <div class="grid" id="grid"></div>
+      <div class="footer" id="footer"></div>
+    </div>
+  </div>
+  <script>
+    const v = window.__COMPOSITION_VARIABLES__ || {};
+    document.documentElement.style.setProperty('--bg', v.bg_color || '#111116');
+    document.documentElement.style.setProperty('--fg', v.text_color || '#FFFFFF');
+    document.documentElement.style.setProperty('--accent', v.accent_color || '#FF1F71');
+    const total = Number(v.total_scenes || 6), idx = Number(v.scene_index || 2);
+    const prog = document.getElementById('progress');
+    for (let i = 0; i < total; i++) {
+      const seg = document.createElement('div'); seg.className = 'prog-seg';
+      const fill = document.createElement('div'); fill.className = 'prog-fill';
+      if (i < idx) fill.style.width = '100%';
+      if (i === idx) fill.id = 'active-fill';
+      seg.appendChild(fill); prog.appendChild(seg);
+    }
+    document.getElementById('step').textContent = v.step_number || '2';
+    let htmlTitle = String(v.title || '');
+    String(v.highlights || '').split('|').filter(Boolean).forEach(h => {
+      htmlTitle = htmlTitle.replace(h, `<span class="hl">${h}</span>`);
+    });
+    document.getElementById('title').innerHTML = htmlTitle;
+    document.getElementById('quote').textContent = v.quote || '';
+    const grid = document.getElementById('grid');
+    String(v.pills || 'CHI TIẾT|CON SỐ|HÀNH ĐỘNG|TÌNH HUỐNG THẬT').split('|').filter(Boolean).slice(0, 4).forEach(p => {
+      const el = document.createElement('div'); el.className = 'pill'; el.textContent = p; grid.appendChild(el);
+    });
+    document.getElementById('footer').textContent = v.footer || '';
+    const dur = Number(document.getElementById('root').dataset.duration || 5);
+    const tl = gsap.timeline();
+    tl.to('#active-fill', { width: '100%', duration: dur, ease: 'none' }, 0);
+    tl.from('#step', { scale: 0.4, opacity: 0, duration: 0.4, ease: 'back.out(1.7)' }, 0.05);
+    tl.from('#title', { y: 36, opacity: 0, duration: 0.5 }, 0.15);
+    tl.from('#quote', { y: 30, opacity: 0, duration: 0.45 }, 0.35);
+    tl.from('.pill', { scale: 0.8, opacity: 0, stagger: 0.15, duration: 0.4, ease: 'back.out(1.5)' }, 0.6);
+    tl.from('#footer', { opacity: 0, y: 20, duration: 0.4 }, 1.2);
+  </script>
+</body>
+</html>

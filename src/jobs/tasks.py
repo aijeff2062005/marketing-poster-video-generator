@@ -42,6 +42,73 @@ async def generate_course_thumbnail(thumbnail_id: str) -> None:
     await asyncio.to_thread(get_course_thumbnail_service().process, thumbnail_id)
 
 
+@broker.task(task_name="edu_media.generate_prompt_video")
+async def generate_prompt_video(job_id: str, payload: dict) -> None:
+    import json
+    from datetime import datetime, timezone
+    from common.paths import runtime_dir
+    from director_engine.models import VideoStoryboard
+    from workflows.prompt_to_video import render_from_storyboard, run_prompt_to_video
+
+    out_dir = runtime_dir() / "generated" / job_id
+    out_dir.mkdir(parents=True, exist_ok=True)
+    status_path = out_dir / "status.json"
+
+    def _write_status(data: dict) -> None:
+        data["updated_at"] = datetime.now(timezone.utc).isoformat()
+        status_path.write_text(json.dumps(data, ensure_ascii=False, indent=2), encoding="utf-8")
+
+    _write_status({"job_id": job_id, "status": "running", "quality": payload.get("quality", "final")})
+    try:
+        if "storyboard" in payload and payload["storyboard"]:
+            sb = VideoStoryboard.model_validate(payload["storyboard"])
+            result = await asyncio.to_thread(
+                render_from_storyboard,
+                sb,
+                out_dir,
+                quality=payload.get("quality", "final"),
+            )
+        else:
+            result = await asyncio.to_thread(
+                run_prompt_to_video,
+                payload["prompt"],
+                out_dir,
+                theme=payload.get("theme", "auto"),
+                target_duration_sec=payload.get("target_duration_sec", 35),
+                allow_image_scenes=payload.get("allow_image_scenes", True),
+                creative_mode=payload.get("creative_mode", "dynamic_html"),
+                quality=payload.get("quality", "final"),
+            )
+
+        storage_key = None
+        try:
+            from api.dependencies import get_artifact_storage
+            from pathlib import Path
+
+            storage = get_artifact_storage()
+            storage_key = f"public/generated/{job_id}/final_video.mp4"
+            storage.upload_file(Path(result["video_path"]), storage_key, content_type="video/mp4")
+        except Exception as upload_exc:
+            log_event(logger, logging.WARNING, "prompt_video_s3_upload_skipped", job_id=job_id, error=upload_exc)
+
+        _write_status(
+            {
+                "job_id": job_id,
+                "status": "completed",
+                "quality": payload.get("quality", "final"),
+                "video_url": f"/v1/projects/generated/{job_id}/video",
+                "video_path": result["video_path"],
+                "storage_key": storage_key,
+                "timings": result.get("timings"),
+                "storyboard": result.get("storyboard"),
+            }
+        )
+    except Exception as exc:
+        _write_status({"job_id": job_id, "status": "failed", "error": str(exc)})
+        log_event(logger, logging.ERROR, "prompt_video_job_failed", job_id=job_id, error=exc)
+        raise
+
+
 @broker.task(task_name="edu_media.run_project_step")
 async def run_project_step(project_id: str, run_id: str, stage: str) -> None:
     from api.dependencies import get_project_pipeline_service, get_project_runner

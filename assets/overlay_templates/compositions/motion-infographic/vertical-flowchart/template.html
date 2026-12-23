@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=1080, height=1920">
+  <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@600;700;900&display=swap" rel="stylesheet">
+  <script src="https://cdn.jsdelivr.net/npm/gsap@3.14.2/dist/gsap.min.js"></script>
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    html, body {
+      width: 1080px; height: 1920px; overflow: hidden;
+      font-family: 'Be Vietnam Pro', sans-serif;
+      background: var(--bg, #FFF0F5); color: var(--fg, #111116);
+    }
+    .page { width: 100%; height: 100%; padding: 110px 76px; display: flex; flex-direction: column; gap: 44px; }
+    .progress-row { display: flex; gap: 14px; width: 100%; }
+    .prog-seg { flex: 1; height: 12px; border-radius: 999px; background: rgba(128,128,140,0.28); overflow: hidden; }
+    .prog-fill { height: 100%; width: 0%; background: var(--accent, #FF1F71); border-radius: 999px; }
+    .step-badge {
+      width: 132px; height: 132px; border-radius: 32px; background: var(--accent, #FF1F71);
+      color: #FFFFFF; font-size: 72px; font-weight: 900; display: flex; align-items: center; justify-content: center;
+    }
+    .title { font-size: 76px; font-weight: 900; line-height: 1.18; text-transform: uppercase; }
+    .hl { background: var(--accent, #FF1F71); color: #FFFFFF; padding: 2px 18px; border-radius: 16px; display: inline-block; }
+    .flow { display: flex; flex-direction: column; align-items: center; gap: 0; margin-top: 12px; }
+    .node {
+      width: 72%; background: #111116; color: #FFFFFF; border: 6px solid var(--accent, #FF1F71);
+      border-radius: 28px; padding: 34px 40px; font-size: 44px; font-weight: 900; text-align: center; text-transform: uppercase;
+    }
+    .line { width: 10px; height: 76px; background: var(--accent, #FF1F71); }
+    .footer { font-size: 38px; font-weight: 700; text-align: center; line-height: 1.4; margin-top: 12px; }
+  </style>
+</head>
+<body>
+  <div id="root" data-composition-id="vertical-flowchart" data-start="0" data-duration="5" data-width="1080" data-height="1920">
+    <div class="page">
+      <div class="progress-row" id="progress"></div>
+      <div class="step-badge" id="step">3</div>
+      <div class="title" id="title"></div>
+      <div class="flow" id="flow"></div>
+      <div class="footer" id="footer"></div>
+    </div>
+  </div>
+  <script>
+    const v = window.__COMPOSITION_VARIABLES__ || {};
+    document.documentElement.style.setProperty('--bg', v.bg_color || '#FFF0F5');
+    document.documentElement.style.setProperty('--fg', v.text_color || '#111116');
+    document.documentElement.style.setProperty('--accent', v.accent_color || '#FF1F71');
+    const total = Number(v.total_scenes || 6), idx = Number(v.scene_index || 3);
+    const prog = document.getElementById('progress');
+    for (let i = 0; i < total; i++) {
+      const seg = document.createElement('div'); seg.className = 'prog-seg';
+      const fill = document.createElement('div'); fill.className = 'prog-fill';
+      if (i < idx) fill.style.width = '100%';
+      if (i === idx) fill.id = 'active-fill';
+      seg.appendChild(fill); prog.appendChild(seg);
+    }
+    document.getElementById('step').textContent = v.step_number || '3';
+    let htmlTitle = String(v.title || '');
+    String(v.highlights || '').split('|').filter(Boolean).forEach(h => {
+      htmlTitle = htmlTitle.replace(h, `<span class="hl">${h}</span>`);
+    });
+    document.getElementById('title').innerHTML = htmlTitle;
+    const flow = document.getElementById('flow');
+    const nodes = String(v.nodes || 'CÂU CHUYỆN|INSIGHT|NGƯỜI XEM').split('|').filter(Boolean).slice(0, 4);
+    nodes.forEach((n, i) => {
+      const el = document.createElement('div'); el.className = 'node'; el.textContent = n; flow.appendChild(el);
+      if (i < nodes.length - 1) {
+        const line = document.createElement('div'); line.className = 'line'; flow.appendChild(line);
+      }
+    });
+    document.getElementById('footer').textContent = v.footer || '';
+    const dur = Number(document.getElementById('root').dataset.duration || 5);
+    const tl = gsap.timeline();
+    tl.to('#active-fill', { width: '100%', duration: dur, ease: 'none' }, 0);
+    tl.from('#step', { scale: 0.4, opacity: 0, duration: 0.4, ease: 'back.out(1.7)' }, 0.05);
+    tl.from('#title', { y: 36, opacity: 0, duration: 0.5 }, 0.15);
+    tl.from('.node, .line', { y: 24, opacity: 0, stagger: 0.18, duration: 0.4 }, 0.4);
+    tl.from('#footer', { opacity: 0, y: 20, duration: 0.4 }, 1.2);
+  </script>
+</body>
+</html>

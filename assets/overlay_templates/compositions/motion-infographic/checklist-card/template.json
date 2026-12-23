@@ -1,0 +1,26 @@
+{
+  "name": "Checklist Card (9:16)",
+  "templatePath": "compositions/motion-infographic/checklist-card/template.html",
+  "width": 1080,
+  "height": 1920,
+  "hasBackground": true,
+  "format": "mp4",
+  "duration": 5,
+  "variables": {
+    "step_number": "1",
+    "title": "ĐÂY CÓ THỰC SỰ LÀ CÂU CHUYỆN CỦA BẠN?",
+    "highlights": "CÂU CHUYỆN CỦA BẠN?",
+    "label": "Script AI viết",
+    "items": "Tôi bắt đầu làm content từ năm ngoái.|Tôi đã thức trắng 30 đêm để học cách viết.",
+    "bg_color": "#FFF0F5",
+    "text_color": "#111116",
+    "accent_color": "#FF1F71",
+    "scene_index": 1,
+    "total_scenes": 6
+  },
+  "sound": {
+    "src": "assets/sounds/pop_sound.mp3",
+    "start": 0.1,
+    "duration": 0.8
+  }
+}

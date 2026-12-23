@@ -77,6 +77,8 @@ services:
         condition: service_completed_successfully
     volumes:
       - ../../runtime:/app/runtime
+      - ../../frontend:/app/frontend:ro
+      - ../../secrets:/secrets:ro
     ports:
       - "${API_PORT:-8111}:8111"
     healthcheck:
@@ -110,6 +112,8 @@ services:
         condition: service_healthy
     volumes:
       - ../../runtime:/app/runtime
+      - ../../frontend:/app/frontend:ro
+      - ../../secrets:/secrets:ro
       - ../../secrets:/app/secrets:ro
     restart: unless-stopped
 

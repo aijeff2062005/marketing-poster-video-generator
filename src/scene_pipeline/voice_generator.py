@@ -1,4 +1,6 @@
+import json
 import subprocess
+import urllib.error
 import urllib.request
 import uuid
 from concurrent.futures import Future, ThreadPoolExecutor
@@ -27,11 +29,9 @@ class VoiceGenerator:
         self.tts_parallel_workers = self._resolve_tts_parallel_workers()
         reference_audio = get_env("TTS_REFERENCE_AUDIO_PATH")
         self.reference_audio_path = Path(reference_audio).resolve()
-        reference_text = get_env_optional("TTS_REFERENCE_TEXT")
+        reference_text = get_env_optional("TTS_REFERENCE_TEXT") or ""
         if not self.reference_audio_path.exists():
             raise FileNotFoundError(f"TTS reference audio not found: {self.reference_audio_path}")
-        if not reference_text:
-            raise RuntimeError("TTS_REFERENCE_TEXT is required and must match the reference audio.")
         self.reference_text = reference_text
 
     @staticmethod
@@ -187,8 +187,92 @@ class VoiceGenerator:
             method="POST",
         )
 
-        with urllib.request.urlopen(request, timeout=self.tts_request_timeout_sec) as response:
-            output_path.write_bytes(response.read())
+        try:
+            with urllib.request.urlopen(request, timeout=self.tts_request_timeout_sec) as response:
+                output_path.write_bytes(response.read())
+        except urllib.error.HTTPError as exc:
+            if exc.code == 404:
+                self._synthesize_via_gradio(text, output_path, duration)
+            else:
+                raise
+
+    def _upload_gradio_reference(self) -> str:
+        cached = getattr(self, "_gradio_ref_path", None)
+        if cached:
+            return cached
+        boundary = f"----EduMediaGradio{uuid.uuid4().hex}"
+        file_bytes = self.reference_audio_path.read_bytes()
+        body = (
+            f"--{boundary}\r\n"
+            f'Content-Disposition: form-data; name="files"; filename="{self.reference_audio_path.name}"\r\n'
+            f"Content-Type: audio/wav\r\n\r\n"
+        ).encode("utf-8") + file_bytes + f"\r\n--{boundary}--\r\n".encode("utf-8")
+        req = urllib.request.Request(
+            self.tts_base_url.rstrip("/") + "/gradio_api/upload",
+            data=body,
+            headers={"Content-Type": f"multipart/form-data; boundary={boundary}"},
+            method="POST",
+        )
+        with urllib.request.urlopen(req, timeout=self.tts_request_timeout_sec) as resp:
+            uploaded = json.loads(resp.read().decode("utf-8"))
+        if not uploaded or not isinstance(uploaded, list):
+            raise RuntimeError(f"Unexpected Gradio upload response: {uploaded}")
+        self._gradio_ref_path = uploaded[0]
+        return self._gradio_ref_path
+
+    def _synthesize_via_gradio(self, text: str, output_path: Path, duration: float) -> None:
+        base = self.tts_base_url.rstrip("/")
+        ref_path = self._upload_gradio_reference()
+        payload = {
+            "data": [
+                text,
+                "Vietnamese",
+                {"path": ref_path, "meta": {"_type": "gradio.FileData"}},
+                self.reference_text,
+                "",
+                32,
+                2.0,
+                True,
+                1.0,
+                None,
+                True,
+                True,
+            ]
+        }
+        call_req = urllib.request.Request(
+            f"{base}/gradio_api/call/_clone_fn",
+            data=json.dumps(payload).encode("utf-8"),
+            headers={"Content-Type": "application/json"},
+            method="POST",
+        )
+        with urllib.request.urlopen(call_req, timeout=self.tts_request_timeout_sec) as resp:
+            event_id = json.loads(resp.read().decode("utf-8"))["event_id"]
+
+        sse_req = urllib.request.Request(f"{base}/gradio_api/call/_clone_fn/{event_id}", method="GET")
+        result_data = None
+        current_event = None
+        with urllib.request.urlopen(sse_req, timeout=self.tts_request_timeout_sec) as resp:
+            for raw_line in resp:
+                line = raw_line.decode("utf-8", errors="replace").strip()
+                if line.startswith("event:"):
+                    current_event = line.split(":", 1)[1].strip()
+                elif line.startswith("data:") and current_event == "complete":
+                    result_data = json.loads(line.split(":", 1)[1].strip())
+                    break
+                elif line.startswith("data:") and current_event == "error":
+                    raise RuntimeError(f"OmniVoice Gradio error: {line}")
+
+        if not result_data or not isinstance(result_data, list):
+            raise RuntimeError("OmniVoice Gradio did not return audio data.")
+        audio_info = result_data[0]
+        audio_url = audio_info.get("url") if isinstance(audio_info, dict) else None
+        if not audio_url and isinstance(audio_info, dict) and audio_info.get("path"):
+            audio_url = f"{base}/gradio_api/file={audio_info['path']}"
+        if not audio_url:
+            raise RuntimeError(f"OmniVoice Gradio returned invalid audio object: {audio_info}")
+
+        with urllib.request.urlopen(audio_url, timeout=self.tts_request_timeout_sec) as resp:
+            output_path.write_bytes(resp.read())
 
     @staticmethod
     def _chunk_filename(cue_id: int) -> str:

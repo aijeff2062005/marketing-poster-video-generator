@@ -1,0 +1,26 @@
+{
+  "name": "Vertical Flowchart (9:16)",
+  "templatePath": "compositions/motion-infographic/vertical-flowchart/template.html",
+  "width": 1080,
+  "height": 1920,
+  "hasBackground": true,
+  "format": "mp4",
+  "duration": 5,
+  "variables": {
+    "step_number": "3",
+    "title": "INSIGHT CÓ ĐÚNG VỚI NGƯỜI XEM CỦA BẠN KHÔNG?",
+    "highlights": "INSIGHT",
+    "nodes": "CÂU CHUYỆN|INSIGHT|NGƯỜI XEM",
+    "footer": "Không phải insight nào AI đưa ra cũng đúng với audience của bạn.",
+    "bg_color": "#FFF0F5",
+    "text_color": "#111116",
+    "accent_color": "#FF1F71",
+    "scene_index": 3,
+    "total_scenes": 6
+  },
+  "sound": {
+    "src": "assets/sounds/pop_sound.mp3",
+    "start": 0.1,
+    "duration": 0.8
+  }
+}

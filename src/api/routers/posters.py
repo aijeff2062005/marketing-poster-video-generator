@@ -1,12 +1,112 @@
+import asyncio
+import json
+import re
+import urllib.request
 from contextlib import suppress
 from enum import Enum
 
-from fastapi import APIRouter, Depends, File, Form, UploadFile
+from fastapi import APIRouter, Depends, File, Form, HTTPException, UploadFile
 from fastapi.responses import StreamingResponse
+from pydantic import BaseModel, Field
 
+from common.env import get_env, get_env_optional
 from ..dependencies import get_poster_service
 
 router = APIRouter(tags=["Poster"])
+
+
+class PosterFactItem(BaseModel):
+    label: str
+    value: str
+
+
+class PosterCopyRequest(BaseModel):
+    purpose: str = Field(..., min_length=1)
+    major: str = ""
+    audience: str = ""
+    tone: str = "Trang trọng"
+    highlights: str = ""
+    facts: list[PosterFactItem] = Field(default_factory=list)
+
+
+class PosterCopyResponse(BaseModel):
+    title: str
+    subtitle: str
+    info: str
+    cta: str
+
+
+def _generate_poster_copy_sync(payload: PosterCopyRequest) -> PosterCopyResponse:
+    api_base = get_env("VIDEO_LLM_BASE_URL").rstrip("/")
+    api_key = get_env_optional("VIDEO_LLM_API_KEY") or ""
+    model_name = get_env("VIDEO_SCRIPT_LLM_MODEL_NAME")
+    facts_text = "\n".join(f"- {f.label}: {f.value}" for f in payload.facts) or "(Không có)"
+    system_prompt = (
+        "Bạn là chuyên viên truyền thông tuyển sinh Đại học Gia Định (GDU). "
+        "Hãy viết nội dung ngắn gọn, súc tích cho poster giáo dục bằng tiếng Việt. "
+        "CHỈ trả về đúng 1 JSON object hợp lệ với 4 khóa: title, subtitle, info, cta. "
+        "Không kèm markdown fence hay giải thích. "
+        "RÀNG BUỘC BẮT BUỘC: giữ chính xác tuyệt đối mọi con số, học phí, suất học bổng, "
+        "ngày tháng có trong danh sách số liệu; không tự bịa số liệu mới."
+    )
+    user_prompt = (
+        f"Mục đích: {payload.purpose}\n"
+        f"Ngành: {payload.major or 'Chung toàn trường'}\n"
+        f"Người đọc: {payload.audience or 'Học sinh & Phụ huynh'}\n"
+        f"Giọng văn: {payload.tone}\n"
+        f"Ý cần nhấn mạnh: {payload.highlights or '(Không có)'}\n"
+        f"Số liệu bắt buộc dùng chính xác:\n{facts_text}\n\n"
+        "Yêu cầu độ dài:\n"
+        "- title: 4-8 từ, nổi bật\n"
+        "- subtitle: 1 câu ngắn 8-16 từ\n"
+        "- info: 2-3 dòng ngắn (ngăn cách bằng \\n) chứa thông tin chính và số liệu\n"
+        "- cta: 3-6 từ kêu gọi hành động"
+    )
+    headers = {"Content-Type": "application/json"}
+    if api_key:
+        headers["Authorization"] = f"Bearer {api_key}"
+    req_body = json.dumps(
+        {
+            "model": model_name,
+            "messages": [
+                {"role": "system", "content": system_prompt},
+                {"role": "user", "content": user_prompt},
+            ],
+            "temperature": 0.4,
+        }
+    ).encode("utf-8")
+    req = urllib.request.Request(
+        f"{api_base}/chat/completions",
+        data=req_body,
+        headers=headers,
+        method="POST",
+    )
+    with urllib.request.urlopen(req, timeout=60) as resp:
+        resp_data = json.loads(resp.read().decode("utf-8"))
+    raw = (resp_data["choices"][0]["message"]["content"] or "").strip()
+    if raw.startswith("```"):
+        raw = re.sub(r"^```(?:json)?\s*", "", raw)
+        raw = re.sub(r"\s*```$", "", raw)
+    match = re.search(r"(\{.*\})", raw, re.DOTALL)
+    data = json.loads(match.group(1) if match else raw)
+    return PosterCopyResponse(
+        title=str(data.get("title") or "").strip(),
+        subtitle=str(data.get("subtitle") or "").strip(),
+        info=str(data.get("info") or "").strip(),
+        cta=str(data.get("cta") or "").strip(),
+    )
+
+
+@router.post(
+    "/posters/generate-copy",
+    response_model=PosterCopyResponse,
+    summary="Generate structured poster copy with AI",
+)
+async def generate_poster_copy(payload: PosterCopyRequest):
+    try:
+        return await asyncio.to_thread(_generate_poster_copy_sync, payload)
+    except Exception as exc:
+        raise HTTPException(status_code=502, detail=f"AI copy generation failed: {exc}") from exc
 
 
 class PosterMode(str, Enum):

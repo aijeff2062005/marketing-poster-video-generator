@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=1080, height=1920">
+  <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@600;700;900&display=swap" rel="stylesheet">
+  <script src="https://cdn.jsdelivr.net/npm/gsap@3.14.2/dist/gsap.min.js"></script>
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    html, body {
+      width: 1080px; height: 1920px; overflow: hidden;
+      font-family: 'Be Vietnam Pro', sans-serif;
+      background: var(--bg, #FFF0F5); color: var(--fg, #111116);
+    }
+    .page { width: 100%; height: 100%; padding: 110px 76px; display: flex; flex-direction: column; gap: 44px; }
+    .progress-row { display: flex; gap: 14px; width: 100%; }
+    .prog-seg { flex: 1; height: 12px; border-radius: 999px; background: rgba(128,128,140,0.28); overflow: hidden; }
+    .prog-fill { height: 100%; width: 0%; background: var(--accent, #FF1F71); border-radius: 999px; }
+    .step-badge {
+      width: 132px; height: 132px; border-radius: 32px; background: var(--accent, #FF1F71);
+      color: #FFFFFF; font-size: 72px; font-weight: 900; display: flex; align-items: center; justify-content: center;
+    }
+    .title { font-size: 78px; font-weight: 900; line-height: 1.18; text-transform: uppercase; }
+    .hl { background: var(--accent, #FF1F71); color: #FFFFFF; padding: 2px 18px; border-radius: 16px; display: inline-block; }
+    .card {
+      background: #FFFFFF; color: #111116; border-radius: 40px; padding: 54px;
+      box-shadow: 0 24px 54px rgba(0,0,0,0.08); display: flex; flex-direction: column; gap: 36px;
+    }
+    .card-label { font-size: 32px; font-weight: 700; color: #71717A; }
+    .item { display: flex; align-items: center; justify-content: space-between; gap: 28px; font-size: 44px; font-weight: 700; line-height: 1.35; }
+    .check {
+      flex-shrink: 0; width: 64px; height: 64px; border-radius: 999px; background: var(--accent, #FF1F71);
+      display: flex; align-items: center; justify-content: center; color: #FFFFFF; font-size: 36px; font-weight: 900;
+    }
+  </style>
+</head>
+<body>
+  <div id="root" data-composition-id="checklist-card" data-start="0" data-duration="5" data-width="1080" data-height="1920">
+    <div class="page">
+      <div class="progress-row" id="progress"></div>
+      <div class="step-badge" id="step">1</div>
+      <div class="title" id="title"></div>
+      <div class="card" id="card">
+        <div class="card-label" id="label"></div>
+        <div id="items"></div>
+      </div>
+    </div>
+  </div>
+  <script>
+    const v = window.__COMPOSITION_VARIABLES__ || {};
+    document.documentElement.style.setProperty('--bg', v.bg_color || '#FFF0F5');
+    document.documentElement.style.setProperty('--fg', v.text_color || '#111116');
+    document.documentElement.style.setProperty('--accent', v.accent_color || '#FF1F71');
+    const total = Number(v.total_scenes || 6), idx = Number(v.scene_index || 1);
+    const prog = document.getElementById('progress');
+    for (let i = 0; i < total; i++) {
+      const seg = document.createElement('div'); seg.className = 'prog-seg';
+      const fill = document.createElement('div'); fill.className = 'prog-fill';
+      if (i < idx) fill.style.width = '100%';
+      if (i === idx) fill.id = 'active-fill';
+      seg.appendChild(fill); prog.appendChild(seg);
+    }
+    document.getElementById('step').textContent = v.step_number || '1';
+    let htmlTitle = String(v.title || 'ĐÂY CÓ THỰC SỰ LÀ CÂU CHUYỆN CỦA BẠN?');
+    String(v.highlights || '').split('|').filter(Boolean).forEach(h => {
+      htmlTitle = htmlTitle.replace(h, `<span class="hl">${h}</span>`);
+    });
+    document.getElementById('title').innerHTML = htmlTitle;
+    document.getElementById('label').textContent = v.label || 'Script AI viết';
+    const itemsEl = document.getElementById('items');
+    String(v.items || '').split('|').filter(Boolean).forEach(text => {
+      const row = document.createElement('div'); row.className = 'item';
+      row.innerHTML = `<span>${text}</span><span class="check">✓</span>`;
+      itemsEl.appendChild(row);
+    });
+    const dur = Number(document.getElementById('root').dataset.duration || 5);
+    const tl = gsap.timeline();
+    tl.to('#active-fill', { width: '100%', duration: dur, ease: 'none' }, 0);
+    tl.from('#step', { scale: 0.4, opacity: 0, duration: 0.4, ease: 'back.out(1.7)' }, 0.05);
+    tl.from('#title', { y: 36, opacity: 0, duration: 0.5, ease: 'power3.out' }, 0.15);
+    tl.from('#card', { y: 50, opacity: 0, duration: 0.5, ease: 'power3.out' }, 0.3);
+    tl.from('.item', { x: -28, opacity: 0, stagger: 0.25, duration: 0.45 }, 0.55);
+  </script>
+</body>
+</html>

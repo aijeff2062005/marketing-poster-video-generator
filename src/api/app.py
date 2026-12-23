@@ -10,8 +10,10 @@ from contextlib import asynccontextmanager
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.openapi.utils import get_openapi
+from fastapi.responses import FileResponse
 
 from common.logging_utils import configure_logging, log_event
+from common.paths import project_path
 from .config import CORS_ORIGINS, ROOT_PATH
 from .database import check_database, init_database
 from .routers import course_thumbnails, health, overlays, posters, projects, templates, uploads
@@ -164,6 +166,13 @@ def create_app() -> FastAPI:
         course_thumbnails.router,
     ):
         app.include_router(router, prefix="/v1")
+
+    @app.get("/ui", include_in_schema=False)
+    @app.get("/ui/", include_in_schema=False)
+    def serve_frontend_ui():
+        ui_path = project_path("frontend", "index.html")
+        return FileResponse(path=str(ui_path), media_type="text/html; charset=utf-8")
+
     log_event(logger, logging.INFO, "api_started", log_path=LOG_PATH)
     return app
 

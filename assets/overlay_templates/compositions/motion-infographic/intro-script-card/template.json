@@ -1,0 +1,24 @@
+{
+  "name": "Intro Script Card (9:16)",
+  "templatePath": "compositions/motion-infographic/intro-script-card/template.html",
+  "width": 1080,
+  "height": 1920,
+  "hasBackground": true,
+  "format": "mp4",
+  "duration": 5,
+  "variables": {
+    "title": "TRƯỚC KHI DÙNG KỊCH BẢN AI HÃY TỰ KIỂM TRA 4 THỨ NÀY",
+    "highlights": "4 THỨ",
+    "badge": "SCRIPT AI",
+    "bg_color": "#111116",
+    "text_color": "#FFFFFF",
+    "accent_color": "#FF1F71",
+    "scene_index": 0,
+    "total_scenes": 6
+  },
+  "sound": {
+    "src": "assets/sounds/pop_sound.mp3",
+    "start": 0.1,
+    "duration": 0.8
+  }
+}

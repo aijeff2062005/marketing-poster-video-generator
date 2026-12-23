@@ -1,0 +1,27 @@
+{
+  "name": "Branch Diagram (9:16)",
+  "templatePath": "compositions/motion-infographic/branch-diagram/template.html",
+  "width": 1080,
+  "height": 1920,
+  "hasBackground": true,
+  "format": "mp4",
+  "duration": 5,
+  "variables": {
+    "step_number": "4",
+    "title": "QUAN TRỌNG NHẤT: XEM XONG HỌ NHẬN ĐƯỢC GIÁ TRỊ GÌ?",
+    "highlights": "GIÁ TRỊ",
+    "source_label": "Creator",
+    "pills": "GÓC NHÌN|BÀI HỌC|CÁCH LÀM|GIẢI PHÁP",
+    "banner": "CÂU CHUYỆN KHÔNG CHỈ ĐỂ KỂ MÀ PHẢI ĐỂ LẠI GIÁ TRỊ",
+    "bg_color": "#111116",
+    "text_color": "#FFFFFF",
+    "accent_color": "#FF1F71",
+    "scene_index": 4,
+    "total_scenes": 6
+  },
+  "sound": {
+    "src": "assets/sounds/pop_sound.mp3",
+    "start": 0.1,
+    "duration": 0.8
+  }
+}

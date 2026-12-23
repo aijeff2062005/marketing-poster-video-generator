@@ -68,6 +68,222 @@ class CreateRunRequest(BaseModel):
         return normalized
 
 
+class GenerateStoryboardRequest(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    prompt: str
+    theme: str = "auto"
+    target_duration_sec: int = 35
+    allow_image_scenes: bool = True
+    creative_mode: str = "dynamic_html"
+    quality: str = "final"
+    render_video: bool = True
+    generate_audio: bool = False
+    voice: str | None = None
+    enable_bgm: bool = True
+
+    @field_validator("prompt")
+    @classmethod
+    def validate_prompt(cls, value: str) -> str:
+        cleaned = (value or "").strip()
+        if not cleaned:
+            raise ValueError("prompt must not be empty.")
+        return cleaned
+
+    @field_validator("creative_mode")
+    @classmethod
+    def validate_creative_mode(cls, value: str) -> str:
+        normalized = (value or "dynamic_html").strip().lower()
+        if normalized not in {"template", "dynamic_html"}:
+            raise ValueError("creative_mode must be 'template' or 'dynamic_html'.")
+        return normalized
+
+
+@router.post("/projects/generate", status_code=202)
+async def generate_video_from_prompt(payload: GenerateStoryboardRequest):
+    import asyncio
+    import secrets
+    from datetime import datetime, timezone
+    from common.paths import runtime_dir
+    from director_engine.agent import DirectorAgent
+    from jobs.tasks import generate_prompt_video
+
+    if not payload.render_video:
+        agent = DirectorAgent()
+        storyboard = await asyncio.to_thread(
+            agent.plan_storyboard,
+            payload.prompt,
+            theme=payload.theme,
+            target_duration_sec=payload.target_duration_sec,
+            allow_image_scenes=payload.allow_image_scenes,
+            creative_mode=payload.creative_mode,
+        )
+        result = {
+            "mode": "prompt_to_video",
+            "creative_mode": storyboard.creative_mode,
+            "storyboard": storyboard.model_dump(),
+            "total_duration_sec": storyboard.total_duration_sec,
+        }
+        if payload.generate_audio:
+            from workflows.prompt_to_video import synthesize_storyboard_audio
+
+            job_id = secrets.token_hex(4)
+            out_dir = runtime_dir() / "generated" / job_id
+            audio_res = await asyncio.to_thread(
+                synthesize_storyboard_audio,
+                storyboard,
+                out_dir,
+                voice=payload.voice,
+                enable_bgm=payload.enable_bgm,
+            )
+            result.update(
+                {
+                    "job_id": job_id,
+                    "audio_url": f"/v1/projects/generated/{job_id}/audio",
+                    "storyboard": audio_res["storyboard"],
+                    "total_duration_sec": audio_res["total_duration_sec"],
+                    "tts_sec": audio_res["tts_sec"],
+                    "cache_hits": audio_res["cache_hits"],
+                }
+            )
+        return result
+
+    job_id = secrets.token_hex(4)
+    out_dir = runtime_dir() / "generated" / job_id
+    out_dir.mkdir(parents=True, exist_ok=True)
+    initial_status = {
+        "job_id": job_id,
+        "status": "queued",
+        "mode": "prompt_to_video",
+        "creative_mode": payload.creative_mode,
+        "quality": payload.quality,
+        "status_url": f"/v1/projects/generated/{job_id}",
+        "video_url": f"/v1/projects/generated/{job_id}/video",
+        "created_at": datetime.now(timezone.utc).isoformat(),
+    }
+    (out_dir / "status.json").write_text(json.dumps(initial_status, ensure_ascii=False, indent=2), encoding="utf-8")
+    await generate_prompt_video.kiq(job_id, payload.model_dump())
+    return initial_status
+
+
+@router.get("/projects/generated/{job_id}")
+async def get_generated_video_status(job_id: str):
+    from common.paths import runtime_dir
+
+    status_path = runtime_dir() / "generated" / job_id / "status.json"
+    if not status_path.is_file():
+        raise HTTPException(status_code=404, detail="Generated video job not found.")
+    return json.loads(status_path.read_text(encoding="utf-8"))
+
+
+@router.get("/projects/generated/{job_id}/video")
+async def download_generated_video(job_id: str):
+    from fastapi.responses import FileResponse
+    from common.paths import runtime_dir
+
+    video_path = runtime_dir() / "generated" / job_id / "final_video.mp4"
+    if not video_path.is_file():
+        status_path = runtime_dir() / "generated" / job_id / "status.json"
+        if status_path.is_file():
+            meta = json.loads(status_path.read_text(encoding="utf-8"))
+            storage_key = meta.get("storage_key")
+            if storage_key:
+                from ..dependencies import get_artifact_storage
+
+                video_path.parent.mkdir(parents=True, exist_ok=True)
+                get_artifact_storage().download_file(storage_key, video_path)
+    if not video_path.is_file():
+        raise HTTPException(status_code=404, detail="Generated video not found.")
+    return FileResponse(path=str(video_path), media_type="video/mp4", filename=f"{job_id}.mp4")
+
+
+class PreviewAudioRequest(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    storyboard: dict
+    voice: str | None = None
+    enable_bgm: bool = False
+
+
+@router.post("/projects/preview-audio")
+async def preview_storyboard_audio(payload: PreviewAudioRequest):
+    import asyncio
+    import secrets
+    from common.paths import runtime_dir
+    from director_engine.models import VideoStoryboard
+    from workflows.prompt_to_video import synthesize_storyboard_audio
+
+    storyboard = VideoStoryboard.model_validate(payload.storyboard)
+    job_id = secrets.token_hex(4)
+    out_dir = runtime_dir() / "generated" / job_id
+    audio_res = await asyncio.to_thread(
+        synthesize_storyboard_audio,
+        storyboard,
+        out_dir,
+        voice=payload.voice,
+        enable_bgm=payload.enable_bgm,
+    )
+    return {
+        "job_id": job_id,
+        "audio_url": f"/v1/projects/generated/{job_id}/audio",
+        "storyboard": audio_res["storyboard"],
+        "total_duration_sec": audio_res["total_duration_sec"],
+        "tts_sec": audio_res["tts_sec"],
+        "cache_hits": audio_res["cache_hits"],
+    }
+
+
+@router.get("/projects/generated/{job_id}/audio")
+async def download_generated_audio(job_id: str):
+    from fastapi.responses import FileResponse
+    from common.paths import runtime_dir
+
+    audio_dir = runtime_dir() / "generated" / job_id / "audio"
+    for name in ("voiceover_preview.wav", "voiceover_full.wav"):
+        cand = audio_dir / name
+        if cand.is_file():
+            return FileResponse(path=str(cand), media_type="audio/wav", filename=f"{job_id}.wav")
+    raise HTTPException(status_code=404, detail="Generated audio not found.")
+
+
+class RenderStoryboardRequest(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    storyboard: dict
+    quality: str = "final"
+    voice: str | None = None
+    enable_bgm: bool = True
+
+
+@router.post("/projects/render-storyboard", status_code=202)
+async def render_approved_storyboard(payload: RenderStoryboardRequest):
+    import secrets
+    from datetime import datetime, timezone
+    from common.paths import runtime_dir
+    from director_engine.models import VideoStoryboard
+    from jobs.tasks import generate_prompt_video
+
+    storyboard = VideoStoryboard.model_validate(payload.storyboard)
+    job_id = secrets.token_hex(4)
+    out_dir = runtime_dir() / "generated" / job_id
+    out_dir.mkdir(parents=True, exist_ok=True)
+    initial_status = {
+        "job_id": job_id,
+        "status": "queued",
+        "mode": "prompt_to_video",
+        "quality": payload.quality,
+        "status_url": f"/v1/projects/generated/{job_id}",
+        "video_url": f"/v1/projects/generated/{job_id}/video",
+        "created_at": datetime.now(timezone.utc).isoformat(),
+    }
+    (out_dir / "status.json").write_text(json.dumps(initial_status, ensure_ascii=False, indent=2), encoding="utf-8")
+    await generate_prompt_video.kiq(
+        job_id,
+        {"storyboard": storyboard.model_dump(), "quality": payload.quality},
+    )
+    return initial_status
+
+
 @router.get("/projects")
 async def list_projects(
     request: Request,

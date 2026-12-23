@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=1080, height=1920">
+  <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@600;700;900&display=swap" rel="stylesheet">
+  <script src="https://cdn.jsdelivr.net/npm/gsap@3.14.2/dist/gsap.min.js"></script>
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    html, body {
+      width: 1080px; height: 1920px; overflow: hidden;
+      font-family: 'Be Vietnam Pro', sans-serif;
+      background: var(--bg, #FFF0F5); color: var(--fg, #111116);
+    }
+    .page { width: 100%; height: 100%; padding: 110px 76px; display: flex; flex-direction: column; gap: 44px; }
+    .progress-row { display: flex; gap: 14px; width: 100%; }
+    .prog-seg { flex: 1; height: 12px; border-radius: 999px; background: rgba(128,128,140,0.28); overflow: hidden; }
+    .prog-fill { height: 100%; width: 0%; background: var(--accent, #FF1F71); border-radius: 999px; }
+    .title { font-size: 82px; font-weight: 900; line-height: 1.18; text-transform: uppercase; }
+    .hl { background: var(--accent, #FF1F71); color: #FFFFFF; padding: 2px 18px; border-radius: 16px; display: inline-block; }
+    .card {
+      background: #FFFFFF; border-radius: 36px; padding: 44px 48px;
+      display: flex; flex-direction: column; gap: 26px; box-shadow: 0 20px 50px rgba(0,0,0,0.06);
+    }
+    .card-label { font-size: 32px; font-weight: 800; color: var(--accent, #FF1F71); }
+    .line { height: 20px; border-radius: 999px; background: var(--accent, #FF1F71); width: 0%; }
+    .bars { display: flex; flex-direction: column; gap: 22px; }
+    .bar {
+      background: #111116; color: #FFFFFF; border-radius: 26px; padding: 34px 36px;
+      font-size: 40px; font-weight: 900; text-align: center; text-transform: uppercase;
+    }
+  </style>
+</head>
+<body>
+  <div id="root" data-composition-id="outro-bars" data-start="0" data-duration="5" data-width="1080" data-height="1920">
+    <div class="page">
+      <div class="progress-row" id="progress"></div>
+      <div class="title" id="title"></div>
+      <div class="card" id="card">
+        <div class="card-label" id="label">Bản của bạn</div>
+        <div class="line l1"></div>
+        <div class="line l2"></div>
+        <div class="line l3"></div>
+      </div>
+      <div class="bars" id="bars"></div>
+    </div>
+  </div>
+  <script>
+    const v = window.__COMPOSITION_VARIABLES__ || {};
+    document.documentElement.style.setProperty('--bg', v.bg_color || '#FFF0F5');
+    document.documentElement.style.setProperty('--fg', v.text_color || '#111116');
+    document.documentElement.style.setProperty('--accent', v.accent_color || '#FF1F71');
+    const total = Number(v.total_scenes || 6), idx = Number(v.scene_index || 5);
+    const prog = document.getElementById('progress');
+    for (let i = 0; i < total; i++) {
+      const seg = document.createElement('div'); seg.className = 'prog-seg';
+      const fill = document.createElement('div'); fill.className = 'prog-fill';
+      if (i < idx) fill.style.width = '100%';
+      if (i === idx) fill.id = 'active-fill';
+      seg.appendChild(fill); prog.appendChild(seg);
+    }
+    let htmlTitle = String(v.title || '');
+    String(v.highlights || '').split('|').filter(Boolean).forEach(h => {
+      htmlTitle = htmlTitle.replace(h, `<span class="hl">${h}</span>`);
+    });
+    document.getElementById('title').innerHTML = htmlTitle;
+    document.getElementById('label').textContent = v.label || 'Bản của bạn';
+    const barsEl = document.getElementById('bars');
+    String(v.bars || 'CÁCH NÓI CỦA BẠN|QUAN ĐIỂM CỦA BẠN|PHONG CÁCH CỦA BẠN|TRẢI NGHIỆM CỦA BẠN')
+      .split('|').filter(Boolean).slice(0, 4).forEach(b => {
+        const el = document.createElement('div'); el.className = 'bar'; el.textContent = b; barsEl.appendChild(el);
+      });
+    const dur = Number(document.getElementById('root').dataset.duration || 5);
+    const tl = gsap.timeline();
+    tl.to('#active-fill', { width: '100%', duration: dur, ease: 'none' }, 0);
+    tl.from('#title', { y: 36, opacity: 0, duration: 0.5 }, 0.05);
+    tl.from('#card', { y: 40, opacity: 0, duration: 0.45 }, 0.2);
+    tl.to('.l1', { width: '96%', duration: 0.4 }, 0.4);
+    tl.to('.l2', { width: '88%', duration: 0.4 }, 0.55);
+    tl.to('.l3', { width: '74%', duration: 0.4 }, 0.7);
+    tl.from('.bar', { y: 30, opacity: 0, stagger: 0.16, duration: 0.4 }, 0.85);
+  </script>
+</body>
+</html>

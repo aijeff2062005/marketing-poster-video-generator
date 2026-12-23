@@ -28,6 +28,9 @@ class TemplateRenderer:
             if not path.exists():
                 return
             try:
+                assets_link = path / "assets"
+                if assets_link.is_symlink():
+                    assets_link.unlink()
                 shutil.rmtree(path)
                 return
             except OSError:
@@ -38,7 +41,10 @@ class TemplateRenderer:
     def _prepare_workspace(self, workspace: Path):
         assets_src = self.config.ASSETS_REPO / "assets"
         assets_dst = workspace / "assets"
-        shutil.copytree(assets_src, assets_dst)
+        try:
+            os.symlink(assets_src, assets_dst, target_is_directory=True)
+        except OSError:
+            shutil.copytree(assets_src, assets_dst)
 
         for filename in ("hyperframes.json", "meta.json", "package.json"):
             src = self.config.ASSETS_REPO / filename
@@ -133,6 +139,94 @@ class TemplateRenderer:
                 ).lower() in {"1", "true", "yes", "on"}
                 raise RuntimeError(self._format_process_error(result, workspace))
 
+        finally:
+            if cleanup and not keep_workspace:
+                self._remove_dir(workspace)
+
+        return output_path
+
+    def render_html_scene(
+        self,
+        html_content: str,
+        output_path: Path,
+        duration_sec: float,
+        width: int = 1080,
+        height: int = 1920,
+        fps: int = 30,
+        *,
+        workspace_root: Path | None = None,
+        cleanup: bool = True,
+    ) -> Path:
+        """Render a dynamically generated HTML/CSS/SVG/GSAP scene via HyperFrames."""
+        output_path.parent.mkdir(parents=True, exist_ok=True)
+        workspace = self._create_workspace(workspace_root)
+        keep_workspace = False
+        try:
+            self._prepare_workspace(workspace)
+            final_html = html_content
+            import re as _re
+            dur_match = _re.search(r'data-duration="(\d+(?:\.\d+)?)"', final_html)
+            if dur_match:
+                orig_dur = float(dur_match.group(1))
+                final_html = _re.sub(
+                    r'data-duration="\d+(?:\.\d+)?"',
+                    f'data-duration="{duration_sec:.2f}"',
+                    final_html,
+                    count=1,
+                )
+                if orig_dur > 0.5 and duration_sec > 0.5 and abs(orig_dur - duration_sec) > 0.15:
+                    time_scale = orig_dur / duration_sec
+                    scale_script = (
+                        f"<script>(function(){{if(window.gsap&&gsap.globalTimeline)"
+                        f"{{gsap.globalTimeline.timeScale({time_scale:.6f});}}}})();</script>"
+                    )
+                    final_html = (
+                        final_html.replace("</body>", f"{scale_script}</body>", 1)
+                        if "</body>" in final_html
+                        else final_html + scale_script
+                    )
+            if width != 1080 or height != 1920:
+                scale = min(width / 1080.0, height / 1920.0)
+                final_html = final_html.replace('data-width="1080"', f'data-width="{width}"').replace(
+                    'data-height="1920"', f'data-height="{height}"'
+                )
+                zoom_css = f"<style>html{{zoom:{scale:.6f};width:1080px;height:1920px;overflow:hidden;}}</style>"
+                final_html = final_html.replace("</head>", f"{zoom_css}</head>", 1) if "</head>" in final_html else zoom_css + final_html
+            dynamic_html_path = workspace / "dynamic_scene.html"
+            dynamic_html_path.write_text(final_html, encoding="utf-8")
+
+            config_path = workspace / "scene.json"
+            temp_config = {
+                "name": "Dynamic HTML Scene",
+                "templatePath": str(dynamic_html_path.resolve()).replace("\\", "/"),
+                "width": width,
+                "height": height,
+                "fps": fps,
+                "hasBackground": True,
+                "format": "mp4",
+                "duration": duration_sec,
+                "variables": {},
+                "sound": {},
+                "output": str(output_path.resolve()).replace("\\", "/"),
+                "noBrowserGpu": self.config.NO_BROWSER_GPU,
+            }
+            config_path.write_text(json.dumps(temp_config, ensure_ascii=False, indent=2), encoding="utf-8")
+
+            result = subprocess.run(
+                ["node", str((self.config.ASSETS_REPO / "render-config.js").resolve()), config_path.name],
+                cwd=str(workspace),
+                check=False,
+                capture_output=True,
+                text=True,
+                timeout=self.config.RENDER_TIMEOUT_SEC,
+            )
+            if result.returncode != 0:
+                if output_path.exists():
+                    output_path.unlink()
+                keep_workspace = self.config.KEEP_FAILED_RENDER_WORKSPACE or (
+                    os.getenv("EDU_MEDIA_KEEP_RENDER_WORKSPACE") or "false"
+                ).lower() in {"1", "true", "yes", "on"}
+                raise RuntimeError(self._format_process_error(result, workspace))
         finally:
             if cleanup and not keep_workspace:
                 self._remove_dir(workspace)
