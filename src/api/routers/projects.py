@@ -279,7 +279,12 @@ async def render_approved_storyboard(payload: RenderStoryboardRequest):
     (out_dir / "status.json").write_text(json.dumps(initial_status, ensure_ascii=False, indent=2), encoding="utf-8")
     await generate_prompt_video.kiq(
         job_id,
-        {"storyboard": storyboard.model_dump(), "quality": payload.quality},
+        {
+            "storyboard": storyboard.model_dump(),
+            "quality": payload.quality,
+            "voice": payload.voice,
+            "enable_bgm": payload.enable_bgm,
+        },
     )
     return initial_status
 

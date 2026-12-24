@@ -59,6 +59,23 @@ async def generate_prompt_video(job_id: str, payload: dict) -> None:
         status_path.write_text(json.dumps(data, ensure_ascii=False, indent=2), encoding="utf-8")
 
     _write_status({"job_id": job_id, "status": "running", "quality": payload.get("quality", "final")})
+    prev_ref = os.environ.get("TTS_REFERENCE_AUDIO_PATH")
+    voice = payload.get("voice")
+    if voice:
+        from pathlib import Path as _Path
+
+        for _base in (_Path("/secrets"), _Path("/app/secrets"), _Path("/secrets/voice_bank_clean"), _Path("/app/secrets/voice_bank_clean")):
+            _cand = _base / voice
+            if _cand.is_file():
+                os.environ["TTS_REFERENCE_AUDIO_PATH"] = str(_cand)
+                break
+    bgm_path = None
+    if payload.get("enable_bgm", True):
+        from pathlib import Path as _Path
+
+        _bgm = _Path("/app/assets/bgm/xe_oho_ballad_bgm.mp3")
+        if _bgm.is_file():
+            bgm_path = _bgm
     try:
         if "storyboard" in payload and payload["storyboard"]:
             sb = VideoStoryboard.model_validate(payload["storyboard"])
@@ -67,6 +84,7 @@ async def generate_prompt_video(job_id: str, payload: dict) -> None:
                 sb,
                 out_dir,
                 quality=payload.get("quality", "final"),
+                bgm_path=bgm_path,
             )
         else:
             result = await asyncio.to_thread(
@@ -78,6 +96,7 @@ async def generate_prompt_video(job_id: str, payload: dict) -> None:
                 allow_image_scenes=payload.get("allow_image_scenes", True),
                 creative_mode=payload.get("creative_mode", "dynamic_html"),
                 quality=payload.get("quality", "final"),
+                bgm_path=bgm_path,
             )
 
         storage_key = None
@@ -107,6 +126,12 @@ async def generate_prompt_video(job_id: str, payload: dict) -> None:
         _write_status({"job_id": job_id, "status": "failed", "error": str(exc)})
         log_event(logger, logging.ERROR, "prompt_video_job_failed", job_id=job_id, error=exc)
         raise
+    finally:
+        if voice:
+            if prev_ref is None:
+                os.environ.pop("TTS_REFERENCE_AUDIO_PATH", None)
+            else:
+                os.environ["TTS_REFERENCE_AUDIO_PATH"] = prev_ref
 
 
 @broker.task(task_name="edu_media.run_project_step")
