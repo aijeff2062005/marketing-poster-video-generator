@@ -16,7 +16,7 @@ from common.paths import runtime_dir
 from director_engine.agent import DirectorAgent
 from director_engine.models import SUPPORTED_THEMES, StoryboardScene, VideoStoryboard
 from overlay_engine.core.renderer import TemplateRenderer
-from poster_engine.ai_client import PosterImageClient, normalize_png
+from poster_engine.ai_client import PosterImageClient, ReferenceImage, normalize_png
 from scene_pipeline.motion_compiler import _probe_duration, render_image_ken_burns, stitch_scene_clips
 
 logger = logging.getLogger("edu_media.prompt_to_video")
@@ -185,6 +185,31 @@ def _scene_template_variables(scene: StoryboardScene, storyboard: VideoStoryboar
     return variables
 
 
+def _load_brand_references() -> list[ReferenceImage]:
+    """Load optional brand reference images (logo/uniform) for AI scene image generation."""
+    raw_env = (os.getenv("BRAND_REFERENCE_IMAGES") or "").strip()
+    candidates: list[Path] = []
+    if raw_env:
+        for item in raw_env.split(","):
+            p = Path(item.strip())
+            if p.is_file():
+                candidates.append(p)
+    else:
+        for fallback in (
+            Path("/app/assets/brand/gdu_logo_blue_vertical.png"),
+            Path(__file__).resolve().parents[2] / "assets" / "brand" / "gdu_logo_blue_vertical.png",
+        ):
+            if fallback.is_file():
+                candidates.append(fallback)
+                break
+    refs: list[ReferenceImage] = []
+    for p in candidates[:2]:
+        ext = p.suffix.lower()
+        ctype = "image/jpeg" if ext in {".jpg", ".jpeg"} else "image/png"
+        refs.append(ReferenceImage(content_type=ctype, data=p.read_bytes()))
+    return refs
+
+
 def _render_single_scene(
     *,
     idx: int,
@@ -231,10 +256,18 @@ def _render_single_scene(
             }
 
         client = image_client or PosterImageClient()
+        brand_refs = _load_brand_references()
+        safe_img_prompt = (
+            f"{img_prompt}. "
+            "BRAND SAFETY: If any university logo, emblem, badge, or uniform appears, "
+            "it MUST strictly match the provided reference logo; NEVER invent or draw any other school's logo or random text."
+            if brand_refs
+            else f"{img_prompt}. Plain modern smart-casual clothing with NO third-party logos, NO random school emblems, NO text."
+        )
         t_img = time.perf_counter()
         raw_img = client.generate(
-            prompt=img_prompt,
-            references=[],
+            prompt=safe_img_prompt,
+            references=brand_refs,
             aspect_ratio=storyboard.aspect_ratio,
             image_size="1K",
         )

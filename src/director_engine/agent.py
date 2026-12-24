@@ -48,7 +48,7 @@ QUY TẮC CẤU TRÚC JSON:
    - "vertical-flowchart": Cảnh giải thích quy trình 3 bước. data: {"nodes": ["BƯỚC 1", "BƯỚC 2", "BƯỚC 3"], "footer": "Câu chốt cụ thể"}
    - "branch-diagram": Cảnh 1 nguồn tạo ra 4 giá trị. data: {"source_label": "Nguồn", "pills": ["GIÁ TRỊ 1", "GIÁ TRỊ 2", "GIÁ TRỊ 3", "GIÁ TRỊ 4"], "banner": "Thông điệp chốt"}
    - "outro-bars": Cảnh kết luận. data: {"label": "Tóm tắt", "bars": ["Ý CHỐT 1", "Ý CHỐT 2", "Ý CHỐT 3", "CTA CỤ THỂ"]}
-   - "image-ken-burns": Cảnh minh họa bằng ảnh AI chuyển động (kind="image_motion"). Bắt buộc điền image_prompt bằng tiếng Anh mô tả cảnh rõ ràng, không chứa chữ trong ảnh. data: {"badge": "Nhãn góc", "caption": "Chú thích ngắn"}
+   - "image-ken-burns": Cảnh minh họa bằng ảnh AI chuyển động (kind="image_motion"). Bắt buộc điền image_prompt bằng tiếng Anh mô tả cảnh rõ ràng, không chứa chữ trong ảnh, CẤM vẽ logo hay đồng phục của trường học khác (dùng trang phục thường ngày trơn không logo hoặc đúng đồng phục/logo từ ảnh tham chiếu thương hiệu). data: {"badge": "Nhãn góc", "caption": "Chú thích ngắn"}
 7. Nếu allow_image_scenes=true, hãy xen kẽ 1-2 cảnh kind="image_motion" (layout_type="image-ken-burns") với các cảnh kind="infographic". Nếu allow_image_scenes=false, toàn bộ cảnh dùng kind="infographic".
 8. BẮT BUỘC tự thiết kế trường "art_direction" phù hợp ĐÚNG CHỦ ĐỀ prompt (không rập khuôn 1 kiểu duy nhất):
    {"visual_style": "glassmorphism|neobrutalism|apple-keynote|cyberpunk-neon|editorial-magazine|playful-pastel", "motion_vibe": "snappy-tiktok|bouncy-playful|smooth-editorial|kinetic-bold", "font_family": "Be Vietnam Pro|Montserrat|Space Grotesk|Nunito", "dark_bg": "#hex", "light_bg": "#hex", "accent": "#hex", "secondary_accent": "#hex"}.
