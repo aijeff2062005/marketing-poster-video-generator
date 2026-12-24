@@ -86,6 +86,10 @@ G.ai = () => {
         'Đã kết nối máy chủ AI backend (/v1/posters & /v1/projects/generate).'
       );
     }
+    html = html.replace(
+      'Nội dung <span style="color:#dc2626">*</span>',
+      'Prompt / Yêu cầu nội dung video <span class="mute" style="font-weight:400">(đã tự điền sẵn từ Bước 2 — bạn có thể chỉnh sửa trực tiếp)</span>'
+    );
     html = html.replace('Ý cần nhấn mạnh', 'Prompt / Yêu cầu nội dung video');
     html = html.replace('(không bắt buộc)', '(đã tự điền sẵn từ Bước 2 — bạn có thể chỉnh sửa trực tiếp)');
 
@@ -223,7 +227,7 @@ A.airun = async function() {
   if (c.type === 'video') startAiVideoProgress();
 
   const b = { ...s.brief };
-  const f = factsFor(b);
+  const f = (typeof ensureCustomFacts === 'function' ? ensureCustomFacts(b) : factsFor(b)).filter(x => (x.label || '').trim() && (x.value || '').trim());
 
   try {
     if (c.type === 'poster') {
