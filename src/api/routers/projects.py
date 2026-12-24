@@ -272,6 +272,28 @@ async def list_available_voices():
     return {"voices": voices}
 
 
+@router.get("/projects/voices/{voice_name}")
+async def stream_voice_preview(voice_name: str):
+    """Stream a TTS reference voice sample for UI preview."""
+    from fastapi.responses import FileResponse
+    from pathlib import Path
+
+    safe_name = Path(voice_name).name
+    for d in (
+        Path("/secrets"),
+        Path("/app/secrets"),
+        Path("/secrets/voice_bank_clean"),
+        Path("/app/secrets/voice_bank_clean"),
+        Path(__file__).resolve().parents[3] / "secrets",
+        Path(__file__).resolve().parents[3] / "secrets" / "voice_bank_clean",
+    ):
+        cand = d / safe_name
+        if cand.is_file() and cand.suffix.lower() in {".wav", ".mp3"}:
+            media = "audio/wav" if cand.suffix.lower() == ".wav" else "audio/mpeg"
+            return FileResponse(path=str(cand), media_type=media, filename=safe_name)
+    raise HTTPException(status_code=404, detail="Voice sample not found.")
+
+
 @router.get("/projects/bgm")
 async def list_available_bgm():
     """Dynamically list available background music tracks from assets/bgm."""
