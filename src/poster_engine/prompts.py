@@ -167,12 +167,15 @@ def build_poster_prompt(
     )
 
     text_direction = (
-        "Brief có nhiều chữ: phân nhóm rõ tiêu đề, mô tả, thông tin chính và CTA. "
+        "Brief có nhiều chữ: phân nhóm rõ tiêu đề, mô tả ngắn, thông tin chính và CTA. "
         "Không thu nhỏ mọi thứ để nhét vào canvas; không biến poster thành brochure."
         if text_heavy
         else
-        "Giữ nội dung cô đọng. Nếu brief ít chữ, dùng khoảng trắng thay vì tự thêm slogan, "
-        "đoạn mô tả hoặc thông tin quảng cáo."
+        "ƯU TIÊN HÌNH ẢNH VÀ TIÊU ĐỀ LÀM TRỌNG TÂM. Tóm tắt chữ thật ngắn gọn vì nội dung "
+        "chi tiết đã nằm ở bài viết đi kèm phía trên: chỉ hiển thị 1 headline ngắn + tối đa "
+        "1 tagline hoặc dòng thời gian/địa điểm/CTA cốt lõi (tổng thể thoáng mắt, ít chữ). "
+        "TUYỆT ĐỐI KHÔNG chép nguyên đoạn mô tả dài, danh sách bullet dài dòng hay nhiều câu "
+        "giải thích lên poster. Dùng khoảng trắng và hình ảnh hero thay vì chữ."
     )
 
     prompt = dedent(
@@ -212,6 +215,10 @@ def build_poster_prompt(
         - Có thể dùng gradient, overlay hoặc hình học tối giản để tăng khả năng đọc.
         - Khuôn mặt, bàn tay, cơ thể, lớp học, phòng lab, bàn ghế và kiến trúc phải đúng tỷ lệ.
         - Không lặp người, làm méo công trình hoặc tạo chữ rác trong ảnh.
+        - Mọi đạo cụ trong ảnh (túi vải/tote bag, đồng phục, thẻ sinh viên/dây đeo, sổ tay,
+          brochure, tờ rơi, standee, backdrop, balo, ly nước, màn hình) PHẢI trơn sạch, KHÔNG
+          in logo, tên viết tắt hay nhận diện của bất kỳ trường học/tổ chức nào khác ngoài
+          thương hiệu được cung cấp rõ trong brief và ảnh tham chiếu.
 
         TYPOGRAPHY VÀ NỘI DUNG
         - Ngôn ngữ chính: {language}.
@@ -224,7 +231,9 @@ def build_poster_prompt(
           email, thống kê, đối tác, mã QR, chứng nhận hoặc tuyên bố quảng cáo.
         - Chỉ dùng logo khi logo đó xuất hiện rõ trong ảnh tham chiếu thực tế. Nếu không có
           logo tham chiếu, tuyệt đối không tự tạo, vẽ lại, suy diễn hoặc đặt logo/huy hiệu/
-          tên nhận diện của bất kỳ trường hay tổ chức nào.
+          tên nhận diện của bất kỳ trường hay tổ chức nào khác (đặc biệt cấm dính logo các
+          trường đại học khác như HUTECH, FPT, UEH, UEF, RMIT, Văn Lang, v.v.).
+        - Không in nhãn "Nội dung do AI tạo" hay bất kỳ watermark/nhãn hệ thống nào lên poster.
         - {text_direction}
 
         MÀU SẮC
@@ -239,7 +248,9 @@ def build_poster_prompt(
         - Template chung chung, căn giữa mọi thứ, card bo góc lớn, dashboard hoặc UI.
         - Clip-art, hàng icon stock, collage không phân cấp hoặc nhiều khung nhỏ.
         - Chữ 3D chrome, lens flare, glow mạnh, blob ngẫu nhiên và texture quá mức.
-        - Watermark, chữ ký, microcopy vô nghĩa, logo giả, QR giả hoặc thông tin bịa.
+        - Watermark, chữ ký, nhãn "Nội dung do AI tạo", microcopy vô nghĩa, logo giả, QR giả hoặc thông tin bịa.
+        - Logo, huy hiệu, tên trường học/đại học hoặc tổ chức bên thứ ba (HUTECH, FPT, UEH, UEF, RMIT, Văn Lang, v.v.) xuất hiện trên túi quà, đồng phục, thẻ đeo, backdrop, tài liệu, standee hoặc bất kỳ vật thể nào trong ảnh.
+        - Poster chứa đoạn văn dài lê thê như tờ rơi hoặc lặp lại toàn bộ bài viết.
         - Chữ tiếng Việt sai dấu, mặt và tay biến dạng, người bị lặp, logo bị vẽ lại.
         - Poster trong khung, trên tường, trong điện thoại hoặc bất kỳ mockup nào.
 

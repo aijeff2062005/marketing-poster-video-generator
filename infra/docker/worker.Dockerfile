@@ -41,9 +41,11 @@ RUN apt-get update \
     && rm -rf /var/lib/apt/lists/* /root/.npm
 
 COPY pyproject.toml README.md /app/
+RUN mkdir -p /app/src && pip install ".[worker]" && rm -rf /app/src
+
 COPY assets /app/assets
 COPY src /app/src
 
-RUN pip install ".[worker]"
+RUN pip install --no-deps --no-build-isolation .
 
 CMD ["sh", "-lc", "exec taskiq worker jobs.broker:broker jobs.tasks --workers ${TASKIQ_WORKERS:-1} --max-async-tasks ${TASKIQ_MAX_ASYNC_TASKS:-1} --max-prefetch ${TASKIQ_MAX_PREFETCH:-1} --max-tasks-per-child ${TASKIQ_MAX_TASKS_PER_CHILD:-10}"]

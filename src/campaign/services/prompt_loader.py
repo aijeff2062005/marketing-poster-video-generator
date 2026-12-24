@@ -2,10 +2,17 @@ from functools import lru_cache
 import os
 from pathlib import Path
 
+from common.paths import project_path
+
+_LOCAL_PROMPTS_DIR = Path(__file__).resolve().parents[3] / "assets" / "campaign_prompts"
 PROMPT_DIR = Path(
     os.getenv(
         "CAMPAIGN_PROMPTS_DIR",
-        str(Path(__file__).resolve().parents[3] / "assets" / "campaign_prompts"),
+        str(
+            _LOCAL_PROMPTS_DIR
+            if _LOCAL_PROMPTS_DIR.is_dir()
+            else project_path("assets", "campaign_prompts")
+        ),
     )
 )
 PROMPT_FILES = {
@@ -38,6 +45,48 @@ FORMAT_DESIGN_KNOWLEDGE_FILES = {
 }
 VISUAL_REVIEW_PROMPT_FILE = "VISUAL_QUALITY_REVIEW_PROMPT.md"
 IMAGE_BRIEF_PROMPT_FILE = "IMAGE_BRIEF_PROMPT.md"
+ARTICLE_TOPIC_FILES = {
+    "admissions": "admissions.md",
+    "open_day": "open_day.md",
+    "scholarship": "scholarship.md",
+    "major_review": "major_review.md",
+    "postgraduate": "postgraduate.md",
+    "event": "event.md",
+}
+
+
+def infer_topic_type(purpose: str, audience: str = "") -> str:
+    """Infer the best article topic playbook from purpose and audience text."""
+    text = f"{purpose} {audience}".lower()
+    if any(k in text for k in ("open day", "openday", "ngày hội trải nghiệm", "tham quan campus")):
+        return "open_day"
+    if any(k in text for k in ("học bổng", "scholarship", "hỗ trợ tài chính")):
+        return "scholarship"
+    if any(k in text for k in ("thạc sĩ", "mba", "sau đại học", "cử nhân, người đi làm", "postgraduate")):
+        return "postgraduate"
+    if any(k in text for k in ("workshop", "hội thảo", "talkshow", "seminar", "sự kiện", "event")):
+        return "event"
+    if any(k in text for k in ("review ngành", "giới thiệu ngành", "khám phá ngành", "ngành học", "major")):
+        return "major_review"
+    if any(k in text for k in ("tuyển sinh", "xét tuyển", "nhập học", "admission")):
+        return "admissions"
+    return "general"
+
+
+@lru_cache(maxsize=16)
+def load_article_prompt(topic_type: str = "general") -> str:
+    """Load the base article prompt combined with the matching topic playbook."""
+    base_prompt = load_content_prompt("article")
+    filename = ARTICLE_TOPIC_FILES.get(topic_type)
+    if filename is None:
+        return base_prompt
+    playbook_path = PROMPT_DIR / "topics" / filename
+    if not playbook_path.is_file():
+        return base_prompt
+    playbook = playbook_path.read_text(encoding="utf-8").strip()
+    if not playbook:
+        return base_prompt
+    return f"{base_prompt}\n\n{playbook}"
 
 
 @lru_cache(maxsize=8)

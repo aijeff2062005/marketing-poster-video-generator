@@ -19,7 +19,9 @@ from campaign.services.renderer.backdrops import (
 from campaign.services.renderer.css import BASE_CSS, FONT_IMPORT_CSS
 from campaign.services.renderer.icons import ICON_ARROW_RIGHT, _icon_for_point
 
-LOGO_DIR = Path(__file__).resolve().parents[2] / "static" / "logos"
+from common.brand_logos import BRAND_LOGO_DIR
+
+LOGO_DIR = BRAND_LOGO_DIR
 
 INTERNAL_SLOT_LABELS = {
     "front",

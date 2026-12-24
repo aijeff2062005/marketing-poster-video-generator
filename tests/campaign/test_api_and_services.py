@@ -363,6 +363,14 @@ class ApiEndpointsTests(unittest.TestCase):
         r_art = self.client.post("/v1/article-content/generate", json={**base, "channels": ["fb", "ig", "zalo"]})
         self.assertEqual(r_art.status_code, 200)
         self.assertEqual(len(r_art.json()["versions"]), 3)
+        self.assertEqual(r_art.json()["topic_type"], "open_day")
+
+        r_art_explicit = self.client.post(
+            "/v1/article-content/generate",
+            json={**base, "channels": ["fb"], "topic_type": "scholarship"},
+        )
+        self.assertEqual(r_art_explicit.status_code, 200)
+        self.assertEqual(r_art_explicit.json()["topic_type"], "scholarship")
 
         r_pos = self.client.post("/v1/poster-content/generate", json={**base, "size": "1080x1350"})
         self.assertEqual(r_pos.status_code, 200)
@@ -380,6 +388,18 @@ class ApiEndpointsTests(unittest.TestCase):
         self.assertFalse(r_aud.json()["passed"])
         self.assertIn("số 1", r_aud.json()["matched_prohibited_terms"])
         self.assertIn("99.000.000", r_aud.json()["unverified_numbers"])
+
+        from campaign.services.prompt_loader import infer_topic_type, load_article_prompt
+
+        self.assertEqual(infer_topic_type("Open Day 2027", "Học sinh lớp 12"), "open_day")
+        self.assertEqual(infer_topic_type("Học bổng Tài năng"), "scholarship")
+        self.assertEqual(infer_topic_type("Tuyển sinh Thạc sĩ MBA"), "postgraduate")
+        self.assertEqual(infer_topic_type("Workshop AI thực chiến"), "event")
+        self.assertEqual(infer_topic_type("Review ngành Digital Marketing"), "major_review")
+        self.assertEqual(infer_topic_type("Tuyển sinh đại học 2027"), "admissions")
+        self.assertEqual(infer_topic_type("Thông tin chung"), "general")
+        for topic in ("admissions", "open_day", "scholarship", "major_review", "postgraduate", "event"):
+            self.assertIn("PLAYBOOK CHỦ ĐỀ", load_article_prompt(topic))
 
         r_sen = self.client.post("/v1/sentiment/analyze", json={"text": "Rất hay nhưng chờ lâu quá"})
         self.assertEqual(r_sen.status_code, 200)

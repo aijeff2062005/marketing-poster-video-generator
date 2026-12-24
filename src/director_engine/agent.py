@@ -10,6 +10,7 @@ from typing import Any
 
 import litellm
 
+from common.brand_logos import brand_logo_data_uri
 from common.env import get_env, get_env_optional
 from common.logging_utils import log_event
 from director_engine.models import (
@@ -248,6 +249,20 @@ class DirectorAgent:
         if raw.startswith("```"):
             raw = re.sub(r"^```(?:html)?\s*", "", raw)
             raw = re.sub(r"\s*```$", "", raw)
+        logo_variant = "gold-horizontal" if scene.bg_variant == "dark" else "blue-horizontal"
+        logo_uri = brand_logo_data_uri(logo_variant)
+        if logo_uri and 'data-brand-logo="gdu"' not in raw:
+            logo_img = (
+                f'<img data-brand-logo="gdu" src="{logo_uri}" alt="GDU" '
+                'style="position:absolute;top:40px;left:56px;height:56px;width:auto;'
+                'z-index:999;pointer-events:none;object-fit:contain;" />'
+            )
+            raw, _ = re.subn(
+                r'(<div\b[^>]*id=["\']root["\'][^>]*>)',
+                lambda m: m.group(1) + logo_img,
+                raw,
+                count=1,
+            )
         auto_fit_script = (
             "<script>(function(){const r=document.getElementById('root');"
             "if(!r)return;const cs=getComputedStyle(r);"

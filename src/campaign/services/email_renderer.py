@@ -12,7 +12,9 @@ MAX_EMAIL_BYTES = 100 * 1024
 SAFE_IMAGE_URL_RE = re.compile(r"^(?:https?://|data:image/)", re.IGNORECASE)
 SAFE_FONT_STACK = "Arial, Helvetica, sans-serif"
 SERIF_FONT_STACK = "Georgia, 'Times New Roman', serif"
-LOGO_DIR = Path(__file__).resolve().parents[1] / "static" / "logos"
+from common.brand_logos import BRAND_LOGO_DIR
+
+LOGO_DIR = BRAND_LOGO_DIR
 SUPPORTED_EMAIL_STYLES = (
     "promo-inverted-pyramid",
     "editorial-newsletter",

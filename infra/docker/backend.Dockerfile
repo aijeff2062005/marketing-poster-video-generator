@@ -12,10 +12,12 @@ RUN apt-get update \
     && rm -rf /var/lib/apt/lists/*
 
 COPY pyproject.toml README.md /app/
+RUN mkdir -p /app/src && pip install . && rm -rf /app/src
+
 COPY assets /app/assets
 COPY src /app/src
 
-RUN pip install .
+RUN pip install --no-deps --no-build-isolation .
 
 EXPOSE 8111
 

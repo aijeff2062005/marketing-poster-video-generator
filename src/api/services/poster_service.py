@@ -7,6 +7,7 @@ from fastapi import HTTPException, UploadFile
 from PIL import Image, UnidentifiedImageError
 from sqlalchemy import select
 
+from common.brand_logos import brand_logo_bytes
 from common.env import get_env_optional
 from poster_engine.ai_client import PosterImageClient, ReferenceImage, normalize_png
 from poster_engine.prompts import build_poster_prompt
@@ -201,6 +202,12 @@ class PosterService:
                     reference_image=references[0].data if references else None,
                 )
             else:
+                if not references:
+                    logo_bytes = brand_logo_bytes("blue-horizontal")
+                    if logo_bytes:
+                        references.append(
+                            ReferenceImage(content_type="image/png", data=logo_bytes)
+                        )
                 prompt = build_poster_prompt(
                     payload["prompt"],
                     aspect_ratio=payload["aspect_ratio"],

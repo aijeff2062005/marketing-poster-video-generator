@@ -6,6 +6,8 @@ from pathlib import Path
 
 from PIL import Image, ImageDraw, ImageEnhance, ImageFont, ImageOps
 
+from common.brand_logos import brand_logo_bytes
+
 TEMPLATES = {
     "campus-modern": {
         "name": "Campus Modern",
@@ -57,16 +59,26 @@ def render_template(
         box = (0, int(height * 0.52), width, height)
     draw.rectangle(box, fill=(8, 20, 36, 220))
     margin = max(48, width // 14)
+    cursor_y = box[1] + margin
+    logo_raw = brand_logo_bytes("gold-horizontal")
+    if logo_raw:
+        with Image.open(io.BytesIO(logo_raw)) as logo_img:
+            logo_rgba = logo_img.convert("RGBA")
+            logo_h = max(44, height // 18)
+            logo_w = max(1, int(round(logo_rgba.width * (logo_h / max(logo_rgba.height, 1)))))
+            logo_resized = logo_rgba.resize((logo_w, logo_h), Image.Resampling.LANCZOS)
+            canvas.paste(logo_resized, (margin, cursor_y), logo_resized)
+            cursor_y += logo_h + max(20, height // 60)
     accent_height = max(8, height // 120)
     draw.rounded_rectangle(
-        (margin, box[1] + margin, margin + width // 5, box[1] + margin + accent_height),
+        (margin, cursor_y, margin + width // 5, cursor_y + accent_height),
         radius=accent_height // 2,
         fill=config["accent"],
     )
     title_font = _font(max(42, width // 14), bold=True)
     body_font = _font(max(24, width // 34), bold=False)
     title, body = _split_copy(prompt)
-    y = box[1] + margin + accent_height + max(24, height // 55)
+    y = cursor_y + accent_height + max(24, height // 55)
     title_lines = _wrap(draw, title, title_font, width - margin * 2, max_lines=4)
     draw.multiline_text(
         (margin, y),

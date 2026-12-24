@@ -43,3 +43,6 @@ edu-media = "cli.main:main"
 
 [tool.setuptools.packages.find]
 where = ["src"]
+
+[tool.setuptools.package-data]
+campaign = ["static/*", "static/logos/*"]

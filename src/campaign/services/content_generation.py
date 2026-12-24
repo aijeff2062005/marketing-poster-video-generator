@@ -9,7 +9,39 @@ from campaign.providers.llm_gate import ProviderResponseError
 from campaign.schemas.article_content import CHANNEL_CHAR_LIMITS
 from campaign.services.artifact_store import ArtifactStore
 from campaign.services.content_audit import audit_content_payload
-from campaign.services.prompt_loader import load_content_prompt
+from campaign.services.prompt_loader import (
+    infer_topic_type,
+    load_article_prompt,
+    load_content_prompt,
+)
+
+TOPIC_REQUIRED_FACT_HINTS: dict[str, tuple[tuple[str, tuple[str, ...]], ...]] = {
+    "open_day": (
+        ("ngày/thời gian", ("ngày", "date", "thời gian", "lịch")),
+        ("giờ", ("giờ", "time", "khung giờ", "mở cửa")),
+        ("địa điểm", ("địa điểm", "cơ sở", "location", "nơi", "phòng", "sân trường")),
+    ),
+    "event": (
+        ("thời gian", ("ngày", "giờ", "time", "date", "thời gian")),
+        ("địa điểm/hình thức", ("địa điểm", "cơ sở", "location", "online", "zoom", "phòng", "hội trường")),
+    ),
+    "scholarship": (
+        ("mức học bổng/số suất", ("mức", "suất", "%", "triệu", "học bổng", "giá trị")),
+        ("hạn nộp hồ sơ", ("hạn", "deadline", "đến ngày", "thời hạn", "nộp")),
+    ),
+}
+
+
+def _missing_topic_facts(topic_type: str, facts: dict) -> list[str]:
+    checks = TOPIC_REQUIRED_FACT_HINTS.get(topic_type)
+    if not checks:
+        return []
+    combined = " ".join(f"{k} {v}" for k, v in (facts or {}).items()).lower()
+    missing: list[str] = []
+    for label, keywords in checks:
+        if not any(kw in combined for kw in keywords):
+            missing.append(label)
+    return missing
 
 ResponseModel = TypeVar("ResponseModel", bound=BaseModel)
 
@@ -25,11 +57,21 @@ class ContentGenerationService:
         request: BaseModel,
         response_model: type[ResponseModel],
     ) -> ResponseModel:
-        prompt = load_content_prompt(content_type)
+        resolved_topic: str | None = None
+        if content_type == "article":
+            resolved_topic = getattr(request, "topic_type", None) or infer_topic_type(
+                getattr(request, "purpose", ""),
+                getattr(request, "audience", ""),
+            )
+            prompt = load_article_prompt(resolved_topic)
+        else:
+            prompt = load_content_prompt(content_type)
         result = await self.provider.generate_json(content_type, prompt, request)
         result["provider"] = self.provider.name
         content_id = str(uuid4())
         result["content_id"] = content_id
+        if content_type == "article" and resolved_topic:
+            result["topic_type"] = resolved_topic
         try:
             validated = response_model.model_validate(result)
         except (ValidationError, TypeError, ValueError) as error:
@@ -58,6 +100,14 @@ class ContentGenerationService:
                     validated.warnings.append(
                         f"Nội dung kênh {version.channel.upper()} dài {len(version.caption)} ký tự, "
                         f"vượt giới hạn {limit} ký tự."
+                    )
+            if resolved_topic:
+                missing_facts = _missing_topic_facts(resolved_topic, getattr(request, "facts", {}) or {})
+                if missing_facts:
+                    validated.warnings.append(
+                        f"Chủ đề '{resolved_topic}' nên bổ sung thêm thông tin trong facts: "
+                        + ", ".join(missing_facts)
+                        + "."
                     )
 
         facts = getattr(request, "facts", {}) or {}

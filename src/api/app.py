@@ -8,7 +8,7 @@ import time
 from contextlib import asynccontextmanager
 from pathlib import Path
 
-from fastapi import FastAPI
+from fastapi import FastAPI, HTTPException
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.openapi.docs import get_swagger_ui_html
 from fastapi.openapi.utils import get_openapi
@@ -22,13 +22,14 @@ from campaign.routers import (
     engagement as campaign_engagement,
 )
 from campaign.services.artifact_store import ArtifactStore
+from common.brand_logos import BRAND_STATIC_DIR
 from common.logging_utils import configure_logging, log_event
 from common.paths import project_path
 from .config import CORS_ORIGINS, ROOT_PATH
 from .database import check_database, init_database
 from .routers import course_thumbnails, health, overlays, posters, projects, templates, uploads
 
-CAMPAIGN_STATIC_DIR = Path(__file__).resolve().parents[1] / "campaign" / "static"
+CAMPAIGN_STATIC_DIR = BRAND_STATIC_DIR
 
 LOG_PATH = configure_logging()
 logger = logging.getLogger("edu_media.api")
@@ -211,8 +212,14 @@ def create_app() -> FastAPI:
     app.include_router(
         campaign_engagement.router, prefix="/v1", tags=["Campaign Engagement"]
     )
-    if CAMPAIGN_STATIC_DIR.is_dir():
-        app.mount("/static", StaticFiles(directory=CAMPAIGN_STATIC_DIR), name="static")
+    static_root = CAMPAIGN_STATIC_DIR.resolve()
+
+    @app.get("/static/{file_path:path}", include_in_schema=False)
+    async def serve_campaign_static(file_path: str):
+        target = (static_root / file_path).resolve()
+        if not target.is_relative_to(static_root) or not target.is_file():
+            raise HTTPException(status_code=404, detail="Not Found")
+        return FileResponse(target)
 
     ui_html_path = CAMPAIGN_STATIC_DIR / "smart-crm-campaign-gdu-v1.html"
 

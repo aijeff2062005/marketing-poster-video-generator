@@ -5,6 +5,15 @@ from pydantic import BaseModel, Field
 from campaign.schemas.campaign_content import CampaignContentRequest
 
 SocialChannel = Literal["fb", "ig", "tt", "yt", "zalo", "li"]
+ArticleTopicType = Literal[
+    "admissions",
+    "open_day",
+    "scholarship",
+    "major_review",
+    "postgraduate",
+    "event",
+    "general",
+]
 
 CHANNEL_CHAR_LIMITS: dict[str, int] = {
     "fb": 63206,
@@ -23,6 +32,10 @@ class ArticleContentRequest(CampaignContentRequest):
         min_length=1,
         max_length=6,
     )
+    topic_type: ArticleTopicType | None = Field(
+        default=None,
+        description="Optional topic playbook. When omitted, it is inferred from purpose and audience.",
+    )
 
 
 class ArticleChannelVersion(BaseModel):
@@ -34,6 +47,7 @@ class ArticleChannelVersion(BaseModel):
 
 
 class ArticleContentResponse(BaseModel):
+    topic_type: ArticleTopicType = "general"
     versions: list[ArticleChannelVersion] = Field(min_length=1, max_length=6)
     unverified_numbers: list[str] = Field(default_factory=list)
     warnings: list[str] = Field(default_factory=list)

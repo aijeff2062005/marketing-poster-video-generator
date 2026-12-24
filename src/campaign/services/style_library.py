@@ -4,10 +4,17 @@ import os
 from pathlib import Path
 import re
 
+from common.paths import project_path
+
+_LOCAL_STYLE_LIBRARY_DIR = Path(__file__).resolve().parents[3] / "assets" / "style_library"
 STYLE_LIBRARY_DIR = Path(
     os.getenv(
         "STYLE_LIBRARY_DIR",
-        str(Path(__file__).resolve().parents[3] / "assets" / "style_library"),
+        str(
+            _LOCAL_STYLE_LIBRARY_DIR
+            if _LOCAL_STYLE_LIBRARY_DIR.is_dir()
+            else project_path("assets", "style_library")
+        ),
     )
 )
 SUPPORTED_STYLE_FORMATS = ("brochure", "leaflet", "email")
