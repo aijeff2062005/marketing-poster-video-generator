@@ -96,6 +96,7 @@ async def generate_prompt_video(job_id: str, payload: dict) -> None:
                 allow_image_scenes=payload.get("allow_image_scenes", True),
                 creative_mode=payload.get("creative_mode", "dynamic_html"),
                 quality=payload.get("quality", "final"),
+                aspect_ratio=payload.get("aspect_ratio", "9:16"),
                 bgm_path=bgm_path,
             )
 

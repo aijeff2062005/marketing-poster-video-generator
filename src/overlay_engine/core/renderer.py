@@ -185,15 +185,18 @@ class TemplateRenderer:
                         if "</body>" in final_html
                         else final_html + scale_script
                     )
-            if width != 1080 or height != 1920:
-                scale = min(width / 1080.0, height / 1920.0)
-                final_html = final_html.replace('data-width="1080"', f'data-width="{width}"').replace(
-                    'data-height="1920"', f'data-height="{height}"'
-                )
+            w_match = _re.search(r'data-width="(\d+)"', final_html)
+            h_match = _re.search(r'data-height="(\d+)"', final_html)
+            base_w = int(w_match.group(1)) if w_match else (1920 if width > height else 1080)
+            base_h = int(h_match.group(1)) if h_match else (1080 if width > height else 1920)
+            if width != base_w or height != base_h:
+                scale = min(width / float(base_w), height / float(base_h))
+                final_html = _re.sub(r'data-width="\d+"', f'data-width="{width}"', final_html, count=1)
+                final_html = _re.sub(r'data-height="\d+"', f'data-height="{height}"', final_html, count=1)
                 scale_css = (
                     f"<style>"
                     f"html,body{{width:{width}px!important;height:{height}px!important;margin:0!important;padding:0!important;overflow:hidden!important;display:block!important;}}"
-                    f"#root{{width:1080px!important;height:1920px!important;transform:scale({scale:.6f})!important;transform-origin:top left!important;}}"
+                    f"#root{{width:{base_w}px!important;height:{base_h}px!important;transform:scale({scale:.6f})!important;transform-origin:top left!important;}}"
                     f"</style>"
                 )
                 final_html = final_html.replace("</head>", f"{scale_css}</head>", 1) if "</head>" in final_html else scale_css + final_html

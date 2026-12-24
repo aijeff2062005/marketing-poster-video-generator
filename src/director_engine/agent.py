@@ -180,18 +180,31 @@ class DirectorAgent:
         ]
         scene_anim_style = animation_presets[scene_index % len(animation_presets)]
 
+        is_landscape = storyboard.aspect_ratio == "16:9"
+        base_w, base_h = (1920, 1080) if is_landscape else (1080, 1920)
+        layout_hint = (
+            "cho video ngang 1920x1080 (YouTube/Trình chiếu 16:9) chạy trên HyperFrames.\n"
+            if is_landscape
+            else "cho video dọc 1080x1920 (TikTok/Reels 9:16) chạy trên HyperFrames.\n"
+        )
+        container_hint = (
+            "bên trong là 1 container chính dùng display: flex; flex-direction: column; justify-content: space-between; padding: 56px 88px; height: 100%; gap: 24px; "
+            "(khu vực nội dung chính chia 2 cột ngang trái-phải cân đối để tận dụng khung ngang 16:9, KHÔNG dồn hết thành 1 cột hẹp)."
+            if is_landscape
+            else "bên trong là 1 container chính dùng display: flex; flex-direction: column; justify-content: space-between; padding: 96px 64px; height: 100%; gap: 28px;."
+        )
         system_prompt = (
             "Bạn là Senior Motion Graphics Developer chuyên viết HTML/CSS/SVG + GSAP 3.13 (kèm SplitText & DrawSVGPlugin) "
-            "cho video dọc 1080x1920 (TikTok/Reels) chạy trên HyperFrames.\n"
+            f"{layout_hint}"
             f"PHONG CÁCH NGHỆ THUẬT CHỦ ĐẠO: visual_style={art.visual_style}, motion_vibe={art.motion_vibe}, font={art.font_family}.\n"
             f"HIỆU ỨNG CHUYỂN ĐỘNG GỢI Ý CHO CẢNH NÀY: {scene_anim_style}.\n"
             "QUY TẮC BẮT BUỘC (TUYỆT ĐỐI KHÔNG VI PHẠM):\n"
             "1. Chỉ trả về duy nhất mã HTML hoàn chỉnh bắt đầu bằng <!DOCTYPE html> và kết thúc bằng </html>, không markdown fence.\n"
-            f"2. Khung hình cố định width: 1080px; height: 1920px; overflow: hidden; dùng Google Fonts hỗ trợ tiếng Việt ('{art.font_family}' hoặc 'Be Vietnam Pro'), "
+            f"2. Khung hình cố định width: {base_w}px; height: {base_h}px; overflow: hidden; dùng Google Fonts hỗ trợ tiếng Việt ('{art.font_family}' hoặc 'Be Vietnam Pro'), "
             "và nạp GSAP 3.13 + SplitText + DrawSVGPlugin từ CDN (https://cdn.jsdelivr.net/npm/gsap@3.13.0/dist/gsap.min.js, SplitText.min.js, DrawSVGPlugin.min.js).\n"
             "3. Bắt buộc có thẻ <div id=\"root\" data-composition-id=\"dynamic-scene\" data-start=\"0\" "
-            f"data-duration=\"{duration:.2f}\" data-width=\"1080\" data-height=\"1920\"> bao toàn bộ nội dung, "
-            "bên trong là 1 container chính dùng display: flex; flex-direction: column; justify-content: space-between; padding: 96px 64px; height: 100%; gap: 28px;.\n"
+            f"data-duration=\"{duration:.2f}\" data-width=\"{base_w}\" data-height=\"{base_h}\"> bao toàn bộ nội dung, "
+            f"{container_hint}\n"
             "4. CẤM TUYỆT ĐỐI dùng position: absolute hoặc position: fixed cho bất kỳ thẻ chữ, card, badge, banner, vòng tròn đỏ hay con trỏ chuột nào (chỉ được dùng cho background glow z-index: 0). "
             "CẤM dùng margin âm; mọi nhóm badge/tiêu đề phải có gap >= 20px để KHÔNG BAO GIỜ đè lên nhau.\n"
             "5. CẤM thêm dấu gạch đứng '|' hoặc con trỏ gõ chữ (typewriter cursor) vào sau tiêu đề. "
@@ -239,8 +252,8 @@ class DirectorAgent:
             "<script>(function(){const r=document.getElementById('root');"
             "if(!r)return;const cs=getComputedStyle(r);"
             "if(cs.backgroundColor&&cs.backgroundColor!=='rgba(0, 0, 0, 0)')document.body.style.background=cs.backgroundColor;"
-            "const sh=r.scrollHeight;if(sh>1940){"
-            "const s=Math.max(0.88,1910/sh);r.style.transformOrigin='top center';"
+            f"const sh=r.scrollHeight;if(sh>{base_h + 20}){{"
+            f"const s=Math.max(0.88,{base_h - 10}/sh);r.style.transformOrigin='top center';"
             "r.style.transform='scale('+s.toFixed(4)+')';}})();</script>"
         )
         if "</body>" in raw:
@@ -280,6 +293,7 @@ class DirectorAgent:
         allow_image_scenes: bool = True,
         creative_mode: str = "template",
         defer_html: bool = False,
+        aspect_ratio: str = "9:16",
     ) -> VideoStoryboard:
         max_words = max(60, int(round(target_duration_sec * 3.0)))
         user_prompt = json.dumps(
@@ -323,6 +337,8 @@ class DirectorAgent:
         payload = _coerce_storyboard_payload(json.loads(_extract_json(raw_content)), fallback_title=prompt.strip())
         storyboard = VideoStoryboard.model_validate(payload)
         normalized = _normalize_storyboard(storyboard, theme=theme, allow_image_scenes=allow_image_scenes)
+        resolved_ratio = "16:9" if (aspect_ratio or "").strip() == "16:9" else "9:16"
+        normalized = normalized.model_copy(update={"aspect_ratio": resolved_ratio})
         mode = "dynamic_html" if creative_mode == "dynamic_html" else "template"
         llm_html_sec = 0.0
         if mode == "dynamic_html" and not defer_html:

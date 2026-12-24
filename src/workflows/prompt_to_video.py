@@ -348,7 +348,11 @@ def render_from_storyboard(
     """
     t_total = time.perf_counter()
     is_preview = (quality or "final").strip().lower() == "preview"
-    render_w, render_h, render_fps = (720, 1280, 24) if is_preview else (1080, 1920, 30)
+    is_landscape = storyboard.aspect_ratio == "16:9"
+    if is_landscape:
+        render_w, render_h, render_fps = (1280, 720, 24) if is_preview else (1920, 1080, 30)
+    else:
+        render_w, render_h, render_fps = (720, 1280, 24) if is_preview else (1080, 1920, 30)
 
     out_dir = Path(output_dir).resolve()
     scenes_dir = out_dir / "scenes"
@@ -466,12 +470,13 @@ def run_prompt_to_video(
     creative_mode: str = "dynamic_html",
     quality: str = "final",
     tts_mode: str = "per_scene",
+    aspect_ratio: str = "9:16",
     bgm_path: str | Path | None = None,
     director: DirectorAgent | None = None,
     renderer: TemplateRenderer | None = None,
     image_client: PosterImageClient | None = None,
 ) -> dict[str, Any]:
-    """Generate a 9:16 marketing video with overlapped Pipelining (TTS + LLM HTML + Render) and SHA-256 scene cache."""
+    """Generate a 9:16 or 16:9 marketing video with overlapped Pipelining (TTS + LLM HTML + Render) and SHA-256 scene cache."""
     t_total = time.perf_counter()
     director_agent = director or DirectorAgent()
     storyboard = director_agent.plan_storyboard(
@@ -480,11 +485,16 @@ def run_prompt_to_video(
         target_duration_sec=target_duration_sec,
         allow_image_scenes=allow_image_scenes,
         creative_mode="template",
+        aspect_ratio=aspect_ratio,
     )
     llm_storyboard_sec = getattr(director_agent, "last_timings", {}).get("llm_storyboard_sec", 0.0)
 
     is_preview = (quality or "final").strip().lower() == "preview"
-    render_w, render_h, render_fps = (720, 1280, 24) if is_preview else (1080, 1920, 30)
+    is_landscape = storyboard.aspect_ratio == "16:9"
+    if is_landscape:
+        render_w, render_h, render_fps = (1280, 720, 24) if is_preview else (1920, 1080, 30)
+    else:
+        render_w, render_h, render_fps = (720, 1280, 24) if is_preview else (1080, 1920, 30)
     out_dir = Path(output_dir).resolve()
     scenes_dir = out_dir / "scenes"
     audio_dir = out_dir / "audio"

@@ -77,6 +77,7 @@ class GenerateStoryboardRequest(BaseModel):
     allow_image_scenes: bool = True
     creative_mode: str = "dynamic_html"
     quality: str = "final"
+    aspect_ratio: str = "9:16"
     render_video: bool = True
     generate_audio: bool = False
     voice: str | None = None
@@ -117,6 +118,7 @@ async def generate_video_from_prompt(payload: GenerateStoryboardRequest):
             target_duration_sec=payload.target_duration_sec,
             allow_image_scenes=payload.allow_image_scenes,
             creative_mode=payload.creative_mode,
+            aspect_ratio=payload.aspect_ratio,
         )
         result = {
             "mode": "prompt_to_video",

@@ -4400,6 +4400,7 @@ A.airun = async function() {
         allow_image_scenes: b.vidImages !== false,
         creative_mode: 'dynamic_html',
         quality: b.vidQuality || 'final',
+        aspect_ratio: c.data.ratio === '16:9' ? '16:9' : '9:16',
         voice: b.vidVoice || 'bschool-9s.wav',
         enable_bgm: b.vidBgm !== false,
       };
