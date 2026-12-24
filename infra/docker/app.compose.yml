@@ -124,6 +124,11 @@ services:
     env_file:
       - ../../.env
       - ./.env
+    environment:
+      TASKIQ_WORKERS: ${TASKIQ_WORKERS:-1}
+      TASKIQ_MAX_ASYNC_TASKS: ${TASKIQ_MAX_ASYNC_TASKS:-1}
+      HYPERFRAMES_WORKERS: ${HYPERFRAMES_WORKERS:-2}
+      PROMPT_VIDEO_RENDER_WORKERS: ${PROMPT_VIDEO_RENDER_WORKERS:-2}
     depends_on:
       postgres:
         condition: service_healthy

@@ -12,6 +12,7 @@ dependencies = [
   "fastapi",
   "gtts",
   "httpx>=0.28",
+  "litellm",
   "minio",
   "numpy",
   "opencv-python-headless",

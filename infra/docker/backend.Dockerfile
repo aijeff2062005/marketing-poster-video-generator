@@ -15,7 +15,7 @@ COPY pyproject.toml README.md /app/
 COPY assets /app/assets
 COPY src /app/src
 
-RUN pip install . litellm
+RUN pip install .
 
 EXPOSE 8111
 

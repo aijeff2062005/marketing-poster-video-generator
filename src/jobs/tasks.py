@@ -133,6 +133,12 @@ async def generate_prompt_video(job_id: str, payload: dict) -> None:
                 os.environ.pop("TTS_REFERENCE_AUDIO_PATH", None)
             else:
                 os.environ["TTS_REFERENCE_AUDIO_PATH"] = prev_ref
+        try:
+            from common.cleanup import cleanup_runtime_storage
+
+            cleanup_runtime_storage(active_job_id=job_id)
+        except Exception as cleanup_exc:
+            log_event(logger, logging.WARNING, "runtime_cleanup_skipped", job_id=job_id, error=cleanup_exc)
 
 
 @broker.task(task_name="edu_media.run_project_step")
