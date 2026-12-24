@@ -3,8 +3,12 @@ const _uiIdx = location.pathname.indexOf('/ui');
 const API_BASE = location.protocol === 'file:' ? 'http://localhost:8111' : (_uiIdx > 0 ? location.pathname.slice(0, _uiIdx) : '');
 const apiUrl = p => `${API_BASE}${p}`;
 window._dynamicVoices = null;
+window._dynamicBgm = null;
 fetch(apiUrl('/v1/projects/voices')).then(r => r.ok ? r.json() : null).then(d => {
   if (d && Array.isArray(d.voices) && d.voices.length) window._dynamicVoices = d.voices;
+}).catch(() => {});
+fetch(apiUrl('/v1/projects/bgm')).then(r => r.ok ? r.json() : null).then(d => {
+  if (d && Array.isArray(d.tracks) && d.tracks.length) window._dynamicBgm = d.tracks;
 }).catch(() => {});
 
 async function pollJob(statusPath, onProgress, maxTries = 120, intervalMs = 2000) {
@@ -72,6 +76,7 @@ G.ai = () => {
     if (!b.vidTheme) b.vidTheme = 'auto';
     if (b.vidImages === undefined) b.vidImages = true;
     if (b.vidBgm === undefined) b.vidBgm = true;
+    if (b.vidBgmTrack === undefined) b.vidBgmTrack = 'truyen_cam_hung_uplifting.mp3';
     if (b.vidUseFacts === undefined) b.vidUseFacts = true;
     if (!b.vidVoice) b.vidVoice = 'bschool-9s.wav';
     if (!(b.msg || '').trim()) {
@@ -124,16 +129,27 @@ G.ai = () => {
             </select>
           </div>
         </div>
-        <div class="row mts" style="gap:18px;flex-wrap:wrap">
-          <label class="row" style="gap:6px;cursor:pointer;font-size:13px">
-            <input type="checkbox" ${b.vidImages?'checked':''} onchange="U.st.brief.vidImages=this.checked"> Xen kẽ ảnh minh họa AI
-          </label>
-          <label class="row" style="gap:6px;cursor:pointer;font-size:13px">
-            <input type="checkbox" ${b.vidBgm?'checked':''} onchange="U.st.brief.vidBgm=this.checked"> Thêm nhạc nền (BGM)
-          </label>
-          <label class="row" style="gap:6px;cursor:pointer;font-size:13px">
-            <input type="checkbox" ${b.vidUseFacts?'checked':''} onchange="U.st.brief.vidUseFacts=this.checked"> Đưa số liệu (chỉ tiêu, học phí) vào video
-          </label>
+        <div class="row mts" style="gap:12px;flex-wrap:wrap">
+          <div style="flex:1;min-width:160px">
+            <label class="sm mute" style="display:block;margin-bottom:4px">Nhạc nền (BGM)</label>
+            <select class="in" onchange="U.st.brief.vidBgmTrack=this.value;U.st.brief.vidBgm=Boolean(this.value)">
+              <option value="" ${!b.vidBgmTrack?'selected':''}>Không dùng nhạc nền</option>
+              ${(window._dynamicBgm || [
+                {id:'truyen_cam_hung_uplifting.mp3', label:'Truyền cảm hứng (Uplifting)'},
+                {id:'nang_dong_upbeat.mp3', label:'Năng động trẻ trung (Upbeat)'},
+                {id:'trang_trong_corporate.mp3', label:'Trang trọng doanh nghiệp (Corporate)'},
+                {id:'xe_oho_ballad_bgm.mp3', label:'Ballad nhẹ nhàng'}
+              ]).map(tr => `<option value="${esc(tr.id)}" ${b.vidBgmTrack===tr.id?'selected':''}>${esc(tr.label)}</option>`).join('')}
+            </select>
+          </div>
+          <div style="flex:1;min-width:160px;display:flex;flex-direction:column;justify-content:flex-end;gap:6px">
+            <label class="row" style="gap:6px;cursor:pointer;font-size:13px">
+              <input type="checkbox" ${b.vidImages?'checked':''} onchange="U.st.brief.vidImages=this.checked"> Xen kẽ ảnh minh họa AI
+            </label>
+            <label class="row" style="gap:6px;cursor:pointer;font-size:13px">
+              <input type="checkbox" ${b.vidUseFacts?'checked':''} onchange="U.st.brief.vidUseFacts=this.checked"> Đưa số liệu (chỉ tiêu, học phí) vào video
+            </label>
+          </div>
         </div>
       </div>`;
     html = html.replace('Đã kết nối máy chủ AI backend', extraVideoOpts + '<div class="mts">Đã kết nối máy chủ AI backend');
@@ -244,7 +260,8 @@ A.airun = async function() {
         quality: b.vidQuality || 'final',
         aspect_ratio: c.data.ratio === '16:9' ? '16:9' : '9:16',
         voice: b.vidVoice || 'bschool-9s.wav',
-        enable_bgm: b.vidBgm !== false,
+        enable_bgm: Boolean(b.vidBgmTrack),
+        bgm_name: b.vidBgmTrack || null,
       };
       const res = await fetch(apiUrl('/v1/projects/generate'), {
         method: 'POST',
@@ -436,6 +453,7 @@ A.renderAiVideo = async function() {
           quality: opts.quality || 'final',
           voice: opts.voice || 'bschool-9s.wav',
           enable_bgm: opts.enable_bgm !== false,
+          bgm_name: opts.bgm_name || null,
         })
       });
     } else {
