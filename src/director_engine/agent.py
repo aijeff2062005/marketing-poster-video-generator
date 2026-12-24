@@ -38,8 +38,8 @@ QUY TẮC CẤU TRÚC JSON:
 2. Chia video thành 5 đến 6 phân cảnh (scenes) mạch lạc theo đúng khung AIDA/PAS trên.
 3. Đảo màu nền bg_variant xen kẽ ("dark", "light", "dark", "light"...) giữa các cảnh liên tiếp để giữ chú ý người xem.
 4. Lời đọc (narration) của TẤT CẢ các cảnh khi ghép nối tiếp nhau PHẢI tạo thành MỘT BÀI NÓI LIỀN MẠCH, TỰ NHIÊN như 1 MC/Marketer đang trò chuyện trực tiếp (KHÔNG viết từng câu rời rạc kiểu đọc gạch đầu dòng):
-   - Dùng từ nối tự nhiên, giàu năng lượng kiểu MC/TikToker ("Khoan đã!", "Sự thật là...", "Điểm ăn tiền nằm ở đây!", "Đừng chọn theo đám đông!", "Chốt lại...").
-   - Chia mỗi lời thoại thành các câu NGẮN GỌN (8–12 từ/câu), dùng dấu chấm (.), dấu chấm than (!), dấu hỏi (?) để tạo nhịp nhấn nhá tự nhiên khi TTS đọc — TRÁNH viết câu dài lê thê 25–30 từ không ngắt nhịp; riêng trong "narration", BẮT BUỘC Việt hóa / phiên âm 100% từ tiếng Anh và ký hiệu để TTS tiếng Việt đọc mượt tuyệt đối ("IT" -> "Ai Ti", "AI" -> "A I", "C++" -> "Xi cộng cộng", "SQL" -> "Ét Quy Eo", "deploy" -> "triển khai thực tế", "GitHub" -> "hồ sơ dự án", "app" -> "ứng dụng", "web" -> "trang web"), trong khi "title" và "data" trên màn hình giữ nguyên chữ gốc đẹp.
+   - Tự sáng tạo từ nối và cách mở bài mới hoàn toàn phù hợp với ĐÚNG chủ đề, ngành học và giọng văn người dùng yêu cầu (CẤM lặp lại các câu mẫu rập khuôn giữa các video).
+   - Chia mỗi lời thoại thành các câu NGẮN GỌN (8–12 từ/câu), dùng dấu chấm (.), dấu chấm than (!), dấu hỏi (?) để tạo nhịp nhấn nhá tự nhiên khi TTS đọc — TRÁNH viết câu dài lê thê 25–30 từ không ngắt nhịp; giữ nguyên các thuật ngữ tiếng Anh chuyên ngành phổ biến (như Marketing, Digital Marketing, Portfolio, Agency, UI/UX, Python, AI, IT, Figma...) đúng chính tả gốc để TTS đa ngôn ngữ đọc tự nhiên (KHÔNG phiên âm kiểu "pót pho li ô" hay "Ai Ti").
 5. Tiêu đề (title) viết hoa ngắn gọn, súc tích; highlights là 1-2 cụm từ khóa quan trọng xuất hiện đúng trong title để bôi màu nổi bật.
 6. Chọn đa dạng layout_type giữa các cảnh:
    - "intro-script-card": Cảnh mở đầu. data: {"badge": "NHÃN NGẮN"}
@@ -169,25 +169,26 @@ class DirectorAgent:
         duration = scene.actual_sec if scene.actual_sec is not None else scene.estimated_sec
 
         animation_presets = [
+            "kinetic-split-text: dùng GSAP SplitText (gsap.registerPlugin(SplitText)) tách tiêu đề theo từ (type: 'words') cho từng từ nảy lên mượt mà (y: 40 -> 0, opacity: 0 -> 1, stagger), kết hợp highlight từng mục theo nhịp duration_sec",
+            "draw-svg-accent: dùng GSAP DrawSVGPlugin (gsap.registerPlugin(DrawSVGPlugin)) vẽ nét SVG động (drawSVG: '0%' -> '100%') cho khung nhấn, mũi tên nối bước hoặc gạch chân từ khóa rải đều suốt duration_sec",
             "progressive-voice-highlight: chia đều timeline theo duration_sec, đọc tới mục nào thì mục đó sáng viền accent + phóng nhẹ (scale 1.03) rồi chuyển sang mục tiếp theo, các mục chưa tới để opacity 0.35",
             "stagger-reveal-by-duration: từng khối card/pill/bước ẩn (opacity 0, y 32) và lần lượt nhảy vào rải đều suốt duration_sec (KHÔNG hiện hết trong 1 giây đầu)",
             "3d-card-flip-reveal: các khối thẻ lật 3D (rotateY từ -80deg về 0deg với perspective) lần lượt mở lộ thông tin rải đều suốt duration_sec",
             "swipe-carousel-stack: các thẻ nội dung trượt ngang (x: 100 -> 0) lần lượt xuất hiện theo từng mốc thời gian của duration_sec",
             "counter-stat-bar-fill: thanh tiến trình/biểu đồ dâng lên (scaleX 0->1) lần lượt từng mục theo đúng nhịp duration_sec",
-            "split-curtain-mask-wipe: tiêu đề và khung nội dung mở ra bằng clip-path inset mượt mà, sau đó từng mục bên trong highlight lần lượt theo duration_sec",
             "elastic-bento-grid-pop: bố cục Bento Grid các ô nảy đàn hồi (ease: back.out(1.5)) rải đều suốt duration_sec kèm highlight ô đang nói",
-            "neon-underline-brush-sweep: cọ màu quét gạch chân / bôi highlight từ khóa (scaleX 0->1) lần lượt theo nhịp nói kèm icon SVG floating nhẹ",
         ]
-        scene_anim_style = random.choice(animation_presets)
+        scene_anim_style = animation_presets[scene_index % len(animation_presets)]
 
         system_prompt = (
-            "Bạn là Senior Motion Graphics Developer chuyên viết HTML/CSS/SVG + GSAP 3 "
+            "Bạn là Senior Motion Graphics Developer chuyên viết HTML/CSS/SVG + GSAP 3.13 (kèm SplitText & DrawSVGPlugin) "
             "cho video dọc 1080x1920 (TikTok/Reels) chạy trên HyperFrames.\n"
             f"PHONG CÁCH NGHỆ THUẬT CHỦ ĐẠO: visual_style={art.visual_style}, motion_vibe={art.motion_vibe}, font={art.font_family}.\n"
-            f"HIỆU ỨNG CHUYỂN ĐỘNG RIÊNG CHO CẢNH NÀY: {scene_anim_style}.\n"
+            f"HIỆU ỨNG CHUYỂN ĐỘNG GỢI Ý CHO CẢNH NÀY: {scene_anim_style}.\n"
             "QUY TẮC BẮT BUỘC (TUYỆT ĐỐI KHÔNG VI PHẠM):\n"
             "1. Chỉ trả về duy nhất mã HTML hoàn chỉnh bắt đầu bằng <!DOCTYPE html> và kết thúc bằng </html>, không markdown fence.\n"
-            f"2. Khung hình cố định width: 1080px; height: 1920px; overflow: hidden; dùng Google Fonts hỗ trợ tiếng Việt ('{art.font_family}' hoặc 'Be Vietnam Pro').\n"
+            f"2. Khung hình cố định width: 1080px; height: 1920px; overflow: hidden; dùng Google Fonts hỗ trợ tiếng Việt ('{art.font_family}' hoặc 'Be Vietnam Pro'), "
+            "và nạp GSAP 3.13 + SplitText + DrawSVGPlugin từ CDN (https://cdn.jsdelivr.net/npm/gsap@3.13.0/dist/gsap.min.js, SplitText.min.js, DrawSVGPlugin.min.js).\n"
             "3. Bắt buộc có thẻ <div id=\"root\" data-composition-id=\"dynamic-scene\" data-start=\"0\" "
             f"data-duration=\"{duration:.2f}\" data-width=\"1080\" data-height=\"1920\"> bao toàn bộ nội dung, "
             "bên trong là 1 container chính dùng display: flex; flex-direction: column; justify-content: space-between; padding: 96px 64px; height: 100%; gap: 28px;.\n"

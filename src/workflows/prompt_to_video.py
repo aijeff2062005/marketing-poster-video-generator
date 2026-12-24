@@ -94,9 +94,12 @@ def _synthesize_scene_audio(
     pad_dur: float | None = None,
 ) -> float:
     """Synthesize TTS (cached by SHA-256 of narration + voice settings) and return exact duration."""
-    eff_atempo = atempo if atempo is not None else float(os.getenv("TTS_ATEMPO") or "1.06")
+    from scene_pipeline.tts_normalizer import normalize_tts_text
+
+    spoken_text = normalize_tts_text(text)
+    eff_atempo = atempo if atempo is not None else float(os.getenv("TTS_ATEMPO") or "1.0")
     eff_pad = pad_dur if pad_dur is not None else float(os.getenv("TTS_PAD_DUR") or "0.0")
-    cached_wav = _tts_cache_path(text, atempo=eff_atempo, pad_dur=eff_pad)
+    cached_wav = _tts_cache_path(spoken_text, atempo=eff_atempo, pad_dur=eff_pad)
     if cached_wav.is_file() and cached_wav.stat().st_size > 0:
         shutil.copy2(cached_wav, out_wav)
         return _probe_duration(out_wav)
@@ -107,7 +110,7 @@ def _synthesize_scene_audio(
         from scene_pipeline.voice_generator import VoiceGenerator
 
         vg = VoiceGenerator(work_dir)
-        vg._synthesize_via_http(text, raw_audio, estimated_sec)
+        vg._synthesize_via_http(spoken_text, raw_audio, estimated_sec)
         synthesized = raw_audio.exists() and raw_audio.stat().st_size > 0
     except Exception as exc:
         log_event(logger, logging.WARNING, "project_tts_fallback_gtts", error=exc)

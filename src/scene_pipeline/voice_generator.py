@@ -226,14 +226,14 @@ class VoiceGenerator:
         payload = {
             "data": [
                 text,
-                "Vietnamese",
+                "Auto",
                 {"path": ref_path, "meta": {"_type": "gradio.FileData"}},
                 self.reference_text,
                 "",
                 32,
                 2.0,
                 True,
-                1.0,
+                float(get_env_optional("TTS_SPEED") or "0.90"),
                 None,
                 True,
                 True,
