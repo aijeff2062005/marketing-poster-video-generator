@@ -277,6 +277,13 @@ async def list_available_bgm():
     """Dynamically list available background music tracks from assets/bgm."""
     from pathlib import Path
 
+    friendly = {
+        "truyen_cam_hung_uplifting.mp3": "Truyền cảm hứng (Uplifting)",
+        "vui_tuoi_happy.mp3": "Vui tươi / Tích cực (Happy)",
+        "pop_hien_dai.mp3": "Pop hiện đại (TikTok/Reels)",
+        "acoustic_am_ap.mp3": "Acoustic ấm áp (Tư vấn gần gũi)",
+        "ambient_cong_nghe.mp3": "Ambient công nghệ / Chuyên nghiệp",
+    }
     seen: set[str] = set()
     tracks: list[dict[str, str]] = []
     for d in (
@@ -289,8 +296,26 @@ async def list_available_bgm():
             if f.suffix.lower() not in {".mp3", ".wav", ".m4a"} or f.name in seen:
                 continue
             seen.add(f.name)
-            tracks.append({"id": f.name, "label": f.stem.replace("_", " ").replace("-", " ").title()})
+            tracks.append({"id": f.name, "label": friendly.get(f.name, f.stem.replace("_", " ").replace("-", " ").title())})
     return {"tracks": tracks}
+
+
+@router.get("/projects/bgm/{track_name}")
+async def stream_bgm_preview(track_name: str):
+    """Stream a royalty-free BGM track for UI preview."""
+    from fastapi.responses import FileResponse
+    from pathlib import Path
+
+    safe_name = Path(track_name).name
+    for d in (
+        Path("/app/assets/bgm"),
+        Path(__file__).resolve().parents[3] / "assets" / "bgm",
+    ):
+        cand = d / safe_name
+        if cand.is_file() and cand.suffix.lower() in {".mp3", ".wav", ".m4a"}:
+            media = "audio/mpeg" if cand.suffix.lower() == ".mp3" else "audio/wav"
+            return FileResponse(path=str(cand), media_type=media, filename=safe_name)
+    raise HTTPException(status_code=404, detail="BGM track not found.")
 
 
 @router.get("/projects/generated/{job_id}/audio")

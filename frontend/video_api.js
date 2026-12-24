@@ -130,17 +130,19 @@ G.ai = () => {
           </div>
         </div>
         <div class="row mts" style="gap:12px;flex-wrap:wrap">
-          <div style="flex:1;min-width:160px">
-            <label class="sm mute" style="display:block;margin-bottom:4px">Nhạc nền (BGM)</label>
-            <select class="in" onchange="U.st.brief.vidBgmTrack=this.value;U.st.brief.vidBgm=Boolean(this.value)">
+          <div style="flex:1;min-width:220px">
+            <label class="sm mute" style="display:block;margin-bottom:4px">Nhạc nền (BGM — 100% không bản quyền)</label>
+            <select class="in" onchange="U.st.brief.vidBgmTrack=this.value;U.st.brief.vidBgm=Boolean(this.value);const p=document.getElementById('bgm-preview-player');if(p){p.pause();if(this.value){p.src=apiUrl('/v1/projects/bgm/'+encodeURIComponent(this.value));p.style.display='block';}else{p.removeAttribute('src');p.style.display='none';}}">
               <option value="" ${!b.vidBgmTrack?'selected':''}>Không dùng nhạc nền</option>
               ${(window._dynamicBgm || [
                 {id:'truyen_cam_hung_uplifting.mp3', label:'Truyền cảm hứng (Uplifting)'},
-                {id:'nang_dong_upbeat.mp3', label:'Năng động trẻ trung (Upbeat)'},
-                {id:'trang_trong_corporate.mp3', label:'Trang trọng doanh nghiệp (Corporate)'},
-                {id:'xe_oho_ballad_bgm.mp3', label:'Ballad nhẹ nhàng'}
+                {id:'vui_tuoi_happy.mp3', label:'Vui tươi / Tích cực (Happy)'},
+                {id:'pop_hien_dai.mp3', label:'Pop hiện đại (TikTok/Reels)'},
+                {id:'acoustic_am_ap.mp3', label:'Acoustic ấm áp (Tư vấn gần gũi)'},
+                {id:'ambient_cong_nghe.mp3', label:'Ambient công nghệ / Chuyên nghiệp'}
               ]).map(tr => `<option value="${esc(tr.id)}" ${b.vidBgmTrack===tr.id?'selected':''}>${esc(tr.label)}</option>`).join('')}
             </select>
+            <audio id="bgm-preview-player" controls preload="none" style="width:100%;height:32px;margin-top:6px;display:${b.vidBgmTrack?'block':'none'}" ${b.vidBgmTrack?`src="${esc(apiUrl('/v1/projects/bgm/'+encodeURIComponent(b.vidBgmTrack)))}"`:''}></audio>
           </div>
           <div style="flex:1;min-width:160px;display:flex;flex-direction:column;justify-content:flex-end;gap:6px">
             <label class="row" style="gap:6px;cursor:pointer;font-size:13px">
