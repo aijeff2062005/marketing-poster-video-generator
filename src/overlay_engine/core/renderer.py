@@ -190,8 +190,13 @@ class TemplateRenderer:
                 final_html = final_html.replace('data-width="1080"', f'data-width="{width}"').replace(
                     'data-height="1920"', f'data-height="{height}"'
                 )
-                zoom_css = f"<style>html{{zoom:{scale:.6f};width:1080px;height:1920px;overflow:hidden;}}</style>"
-                final_html = final_html.replace("</head>", f"{zoom_css}</head>", 1) if "</head>" in final_html else zoom_css + final_html
+                scale_css = (
+                    f"<style>"
+                    f"html,body{{width:{width}px!important;height:{height}px!important;margin:0!important;padding:0!important;overflow:hidden!important;display:block!important;}}"
+                    f"#root{{width:1080px!important;height:1920px!important;transform:scale({scale:.6f})!important;transform-origin:top left!important;}}"
+                    f"</style>"
+                )
+                final_html = final_html.replace("</head>", f"{scale_css}</head>", 1) if "</head>" in final_html else scale_css + final_html
             dynamic_html_path = workspace / "dynamic_scene.html"
             dynamic_html_path.write_text(final_html, encoding="utf-8")
 
