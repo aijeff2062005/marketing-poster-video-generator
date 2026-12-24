@@ -195,13 +195,16 @@ def _load_brand_references() -> list[ReferenceImage]:
             if p.is_file():
                 candidates.append(p)
     else:
-        for fallback in (
-            Path("/app/assets/brand/gdu_logo_blue_vertical.png"),
-            Path(__file__).resolve().parents[2] / "assets" / "brand" / "gdu_logo_blue_vertical.png",
-        ):
-            if fallback.is_file():
-                candidates.append(fallback)
-                break
+        brand_dirs = (
+            Path("/app/assets/brand"),
+            Path(__file__).resolve().parents[2] / "assets" / "brand",
+        )
+        for fname in ("gdu_logo_blue_vertical.png", "gdu_uniform_navy_polo.jpg"):
+            for bdir in brand_dirs:
+                cand = bdir / fname
+                if cand.is_file():
+                    candidates.append(cand)
+                    break
     refs: list[ReferenceImage] = []
     for p in candidates[:2]:
         ext = p.suffix.lower()
