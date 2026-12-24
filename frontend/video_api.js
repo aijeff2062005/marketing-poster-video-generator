@@ -1,5 +1,6 @@
 ﻿/* ===== Kết nối Backend API thật cho Poster & Video ===== */
-const API_BASE = location.protocol === 'file:' ? 'http://localhost:8111' : '';
+const _uiIdx = location.pathname.indexOf('/ui');
+const API_BASE = location.protocol === 'file:' ? 'http://localhost:8111' : (_uiIdx > 0 ? location.pathname.slice(0, _uiIdx) : '');
 const apiUrl = p => `${API_BASE}${p}`;
 window._dynamicVoices = null;
 fetch(apiUrl('/v1/projects/voices')).then(r => r.ok ? r.json() : null).then(d => {
