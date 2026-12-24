@@ -114,10 +114,8 @@ G.ai = () => {
             <select class="in" onchange="U.st.brief.vidVoice=this.value;const vp=document.getElementById('voice-preview-player');if(vp){vp.pause();vp.src=apiUrl('/v1/projects/voices/'+encodeURIComponent(this.value));}">
               <option value="bschool-9s.wav" ${b.vidVoice==='bschool-9s.wav'?'selected':''}>Bschool (Nữ trẻ năng động)</option>
               <option value="Hoai-Thu-qc-pond-forwp.wav" ${b.vidVoice==='Hoai-Thu-qc-pond-forwp.wav'?'selected':''}>Hoài Thu (Nữ quảng cáo)</option>
-              <option value="PNJ-forwp.wav" ${b.vidVoice==='PNJ-forwp.wav'?'selected':''}>PNJ (Nữ sang trọng)</option>
               <option value="male-corporate.wav" ${b.vidVoice==='male-corporate.wav'?'selected':''}>Nam doanh nghiệp (Trầm rõ)</option>
               <option value="voice-hong-phat.wav" ${b.vidVoice==='voice-hong-phat.wav'?'selected':''}>Hồng Phát (Nam thuyết minh)</option>
-              <option value="Sean-Masan-deep-voice.wav" ${b.vidVoice==='Sean-Masan-deep-voice.wav'?'selected':''}>Masan (Nam trầm ấm)</option>
             </select>
             <audio id="voice-preview-player" controls preload="none" style="width:100%;height:32px;margin-top:6px" src="${esc(apiUrl('/v1/projects/voices/'+encodeURIComponent(b.vidVoice||'bschool-9s.wav')))}"></audio>
           </div>
