@@ -82,6 +82,15 @@ def normalize_tts_text(text: str) -> str:
         out,
     )
 
+    # Common Vietnamese academic abbreviations (display text stays abbreviated)
+    for abbr, spoken in (
+        ("CNTT", "Công nghệ thông tin"),
+        ("QTKD", "Quản trị kinh doanh"),
+        ("THPT", "Trung học phổ thông"),
+    ):
+        out = re.sub(rf"\b{abbr}\b", spoken, out, flags=re.IGNORECASE)
+    out = re.sub(r"\bĐH(?=\s+[A-ZÀ-Ỹ])", "Đại học", out)
+
     # 1-1 or 1:1 -> "một kèm một"
     out = re.sub(r"\b1[\-:]1\b", "một kèm một", out)
 
