@@ -73,9 +73,12 @@ async def generate_prompt_video(job_id: str, payload: dict) -> None:
     if payload.get("enable_bgm", True):
         from pathlib import Path as _Path
 
-        _bgm = _Path("/app/assets/bgm/xe_oho_ballad_bgm.mp3")
-        if _bgm.is_file():
-            bgm_path = _bgm
+        bgm_name = payload.get("bgm_name") or "xe_oho_ballad_bgm.mp3"
+        for _bgm_dir in (_Path("/app/assets/bgm"), _Path(__file__).resolve().parents[2] / "assets" / "bgm"):
+            _cand_bgm = _bgm_dir / bgm_name
+            if _cand_bgm.is_file():
+                bgm_path = _cand_bgm
+                break
     try:
         if "storyboard" in payload and payload["storyboard"]:
             sb = VideoStoryboard.model_validate(payload["storyboard"])

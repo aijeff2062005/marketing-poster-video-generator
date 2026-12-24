@@ -82,6 +82,7 @@ class GenerateStoryboardRequest(BaseModel):
     generate_audio: bool = False
     voice: str | None = None
     enable_bgm: bool = True
+    bgm_name: str | None = None
 
     @field_validator("prompt")
     @classmethod
@@ -235,6 +236,63 @@ async def preview_storyboard_audio(payload: PreviewAudioRequest):
     }
 
 
+@router.get("/projects/voices")
+async def list_available_voices():
+    """Dynamically list available TTS reference voices from secrets directories."""
+    from pathlib import Path
+
+    seen: set[str] = set()
+    voices: list[dict[str, str]] = []
+    search_dirs = [
+        Path("/secrets"),
+        Path("/app/secrets"),
+        Path("/secrets/voice_bank_clean"),
+        Path("/app/secrets/voice_bank_clean"),
+        Path(__file__).resolve().parents[3] / "secrets",
+        Path(__file__).resolve().parents[3] / "secrets" / "voice_bank_clean",
+    ]
+    friendly_labels = {
+        "bschool-9s.wav": "Bschool (Nữ trẻ năng động)",
+        "Hoai-Thu-qc-pond-forwp.wav": "Hoài Thu (Nữ quảng cáo)",
+        "PNJ-forwp.wav": "PNJ (Nữ sang trọng)",
+        "Ricons251026-for-wp.wav": "Ricons (Nữ doanh nghiệp)",
+        "male-corporate.wav": "Nam doanh nghiệp (Trầm rõ)",
+        "voice-hong-phat.wav": "Hồng Phát (Nam thuyết minh)",
+        "Sean-Masan-deep-voice.wav": "Masan (Nam trầm ấm)",
+        "quang_huy_clean_9s.wav": "Quang Huy (Nam truyền cảm)",
+    }
+    for d in search_dirs:
+        if not d.is_dir():
+            continue
+        for f in sorted(d.glob("*.wav")):
+            if f.name in seen or f.name in {"tts-reference.wav", "bschool-2.wav", "yt_sample_9s.wav"}:
+                continue
+            seen.add(f.name)
+            voices.append({"id": f.name, "label": friendly_labels.get(f.name, f.stem.replace("-", " ").replace("_", " "))})
+    return {"voices": voices}
+
+
+@router.get("/projects/bgm")
+async def list_available_bgm():
+    """Dynamically list available background music tracks from assets/bgm."""
+    from pathlib import Path
+
+    seen: set[str] = set()
+    tracks: list[dict[str, str]] = []
+    for d in (
+        Path("/app/assets/bgm"),
+        Path(__file__).resolve().parents[3] / "assets" / "bgm",
+    ):
+        if not d.is_dir():
+            continue
+        for f in sorted(d.glob("*")):
+            if f.suffix.lower() not in {".mp3", ".wav", ".m4a"} or f.name in seen:
+                continue
+            seen.add(f.name)
+            tracks.append({"id": f.name, "label": f.stem.replace("_", " ").replace("-", " ").title()})
+    return {"tracks": tracks}
+
+
 @router.get("/projects/generated/{job_id}/audio")
 async def download_generated_audio(job_id: str):
     from fastapi.responses import FileResponse
@@ -255,6 +313,7 @@ class RenderStoryboardRequest(BaseModel):
     quality: str = "final"
     voice: str | None = None
     enable_bgm: bool = True
+    bgm_name: str | None = None
 
 
 @router.post("/projects/render-storyboard", status_code=202)
@@ -286,6 +345,7 @@ async def render_approved_storyboard(payload: RenderStoryboardRequest):
             "quality": payload.quality,
             "voice": payload.voice,
             "enable_bgm": payload.enable_bgm,
+            "bgm_name": payload.bgm_name,
         },
     )
     return initial_status

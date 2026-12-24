@@ -275,6 +275,8 @@ def _render_single_scene(
         img_path.write_bytes(normalize_png(raw_img, render_w, render_h))
         img_elapsed = time.perf_counter() - t_img
 
+        badge_text = str((scene.data or {}).get("badge") or "").strip() or None
+        caption_text = str((scene.data or {}).get("caption") or scene.title or "").strip() or None
         t_kb = time.perf_counter()
         render_image_ken_burns(
             img_path,
@@ -284,6 +286,8 @@ def _render_single_scene(
             width=render_w,
             height=render_h,
             fps=render_fps,
+            badge=badge_text,
+            caption=caption_text,
         )
         kb_elapsed = time.perf_counter() - t_kb
         shutil.copy2(clip_path, cache_file)

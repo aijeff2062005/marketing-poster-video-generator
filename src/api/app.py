@@ -199,6 +199,11 @@ def create_app() -> FastAPI:
         ui_path = project_path("frontend", "index.html")
         return FileResponse(path=str(ui_path), media_type="text/html; charset=utf-8")
 
+    @app.get("/ui/video_api.js", include_in_schema=False)
+    def serve_frontend_video_api_js():
+        js_path = project_path("frontend", "video_api.js")
+        return FileResponse(path=str(js_path), media_type="application/javascript; charset=utf-8")
+
     app.include_router(campaign_content.router, prefix="/v1")
     app.include_router(
         campaign_design.router, prefix="/v1", tags=["Design Content & Templates"]
