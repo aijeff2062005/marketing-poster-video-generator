@@ -473,7 +473,7 @@ def _render_content(
     return (
         '<main class="leaflet-preview">'
         f'<section class="leaflet-spread" aria-label="Leaflet 2 mặt">'
-        f'{_leaflet_style_backdrop_svg(effective_style, "lf")}{"".join(rendered)}'
+        f'{"".join(rendered)}{_leaflet_style_backdrop_svg(effective_style, "lf")}'
         '</section></main>'
     )
 
