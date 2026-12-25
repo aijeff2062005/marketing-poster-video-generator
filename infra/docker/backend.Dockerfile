@@ -15,6 +15,7 @@ COPY pyproject.toml README.md /app/
 RUN mkdir -p /app/src && pip install . && rm -rf /app/src
 
 COPY assets /app/assets
+COPY frontend /app/frontend
 COPY src /app/src
 
 RUN pip install --no-deps --no-build-isolation .

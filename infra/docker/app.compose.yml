@@ -101,6 +101,7 @@ services:
       - ../../runtime:/app/runtime
       - ../../frontend:/app/frontend:ro
       - ../../secrets:/secrets:ro
+      - ../../secrets:/app/secrets:ro
       - campaign_data:/data
     ports:
       - "${API_PORT:-8111}:8111"
