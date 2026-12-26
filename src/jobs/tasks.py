@@ -73,7 +73,7 @@ async def generate_prompt_video(job_id: str, payload: dict) -> None:
     if payload.get("enable_bgm", True):
         from pathlib import Path as _Path
 
-        bgm_name = payload.get("bgm_name") or "xe_oho_ballad_bgm.mp3"
+        bgm_name = payload.get("bgm_name") or "truyen_cam_hung_uplifting.mp3"
         for _bgm_dir in (_Path("/app/assets/bgm"), _Path(__file__).resolve().parents[2] / "assets" / "bgm"):
             _cand_bgm = _bgm_dir / bgm_name
             if _cand_bgm.is_file():
@@ -90,6 +90,21 @@ async def generate_prompt_video(job_id: str, payload: dict) -> None:
                 bgm_path=bgm_path,
             )
         else:
+            director_override = None
+            if payload.get("content_style") == "lecture":
+                from director_engine.agent import DirectorAgent
+                from director_engine.lecture_prompt import (
+                    LECTURE_DIRECTOR_SYSTEM_PROMPT,
+                    LECTURE_HTML_SCENE_SYSTEM_PROMPT,
+                )
+
+                director_override = DirectorAgent(
+                    api_base=os.environ.get("LLM_GATE_BASE_URL") or None,
+                    api_key=os.environ.get("LLM_GATE_API_KEY") or None,
+                    model_name=os.environ.get("LLM_GATE_MODEL") or None,
+                    system_prompt=LECTURE_DIRECTOR_SYSTEM_PROMPT,
+                    html_system_prompt=LECTURE_HTML_SCENE_SYSTEM_PROMPT,
+                )
             result = await asyncio.to_thread(
                 run_prompt_to_video,
                 payload["prompt"],
@@ -101,6 +116,7 @@ async def generate_prompt_video(job_id: str, payload: dict) -> None:
                 quality=payload.get("quality", "final"),
                 aspect_ratio=payload.get("aspect_ratio", "9:16"),
                 bgm_path=bgm_path,
+                director=director_override,
             )
 
         storage_key = None

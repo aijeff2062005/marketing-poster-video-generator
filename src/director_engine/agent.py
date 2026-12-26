@@ -143,10 +143,14 @@ class DirectorAgent:
         api_base: str | None = None,
         api_key: str | None = None,
         model_name: str | None = None,
+        system_prompt: str | None = None,
+        html_system_prompt: str | None = None,
     ) -> None:
         self.api_base = (api_base or get_env("VIDEO_LLM_BASE_URL")).rstrip("/")
         self.api_key = api_key if api_key is not None else (get_env_optional("VIDEO_LLM_API_KEY") or "")
         self.model_name = model_name or get_env("VIDEO_SCRIPT_LLM_MODEL_NAME")
+        self.system_prompt = system_prompt
+        self.html_system_prompt = html_system_prompt
 
     def generate_scene_html(
         self,
@@ -234,13 +238,20 @@ class DirectorAgent:
             },
             ensure_ascii=False,
         )
+        effective_html_prompt = self.html_system_prompt or system_prompt
+        if self.html_system_prompt and scene.layout_type:
+            from director_engine.lecture_prompt import load_lecture_pattern
+
+            pattern_spec = load_lecture_pattern(scene.layout_type)
+            if pattern_spec:
+                effective_html_prompt = f"{effective_html_prompt}\n\nSELECTED PATTERN:\n{pattern_spec}"
         response: Any = litellm.completion(
             model=self.model_name,
             api_base=self.api_base,
             api_key=self.api_key,
             custom_llm_provider="openai",
             messages=[
-                {"role": "system", "content": system_prompt},
+                {"role": "system", "content": effective_html_prompt},
                 {"role": "user", "content": user_prompt},
             ],
             temperature=0.5,
@@ -341,7 +352,7 @@ class DirectorAgent:
             api_key=self.api_key,
             custom_llm_provider="openai",
             messages=[
-                {"role": "system", "content": DIRECTOR_SYSTEM_PROMPT},
+                {"role": "system", "content": self.system_prompt or DIRECTOR_SYSTEM_PROMPT},
                 {"role": "user", "content": user_prompt},
             ],
             temperature=0.4,

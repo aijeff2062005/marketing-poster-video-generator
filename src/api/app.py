@@ -27,7 +27,7 @@ from common.logging_utils import configure_logging, log_event
 from common.paths import project_path
 from .config import CORS_ORIGINS, ROOT_PATH
 from .database import check_database, init_database
-from .routers import course_thumbnails, health, overlays, posters, projects, templates, uploads
+from .routers import course_thumbnails, health, lectures, overlays, posters, projects, templates, uploads
 
 CAMPAIGN_STATIC_DIR = BRAND_STATIC_DIR
 
@@ -189,6 +189,7 @@ def create_app() -> FastAPI:
         templates.router,
         uploads.router,
         projects.router,
+        lectures.router,
         overlays.router,
         posters.router,
         course_thumbnails.router,
