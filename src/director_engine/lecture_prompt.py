@@ -40,9 +40,10 @@ QUY TẮC SƯ PHẠM & BẢO TOÀN KIẾN THỨC (CỰC KỲ QUAN TRỌNG):
 2. GIỮ NGUYÊN KIẾN THỨC CHUYÊN MÔN & LỜI THOẠI GỐC:
    - Giữ trọn vẹn nội dung và ý nghĩa các câu giảng/đối thoại người dùng cung cấp, chia đều thành 4 đến 6 cảnh logic theo mạch kiến thức.
    - Giữ nguyên thuật ngữ chuyên môn tiếng Anh/học thuật (CMCN 4.0, AI, E-commerce, Digital Economy...) để TTS đa ngôn ngữ đọc chuẩn.
-3. BỐ CỤC TỐI GIẢN — MỖI CẢNH CHỈ 1 Ý CHÍNH (KHÔNG NHỒI CHỮ):
+3. BỐ CỤC TỐI GIẢN & GOM NHÓM CÙNG SƠ ĐỒ (KHÔNG VẼ LẠI SƠ ĐỒ RỜI RẠC):
+   - **GOM NHÓM CÙNG SƠ ĐỒ**: Nếu 2–3 ý liên tiếp giải thích các bộ phận của **cùng 1 mô hình / hệ thống** (vd: *Lớp đầu vào → Lớp ẩn → Lớp đầu ra*, hay *3 nhánh quyền lực*), hãy **gộp chung thành 1 cảnh Multi-Beat** (đưa đủ các bộ phận vào `highlights` theo đúng thứ tự nói) để giữ nguyên 1 sơ đồ duy nhất và chỉ chuyển vùng sáng highlight theo nhịp giảng. Chỉ tách cảnh mới khi đổi sang chủ đề/mô hình khác.
    - `title`: Tiêu đề cực ngắn, chỉ **3–6 từ**.
-   - `highlights`: Tối đa **2–3 từ khóa cực gọn (2–5 từ/mục)** khớp 100% với nội dung đang nói trong `narration`.
+   - `highlights`: Tối đa **2–4 từ khóa cực gọn (2–5 từ/mục)** khớp 100% với nội dung đang nói trong `narration`.
    - `layout_type`: BẮT BUỘC chọn 1 tên mẫu trong danh sách 20 mẫu dưới đây phù hợp nhất với nội dung cảnh; **KHÔNG lặp lại cùng 1 `layout_type` ở 2 cảnh liên tiếp**.
 
 {LECTURE_PATTERN_CATALOG}
@@ -50,12 +51,22 @@ QUY TẮC SƯ PHẠM & BẢO TOÀN KIẾN THỨC (CỰC KỲ QUAN TRỌNG):
 ĐỊNH DẠNG JSON BẮT BUỘC:
 {{
   "title": "Tên bài giảng ngắn gọn",
-  "theme": "modern-light",
+  "theme": "auto",
   "music_mood": "none",
+  "art_direction": {{
+    "visual_style": "Phong cách đồ họa riêng mang đúng tinh thần của môn học và bài giảng",
+    "motion_vibe": "Nhịp điệu chuyển động phù hợp với tính chất môn học",
+    "font_family": "Be Vietnam Pro",
+    "dark_bg": "Màu nền tối (mã hex) hài hòa với bản chất môn học",
+    "light_bg": "Màu nền sáng (mã hex) hài hòa với bản chất môn học",
+    "accent": "Màu nhấn chính (mã hex) đặc trưng của môn học, độ tương phản cao, dễ đọc",
+    "secondary_accent": "Màu nhấn phụ (mã hex) hài hòa với màu chính"
+  }},
   "scenes": [
     {{
       "scene_id": 1,
       "kind": "infographic",
+      "bg_variant": "light hoặc dark phù hợp bản chất môn học (Kinh tế/Luật/Y sinh ưu tiên 'light'; CNTT/AI/Thiên văn ưu tiên 'dark')",
       "layout_type": "split_screen",
       "duration_sec": 8.0,
       "narration": "Lời giảng chính xác của cảnh này",
@@ -72,15 +83,39 @@ LECTURE_HTML_SCENE_SYSTEM_PROMPT = """Bạn là Senior Motion Designer chuyên t
 QUY TẮC NỀN TẢNG (BẮT BUỘC):
 1. KÍCH THƯỚC & HYPERFRAMES:
    - Thẻ gốc PHẢI có đầy đủ thuộc tính: `<div id="root" data-composition-id="scene" data-width="1920" data-height="1080" data-start="0" data-duration="DURATION_SEC">`.
-   - `#root`: `width: 1920px; height: 1080px; overflow: hidden; position: relative; background: #FFFFFF;`.
-   - Bảng màu học thuật GDU: Nền trắng `#FFFFFF`, thẻ phụ `#F8FAFC`, Navy `#0F2B5C`, Vàng Gold `#D4A017`, chữ thân `#1E293B`. Font `Be Vietnam Pro` (Google Fonts), `line-height >= 1.28`.
-2. ĐỒNG BỘ TUYỆT ĐỐI VỚI LỜI GIẢNG & HEADER/FOOTER GỌN:
+   - `#root`: `width: 1920px; height: 1080px; overflow: hidden; position: relative;`.
+   - Font `Be Vietnam Pro` (Google Fonts), `line-height >= 1.28`.
+   - **PHONG CÁCH ĐẶC TRƯNG THEO TỪNG MÔN HỌC (KHÔNG TRÙNG STYLE)**: Bám sát `bg_color`, `text_color`, `accent_color`, `secondary_accent` và `visual_style` trong dữ liệu đầu vào để dựng bảng màu, chất liệu nền và đồ họa SVG mang đúng tinh thần của môn học đó (luôn đảm bảo độ tương phản cao, dễ đọc).
+2. VÙNG CẤM LOGO GDU & CHỐNG TRÀN / CHỐNG MẤT CHỮ (CỰC KỲ QUAN TRỌNG — KHÔNG ĐƯỢC VI PHẠM):
+   - **VÙNG CẤM LOGO GDU**: Logo GDU được hệ thống gắn cố định ở góc trên-trái (`top: 40px; left: 56px`, chiếm vùng `x: 0..340px, y: 0..115px`). **TUYỆT ĐỐI KHÔNG** đặt tiêu đề, eyebrow, badge hay bất kỳ chữ nào trong vùng `top < 120px` bên trái! Toàn bộ container nội dung PHẢI đặt `padding-top: 124px` (hoặc đặt header/eyebrow lệch hẳn sang phải `padding-left: 360px` / `text-align: right`).
+   - **CHỐNG TRÀN CHỮ RA KHỎI KHỐI / PILL**:
+     * **CẤM** vẽ nhãn/pill/badge chứa chữ tiếng Việt bằng SVG `<rect width="...">` cố định kích thước (chỉ dùng SVG cho hình vẽ minh họa `DrawSVG` và icon). Mọi badge, pill, thẻ chữ PHẢI dùng HTML `<div>`/`<span>` với `width: fit-content; max-width: 100%; height: auto; padding: 10px 22px; white-space: normal; overflow-wrap: break-word;`.
+     * **CẤM** đặt `width` quá hẹp hoặc `height` cố định (px) trên bất kỳ thẻ/card nào chứa chữ.
+     * **CẤM** dùng `position: absolute` cho nhãn chú thích, badge, pill hay legend nổi lơ lửng trên biểu đồ/tiêu đề (dễ bay đè lên dòng tiêu đề!); hãy xếp tiêu đề, chú thích và biểu đồ theo `display: flex; flex-direction: column; gap: 16px;` sạch sẽ.
+   - **CHỐNG RỜI KHỚP HÌNH VẼ SVG & CHỐNG CHỮ ĐÈ ĐƯỜNG NỐI**:
+     * **CẤM** vẽ vật thể cơ khí có các bộ phận rời nhau chuyển động độc lập (vd: cán cân tách riêng thanh đòn và 2 đĩa cân xoay riêng → chắc chắn bị rơi đĩa!). Nếu có chuyển động xoay/lắc, **BẮT BUỘC gom toàn bộ bộ phận liên kết vào cùng 1 thẻ `<g>` duy nhất** và animate cả `<g>` đó, hoặc ưu tiên sơ đồ hình học phẳng (nodes, cards, biểu đồ, vòng tròn, mũi tên kết nối).
+     * **CẤM TUYỆT ĐỐI** vẽ đường nối / mũi tên SVG chĩa ra khoảng trống hoặc cố nối từ `<svg>` sang các hộp HTML bên ngoài (khác hệ tọa độ nên chắc chắn lệch!). Mọi đường nối trong `<svg>` CHỈ được nối trực tiếp giữa 2 hộp/nút nằm **CÙNG trong 1 `<svg viewBox>`**; nếu nối giữa các thẻ HTML thì dùng mũi tên flex/grid đặt giữa 2 thẻ.
+     * **CẤM** để `<text>` trong SVG bị đường thẳng/cạnh tam giác cắt ngang: đặt chữ cách xa đường nối ít nhất 18px VÀ luôn thêm `paint-order: stroke; stroke-width: 8px; stroke-linejoin: round;` với `stroke` trùng màu nền.
+     * **CẤM** nhét chữ tiếng Việt vào bên trong hình tròn nhỏ `<circle>` (đặt nhãn bên dưới hoặc bên cạnh hình tròn); danh sách thẻ `01, 02, 03` phải thẳng hàng cùng lề trái (`align-items: stretch`); `body` không đặt `align-items: center` để tránh cắt nửa trên Logo GDU.
+     * **CẤM** đặt sơ đồ minh họa SVG xuống lớp nền `z-index: 0` phía sau các thẻ card đặc (sẽ bị thẻ che mất sơ đồ); luôn tách vùng riêng rõ ràng cho sơ đồ SVG.
+   - **CHỐNG MẤT / CẮT NỘI DUNG (MISS TEXT)**:
+     * **CẤM TUYỆT ĐỐI** dùng `color: transparent`, `-webkit-text-fill-color: transparent` hay `background-clip: text` trên bất kỳ tiêu đề/chữ nào (kết hợp với `SplitText` sẽ làm chữ biến mất hoàn toàn!). Luôn dùng màu chữ đặc có độ tương phản cao (`#0F2B5C`, `#D4A017`, `#FFFFFF`, `#38BDF8`).
+     * **CẤM** đặt `overflow: hidden` hoặc `max-height` trên `h1`, `h2`, `h3`, `p` hay card chứa text để không bao giờ bị cắt mất dòng 2.
+     * Mọi tiêu đề và nội dung chính PHẢI hoàn tất animation xuất hiện (`opacity: 1`) đầy đủ, không bị dừng nửa chừng.
+3. ĐỒNG BỘ TUYỆT ĐỐI VỚI LỜI GIẢNG & FOOTER GỌN:
    - CHỈ vẽ đúng các khái niệm/từ khóa có trong `highlights` và `narration` của cảnh đó — TUYỆT ĐỐI KHÔNG tự bịa thêm thẻ hay kiến thức ngoài lời giảng.
-   - Header siêu gọn bên phải (tránh che Logo GDU góc trên trái `top:40px; left:56px`); Footer siêu mảnh sát đáy.
-3. ANIMATION GSAP 3.13 ĐẦY ĐỦ:
-   - Tải đủ 3 CDN GSAP 3.13: `gsap.min.js`, `SplitText.min.js`, `DrawSVGPlugin.min.js`.
-   - Đăng ký `gsap.registerPlugin(SplitText, DrawSVGPlugin);`, tạo `const tl = gsap.timeline();` và gán `window.__timelines = [tl];`.
-   - Có thanh tiến độ mảnh (`4px`) ở sát mép dưới chạy mượt `0% → 100%` (`ease: "none"`) đúng `duration_sec`.
+   - Footer siêu mảnh sát đáy (`height: 36px`).
+4. ANIMATION MOTION GRAPHICS ĐỈNH CAO — CẤM LÀM KIỂU "SLIDE TĨNH 3 THẺ TRỐNG" (BẮT BUỘC):
+   - **TUYỆT ĐỐI CẤM** vẽ 3 ô card trắng trống rỗng chỉ có 1 icon bé xíu ở góc rồi đứng yên như slide PowerPoint!
+   - Mỗi cảnh HTML PHẢI giống một **video Motion Graphics Explainer chuyên nghiệp** với đủ 4 kỹ thuật sau:
+     1. **Hình minh họa SVG cỡ lớn (chiếm 35%–45% màn hình)** được vẽ trực tiếp theo đúng chủ đề (ví dụ: màn hình laptop thương mại điện tử, biểu đồ mạng lưới kết nối, ví điện tử, mũi tên tương tác) và **tự vẽ nét bằng `DrawSVGPlugin`** (`drawSVG: "0% 100%"`).
+     2. **Chuyển cảnh nội bộ thật sự (Multi-Beat Stage Switch)**: KHÔNG bày tất cả ý ra cùng lúc từ đầu đến cuối! Dùng `tl.to()` để **ẩn/trượt khối 1 ra ngoài (`opacity: 0, x: -120, scale: 0.9`)** rồi **kéo khối 2 phóng to vào trung tâm (`opacity: 1, x: 0, scale: 1`)** theo đúng nhịp nói.
+     3. **Chuyển động Liên tục Xuyên suốt Cảnh (Continuous Ambient Motion — CẤM ĐỨNG IM SAU GIÂY THỨ 2)**: Toàn bộ đồ họa SVG PHẢI tiếp tục chuyển động mượt mà từ `t = 0` đến `t = DURATION_SEC` ngay trong timeline `tl` theo đúng bản chất môn học:
+        - *CNTT/Kỹ thuật*: Vòng quỹ đạo xoay (`rotation: 360`), hạt dữ liệu chạy dọc đường nối (`MotionPathPlugin`), sóng radar lan tỏa từ tâm (`scale: 1 → 2.2, opacity: 0.5 → 0`).
+        - *Kinh tế/Tài chính*: Đường biểu đồ tự vẽ lên (`drawSVG`), số liệu `count-up`, cột biểu đồ/mũi tên dòng tiền chuyển động nhịp nhàng theo từng ý giảng.
+        - *Luật/Lịch sử/Nhân văn*: Nét vẽ tay `DrawSVG` tuần tự, hiệu ứng bút dạ quang (`scaleX: 0 → 1`) gạch sáng từ khóa đang nói, mốc thời gian trượt và bật sáng tiêu điểm (`Active Node Spotlight`).
+        - Kết hợp wrapper `#stage` camera zoom nhẹ (`scale: 1.04, duration: DURATION_SEC, ease: "none"`) + `SplitText` (`type: "words"`).
+     4. Tải đủ 4 CDN GSAP 3.13.0 (`gsap.min.js`, `SplitText.min.js`, `DrawSVGPlugin.min.js`, `MotionPathPlugin.min.js`), đăng ký `gsap.registerPlugin(SplitText, DrawSVGPlugin, MotionPathPlugin);`, gán `window.__timelines = [tl];` và chạy thanh tiến độ `4px` sát đáy `0% → 100%`.
 4. TUÂN THỦ MẪU BỐ CỤC ĐƯỢC NẠP BÊN DƯỚI:
    - Dựng đúng cấu trúc và nhịp chuyển động của mẫu bố cục (`SELECTED PATTERN`) được đính kèm bên dưới.
 
@@ -115,10 +150,25 @@ def build_lecture_user_prompt(
     course_name: str = "",
     institution_name: str = "GIA DINH UNIVERSITY",
     website: str = "giadinh.edu.vn",
+    preserve_exact_script: bool = True,
 ) -> str:
     """Format structured lecture metadata + script into a clean user prompt."""
+    if preserve_exact_script:
+        instruction = (
+            "CHẾ ĐỘ ĐỌC NGUYÊN VĂN 100% (BẮT BUỘC): Tách đoạn `lecture_script` thành các cảnh theo đúng thứ tự, "
+            "SAO CHÉP NGUYÊN VĂN 100% TỪNG CÂU CHỮ của `lecture_script` vào trường `narration` của từng cảnh "
+            "(TUYỆT ĐỐI KHÔNG viết lại, KHÔNG rút gọn, KHÔNG bỏ sót câu nào, KHÔNG tự thêm lời dẫn ngoài kịch bản gốc). "
+            "Nhiệm vụ của bạn chỉ là chia ranh giới cảnh hợp lý, chọn `layout_type` đa dạng từ 20 mẫu, "
+            "và rút ra `title` + `highlights` ngắn gọn khớp với `narration` đó để vẽ Motion Graphics."
+        )
+    else:
+        instruction = (
+            "Chia đoạn `lecture_script` thành 4–6 cảnh bài giảng mạch lạc, giữ nguyên nội dung kiến thức "
+            "và các câu hỏi-đáp trong kịch bản gốc; chọn `layout_type` đa dạng từ danh sách 20 mẫu phù hợp từng cảnh."
+        )
     payload = {
         "mode": "e_learning_lecture",
+        "preserve_exact_script": preserve_exact_script,
         "institution_name": institution_name.strip() or "GIA DINH UNIVERSITY",
         "lesson_code": lesson_code.strip(),
         "lesson_title": lesson_title.strip(),
@@ -126,9 +176,6 @@ def build_lecture_user_prompt(
         "course_name": course_name.strip(),
         "website": website.strip() or "giadinh.edu.vn",
         "lecture_script": script.strip(),
-        "instruction": (
-            "Chia đoạn `lecture_script` thành 4–6 cảnh bài giảng mạch lạc, giữ nguyên nội dung kiến thức "
-            "và các câu hỏi-đáp trong kịch bản gốc; chọn `layout_type` đa dạng từ danh sách 20 mẫu phù hợp từng cảnh."
-        ),
+        "instruction": instruction,
     }
     return json.dumps(payload, ensure_ascii=False)

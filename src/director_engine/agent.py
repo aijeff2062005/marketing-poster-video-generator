@@ -3,6 +3,7 @@ from __future__ import annotations
 from concurrent.futures import ThreadPoolExecutor
 import json
 import logging
+import os
 import random
 import re
 import time
@@ -260,6 +261,10 @@ class DirectorAgent:
         if raw.startswith("```"):
             raw = re.sub(r"^```(?:html)?\s*", "", raw)
             raw = re.sub(r"\s*```$", "", raw)
+        # Ensure GSAP / SplitText / DrawSVGPlugin / MotionPathPlugin always resolve to free GSAP 3.13.0 on jsDelivr
+        from director_engine.lecture_player import sanitize_gsap_cdn_urls
+
+        raw = sanitize_gsap_cdn_urls(raw)
         logo_variant = "gold-horizontal" if scene.bg_variant == "dark" else "blue-horizontal"
         logo_uri = brand_logo_data_uri(logo_variant)
         if logo_uri and 'data-brand-logo="gdu"' not in raw:
@@ -275,12 +280,53 @@ class DirectorAgent:
                 count=1,
             )
         auto_fit_script = (
-            "<script>(function(){const r=document.getElementById('root');"
-            "if(!r)return;const cs=getComputedStyle(r);"
+            "<script>(function(){"
+            "const r=document.getElementById('root');if(!r)return;"
+            "const cs=getComputedStyle(r);"
             "if(cs.backgroundColor&&cs.backgroundColor!=='rgba(0, 0, 0, 0)')document.body.style.background=cs.backgroundColor;"
+            # 1. Fix invisible gradient text broken by SplitText (-webkit-text-fill-color: transparent)
+            "document.querySelectorAll('h1,h2,h3,h4,p,span,div').forEach(el=>{"
+            "const s=getComputedStyle(el);"
+            "if(s.webkitTextFillColor==='rgba(0, 0, 0, 0)'||s.color==='rgba(0, 0, 0, 0)'){"
+            "el.style.webkitTextFillColor='inherit';el.style.backgroundClip='border-box';"
+            "el.style.webkitBackgroundClip='border-box';el.style.backgroundImage='none';}"
+            "});"
+            # 2. Auto-expand SVG card/pill <rect> if ANY <text> inside its <g> overflows left or right
+            "document.querySelectorAll('svg g').forEach(g=>{"
+            "const rect=g.querySelector(':scope > rect');const txts=Array.from(g.querySelectorAll(':scope > text'));"
+            "if(rect&&txts.length){try{"
+            "const rx=parseFloat(rect.getAttribute('x')||'0');const rw=parseFloat(rect.getAttribute('width')||'0');"
+            "if(rw>0){let minX=rx,maxX=rx+rw;"
+            "txts.forEach(t=>{const tb=t.getBBox();if(tb.width>0){minX=Math.min(minX,tb.x-18);maxX=Math.max(maxX,tb.x+tb.width+18);}});"
+            "if(minX<rx||maxX>rx+rw){rect.setAttribute('x',minX.toFixed(1));rect.setAttribute('width',(maxX-minX).toFixed(1));}}"
+            "}catch(e){}}"
+            "});"
+            # 2b. Prevent SVG <text> from being crossed by SVG lines/paths, prevent clipped arrowheads & clipped SVG tops
+            "const bgCol=cs.backgroundColor||'#FFFFFF';"
+            "document.body.style.alignItems='flex-start';document.body.style.justifyContent='flex-start';"
+            "document.querySelectorAll('svg').forEach(s=>{s.style.overflow='visible';if(s.parentElement&&s.parentElement!==r)s.parentElement.style.overflow='visible';});"
+            "document.querySelectorAll('svg marker').forEach(m=>{m.setAttribute('overflow','visible');});"
+            "document.querySelectorAll('svg text').forEach(t=>{"
+            "if(!t.style.paintOrder){t.style.paintOrder='stroke';t.style.stroke=bgCol;t.style.strokeWidth='6px';t.style.strokeLinejoin='round';}"
+            "});"
+            # 3. Prevent any header/text block from overlapping the GDU logo safe zone (x<330, y<112)
+            "const logo=r.querySelector('img[data-brand-logo=\"gdu\"]');"
+            "if(logo){const lr=logo.getBoundingClientRect();const lRight=Math.max(lr.right,320);const lBottom=Math.max(lr.bottom,108);"
+            "Array.from(r.children).forEach(ch=>{"
+            "if(ch===logo||ch.tagName==='SCRIPT'||ch.tagName==='STYLE')return;"
+            "const cr=ch.getBoundingClientRect();"
+            "if(cr.width>0&&cr.height>0&&cr.top<lBottom&&cr.left<lRight){"
+            "const firstTxt=ch.querySelector('h1,h2,h3,.eyebrow,.badge,.header,header');"
+            "if(firstTxt){const fr=firstTxt.getBoundingClientRect();"
+            "if(fr.top<lBottom&&fr.left<lRight){"
+            "const curPt=parseFloat(getComputedStyle(ch).paddingTop)||0;"
+            "ch.style.paddingTop=Math.max(curPt,Math.ceil(lBottom-cr.top+20))+'px';}}"
+            "}});}"
+            # 4. Scale down slightly if total height still exceeds viewport
             f"const sh=r.scrollHeight;if(sh>{base_h + 20}){{"
             f"const s=Math.max(0.88,{base_h - 10}/sh);r.style.transformOrigin='top center';"
-            "r.style.transform='scale('+s.toFixed(4)+')';}})();</script>"
+            "r.style.transform='scale('+s.toFixed(4)+')';}"
+            "})();</script>"
         )
         if "</body>" in raw:
             raw = raw.replace("</body>", f"{auto_fit_script}</body>", 1)

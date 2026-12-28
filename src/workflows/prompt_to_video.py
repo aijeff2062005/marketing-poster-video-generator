@@ -515,6 +515,7 @@ def run_prompt_to_video(
     director: DirectorAgent | None = None,
     renderer: TemplateRenderer | None = None,
     image_client: PosterImageClient | None = None,
+    skip_mp4_render: bool = False,
 ) -> dict[str, Any]:
     """Generate a 9:16 or 16:9 marketing video with overlapped Pipelining (TTS + LLM HTML + Render) and SHA-256 scene cache."""
     t_total = time.perf_counter()
@@ -617,18 +618,52 @@ def run_prompt_to_video(
                 if sc.kind == "infographic":
                     html_futs[idx] = prep_pool.submit(_html_one, idx, sc)
 
+        def _prepare_image_only(idx: int, sc: StoryboardScene) -> None:
+            img_prompt = sc.image_prompt or f"{storyboard.style_bible}, {sc.title}"
+            client = image_client or PosterImageClient()
+            brand_refs = _load_brand_references()
+            safe_img_prompt = (
+                f"{img_prompt}. "
+                "BRAND SAFETY: If any university logo, emblem, badge, or uniform appears, "
+                "it MUST strictly match the provided reference logo; NEVER invent or draw any other school's logo or random text."
+                if brand_refs
+                else f"{img_prompt}. Plain modern smart-casual clothing with NO third-party logos, NO random school emblems, NO text."
+            )
+            raw_img = client.generate(
+                prompt=safe_img_prompt,
+                references=brand_refs,
+                aspect_ratio=storyboard.aspect_ratio,
+                image_size="1K",
+            )
+            img_path = scenes_dir / f"scene_{sc.scene_id:02d}.png"
+            img_path.write_bytes(normalize_png(raw_img, render_w, render_h))
+
         def _dispatch_scene(idx: int, sc: StoryboardScene):
             if continuous_fut is not None:
                 actual_sec = continuous_fut.result()[idx]
             else:
                 _sid, _wav, actual_sec = tts_futs[idx].result()
             html_code = html_futs[idx].result() if idx in html_futs else None
+            if skip_mp4_render:
+                if sc.kind == "image_motion":
+                    _prepare_image_only(idx, sc)
+                return {
+                    "idx": idx,
+                    "clip": None,
+                    "kind": "image" if sc.kind == "image_motion" else "html",
+                    "actual_sec": actual_sec,
+                    "html_code": html_code,
+                    "cache_hit": False,
+                }
             scene_trace[idx]["render_queued"] = _rel()
             return render_pool.submit(_render_traced, idx, sc, actual_sec, html_code)
 
         dispatch_futs = [prep_pool.submit(_dispatch_scene, idx, sc) for idx, sc in enumerate(storyboard.scenes)]
-        render_futs = [df.result() for df in dispatch_futs]
-        scene_results = sorted((rf.result() for rf in render_futs), key=lambda r: r["idx"])
+        if skip_mp4_render:
+            scene_results = sorted((df.result() for df in dispatch_futs), key=lambda r: r["idx"])
+        else:
+            render_futs = [df.result() for df in dispatch_futs]
+            scene_results = sorted((rf.result() for rf in render_futs), key=lambda r: r["idx"])
         if tts_mode != "continuous":
             audio_paths = [tts_futs[idx].result()[1] for idx in range(len(storyboard.scenes))]
     finally:
@@ -643,6 +678,29 @@ def run_prompt_to_video(
     storyboard = storyboard.model_copy(update={"creative_mode": creative_mode, "scenes": updated_scenes})
     storyboard_path = out_dir / "storyboard.json"
     storyboard_path.write_text(storyboard.model_dump_json(indent=2), encoding="utf-8")
+
+    if skip_mp4_render:
+        timings = {
+            "quality": "html_player",
+            "tts_mode": tts_mode,
+            "resolution": f"{render_w}x{render_h}@60fps-live",
+            "llm_storyboard_sec": llm_storyboard_sec,
+            "pipelined_tts_html_wall_sec": pipelined_wall_sec,
+            "ffmpeg_stitch_sec": 0.0,
+            "cache_hits": 0,
+            "scenes": len(scene_results),
+            "total_wall_sec": round(time.perf_counter() - t_total, 2),
+            "scene_timeline": [scene_trace[i] for i in range(len(storyboard.scenes))],
+        }
+        log_event(logger, logging.INFO, "lecture_html_player_completed", output=str(storyboard_path), **timings)
+        return {
+            "storyboard_path": str(storyboard_path),
+            "storyboard": json.loads(storyboard.model_dump_json()),
+            "scene_clips": [],
+            "video_path": None,
+            "output_format": "html_player",
+            "timings": timings,
+        }
 
     t_stitch = time.perf_counter()
     if tts_mode != "continuous":
