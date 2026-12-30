@@ -52,9 +52,11 @@ dist/
 pip-wheel-metadata/
 
 # Frontend
+**/node_modules/
 frontend/node_modules/
 frontend/.next/
 frontend/.turbo/
+frontend-react/dist/
 
 # Docker and local tooling
 infra/docker/.cache/
@@ -69,3 +71,5 @@ Thumbs.db
 
 #tmp
 tmp/
+*.sqlite3
+social-boundary-local.csv

@@ -202,18 +202,42 @@ class PosterService:
                     reference_image=references[0].data if references else None,
                 )
             else:
+                effective_prompt = payload["prompt"]
+                used_default_brand_refs = False
                 if not references:
+                    used_default_brand_refs = True
                     logo_bytes = brand_logo_bytes("blue-horizontal")
                     if logo_bytes:
                         references.append(
                             ReferenceImage(content_type="image/png", data=logo_bytes)
                         )
+                    from common.paths import project_path
+
+                    uniform_path = project_path("assets", "brand", "gdu_uniform_navy_polo.jpg")
+                    if uniform_path.is_file():
+                        references.append(
+                            ReferenceImage(
+                                content_type="image/jpeg",
+                                data=uniform_path.read_bytes(),
+                            )
+                        )
+                        effective_prompt = (
+                            f"{effective_prompt}\n"
+                            "QUY TẮC ẢNH THAM CHIẾU MẶC ĐỊNH (BẮT BUỘC): "
+                            "1) Ảnh logo chỉ dùng để đặt logo GDU chuẩn thương hiệu. "
+                            "2) Ảnh áo đồng phục CHỈ là mẫu tham khảo trang phục (áo polo xanh navy cổ vàng có logo GDU ngực trái) — "
+                            "TUYỆT ĐỐI KHÔNG sao chép lại người, khuôn mặt, tư thế hay bối cảnh nền từ ảnh mẫu đồng phục. "
+                            "Hãy TẠO MỚI hoàn toàn bối cảnh, nhân vật sinh viên và bố cục phù hợp đúng chủ đề/ngành học của poster; "
+                            "sinh viên mới tạo mặc đúng kiểu áo đồng phục GDU đó, không bịa logo trường khác."
+                        )
                 prompt = build_poster_prompt(
-                    payload["prompt"],
+                    effective_prompt,
                     aspect_ratio=payload["aspect_ratio"],
                     width=payload["width"],
                     height=payload["height"],
                     reference_count=len(references),
+                    reference_fidelity="flexible" if used_default_brand_refs else "high",
+                    allow_generated_background=True if used_default_brand_refs else False,
                 )
                 generated = await asyncio.to_thread(
                     PosterImageClient().generate,

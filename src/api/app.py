@@ -27,7 +27,7 @@ from common.logging_utils import configure_logging, log_event
 from common.paths import project_path
 from .config import CORS_ORIGINS, ROOT_PATH
 from .database import check_database, init_database
-from .routers import course_thumbnails, health, lectures, overlays, posters, projects, templates, uploads
+from .routers import course_thumbnails, health, lectures, overlays, posters, projects, social, templates, uploads
 
 CAMPAIGN_STATIC_DIR = BRAND_STATIC_DIR
 
@@ -207,6 +207,7 @@ def create_app() -> FastAPI:
         return FileResponse(path=str(js_path), media_type="application/javascript; charset=utf-8")
 
     app.include_router(campaign_content.router, prefix="/v1")
+    app.include_router(social.router)
     app.include_router(
         campaign_design.router, prefix="/v1", tags=["Design Content & Templates"]
     )

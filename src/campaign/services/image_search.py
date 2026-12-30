@@ -242,7 +242,71 @@ class UnsplashImageSearch:
         prompt = _build_generation_prompt(search_query, generation_prompt)
         client = get_http_client()
 
-        # Primary: OpenAI/LiteLLM /v1/images/generations
+        # Primary for Gemini multimodal models: pass GDU uniform reference image via /v1/chat/completions
+        uniform_data_url: str | None = None
+        try:
+            import base64
+            from common.paths import project_path
+
+            uniform_path = project_path("assets", "brand", "gdu_uniform_navy_polo.jpg")
+            if uniform_path.is_file():
+                b64 = base64.b64encode(uniform_path.read_bytes()).decode("ascii")
+                uniform_data_url = f"data:image/jpeg;base64,{b64}"
+        except Exception:
+            uniform_data_url = None
+
+        if uniform_data_url and "gemini" in model.lower():
+            gdu_prompt = (
+                f"{prompt}\n\n"
+                "BRAND & UNIFORM RULE (STRICT): Whenever Vietnamese university students appear in the scene, "
+                "dress them in the exact Gia Dinh University (GDU) navy blue polo uniform with the GDU crest on the left chest "
+                "shown in the attached reference image. NEVER invent any other university name, hoodie text, or third-party logo."
+            )
+            try:
+                chat_response = await client.post(
+                    f"{api_base}/chat/completions",
+                    json={
+                        "model": model,
+                        "messages": [
+                            {
+                                "role": "user",
+                                "content": [
+                                    {"type": "text", "text": gdu_prompt},
+                                    {"type": "image_url", "image_url": {"url": uniform_data_url}},
+                                ],
+                            }
+                        ],
+                        "modalities": ["image", "text"],
+                    },
+                    headers=headers,
+                    timeout=timeout,
+                )
+                chat_response.raise_for_status()
+                payload = chat_response.json()
+                extracted_url = (
+                    UnsplashImageSearch._extract_image_from_chat_completion(payload)
+                    if isinstance(payload, dict)
+                    else None
+                )
+                if extracted_url:
+                    return DesignImage(
+                        url=extracted_url,
+                        photographer="AI Illustration",
+                        photographer_url="#",
+                        photo_url="#",
+                        width=width,
+                        height=height,
+                        relevance=0.95,
+                        is_ai_generated=True,
+                    )
+            except Exception as exc:
+                logger.warning(
+                    "AI multimodal GDU uniform generation failed for model=%s, falling back: %s",
+                    model,
+                    exc,
+                )
+
+        # Secondary: OpenAI/LiteLLM /v1/images/generations
         try:
             response = await client.post(
                 f"{api_base}/images/generations",

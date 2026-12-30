@@ -4268,4 +4268,57 @@ const norm7=norm;norm=function(){norm7();S.leads.forEach(l=>{if(!l.s2)sdM(l)})};
 const seed1=seed;seed=function(){seed1();seed2();norm()};
 (function(){try{const x=JSON.parse(localStorage.getItem(KEY));if(x&&x.v===3){S=x;norm();return}}catch(e){}seed()})();
 U.cd=day(S.now);
-</script><script src="ui/video_api.js" onerror="var s=document.createElement('script');s.src=location.pathname.replace(/\/ui\/?$/,'')+'/ui/video_api.js';document.body.appendChild(s);"></script></body></html>
+</script><script src="ui/video_api.js" onerror="var s=document.createElement('script');s.src=location.pathname.replace(/\/ui\/?$/,'')+'/ui/video_api.js';document.body.appendChild(s);"></script><script>
+(function(){
+  const SOCIAL_API_BASE=location.origin+'/v1/social';
+  let socialConnected=false;
+  async function sapi(path,opts={}){
+    const p=path.replace(/^\/v1/,'');
+    const res=await fetch(SOCIAL_API_BASE+p,{headers:{'Content-Type':'application/json',...(opts.headers||{})},...opts});
+    const data=await res.json().catch(()=>({}));
+    if(!res.ok){const msg=data?.detail?.issues?data.detail.issues.map(i=>`${i.field}: ${i.message}`).join(' | '):data?.detail||`HTTP ${res.status}`;throw new Error(msg);}
+    return data;
+  }
+  function buildSocialPayload(p,c){
+    const ch=p.ch;
+    const text=c.type==='article'?(c.data.t&&(c.data.t[ch]||c.data.t.fb))||c.title:c.type==='poster'?`${c.data.title||c.title}\n${c.data.sub||''}\n${c.data.info||''}`:c.type==='video'?(c.data.scenes||[]).map(s=>s.tx).join('\n')||c.title:c.title;
+    const media=c.data?.img?[{url:c.data.img}]:[];
+    if(ch==='zalo')return{type:'normal',title:(c.title||'Bài viết GDU').slice(0,150),author:'Đại học Gia Định',description:(text.split('\n')[0]||c.title||'Thông tin từ GDU').slice(0,300),cover:{cover_type:'photo',photo_url:c.data?.img||'https://giadinh.edu.vn/cover.jpg'},body:[{type:'text',content:text}],media};
+    if(ch==='yt')return{title:(c.title||'Video GDU').slice(0,100),description:text,media};
+    if(ch==='tt')return{title:text,media};
+    if(ch==='ig')return{caption:text,media};
+    return{message:text,text,media};
+  }
+  async function syncSocialLogs(){try{const logs=await sapi('/v1/posts/logs?org_id=gdu&limit=20');if(Array.isArray(logs))S.log=logs.map(l=>({at:(l.created_at||S.now).slice(0,16),t:`[${l.event_type}] ${l.message}`}));}catch(_){}}
+  async function syncSocialAccs(){try{const accs=await sapi('/v1/accounts?org_id=gdu');if(Array.isArray(accs)&&accs.length){const apiChs=new Set(accs.map(a=>a.platform));const keep=(S.accs||[]).filter(a=>!apiChs.has(a.ch));S.accs=[...accs.map(a=>({id:a.id,ch:a.platform,name:a.name,hd:a.handle,on:a.is_active&&!a.refresh_needed,off:!a.is_active,def:a.is_default,_remote:true})),...keep];if(typeof syncC==='function')syncC();}}catch(_){}}
+  function addSocialBadge(){
+    if(document.getElementById('social-api-badge'))return;
+    const bar=document.createElement('div');bar.id='social-api-badge';
+    bar.style.cssText='position:fixed;left:12px;bottom:52px;z-index:9999;background:#0F172A;color:#F8FAFC;padding:8px 12px;border-radius:10px;font:12px/1.4 system-ui,sans-serif;display:flex;align-items:center;gap:10px;box-shadow:0 6px 20px rgba(0,0,0,.25)';
+    bar.innerHTML=`<span style="width:8px;height:8px;border-radius:50%;background:${socialConnected?'#22C55E':'#EF4444'};display:inline-block"></span><span>Social Proxy (/v1/social)</span><button id="btn-clear-mock" type="button" style="background:#2563EB;color:#fff;border:0;border-radius:6px;padding:4px 8px;cursor:pointer;font-size:11px;font-weight:600">Xóa data mẫu (Test trống)</button>`;
+    document.body.appendChild(bar);
+    document.getElementById('btn-clear-mock').onclick=()=>{S.contents=[];S.posts=[];S.log=[];S.cms=[];S.casts=[];if(typeof save==='function')save();if(typeof render==='function')render();if(typeof toast==='function')toast('Đã xóa sạch bài viết & lịch mẫu! Bạn có thể tạo bài mới và đăng thử ngay.');};
+  }
+  async function initSocial(){
+    try{await sapi('/health');socialConnected=true;}catch(_){socialConnected=false;}
+    addSocialBadge();if(!socialConnected)return;
+    await syncSocialAccs();await syncSocialLogs();if(typeof render==='function')render();
+    const origNow=A.now;
+    A.now=async function(d){
+      const p=post(d.id);if(!p)return origNow(d);const c=con(p.content);if(!c)return origNow(d);
+      toast(`Đang gửi bài lên Social Service (${CH[p.ch]?.[1]||p.ch})...`);
+      try{
+        let rid=p._remoteId;
+        if(!rid){
+          const cr=await sapi('/v1/posts',{method:'POST',body:JSON.stringify({org_id:'gdu',campaign_id:p.camp||'c1',content_id:p.content,platform:p.ch,post_type:c.type==='video'?'video':c.type==='poster'?'photo':p.ch==='zalo'?'article':'feed',scheduled_at:new Date().toISOString(),campaign_active:true,content_approved:c.status==='approved',callback_url:location.origin+'/v1/social/webhooks/job-status',payload:buildSocialPayload(p,c)})});
+          rid=cr.id;p._remoteId=rid;
+        }
+        const res=await sapi(`/v1/posts/${rid}/publish-now`,{method:'POST'});
+        if(res.status==='PUBLISHED'){p.status='published';p.at=S.now;p._publicUrl=res.public_url;delete p.err;await syncSocialLogs();if(typeof save==='function')save();if(typeof render==='function')render();if(U.dlg&&U.dlg[0]==='post')drawDlg();toast(`Đã đăng qua Prefect Flow! URL: ${res.public_url}`);}
+        else{p.status='failed';p.err=res.error||'Lỗi khi đăng bài';await syncSocialLogs();if(typeof render==='function')render();toast(p.err);}
+      }catch(err){p.status='failed';p.err=err.message;if(typeof render==='function')render();toast('Lỗi Validator / API: '+err.message);}
+    };
+  }
+  setTimeout(initSocial,300);
+})();
+</script></body></html>

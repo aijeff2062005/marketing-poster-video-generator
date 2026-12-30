@@ -1,6 +1,7 @@
 import asyncio
 import json
 import re
+import urllib.error
 import urllib.request
 from contextlib import suppress
 from enum import Enum
@@ -62,7 +63,11 @@ def _generate_poster_copy_sync(payload: PosterCopyRequest) -> PosterCopyResponse
         "- info: 2-3 dòng ngắn (ngăn cách bằng \\n) chứa thông tin chính và số liệu\n"
         "- cta: 3-6 từ kêu gọi hành động"
     )
-    headers = {"Content-Type": "application/json"}
+    headers = {
+        "Content-Type": "application/json",
+        "Accept": "application/json",
+        "User-Agent": "Mozilla/5.0 (compatible; edu-media-api/1.0)",
+    }
     if api_key:
         headers["Authorization"] = f"Bearer {api_key}"
     req_body = json.dumps(
@@ -81,8 +86,12 @@ def _generate_poster_copy_sync(payload: PosterCopyRequest) -> PosterCopyResponse
         headers=headers,
         method="POST",
     )
-    with urllib.request.urlopen(req, timeout=60) as resp:
-        resp_data = json.loads(resp.read().decode("utf-8"))
+    try:
+        with urllib.request.urlopen(req, timeout=60) as resp:
+            resp_data = json.loads(resp.read().decode("utf-8"))
+    except urllib.error.HTTPError as err:
+        body = err.read().decode("utf-8", errors="replace")[:300]
+        raise RuntimeError(f"HTTP {err.code}: {body}") from err
     raw = (resp_data["choices"][0]["message"]["content"] or "").strip()
     if raw.startswith("```"):
         raw = re.sub(r"^```(?:json)?\s*", "", raw)

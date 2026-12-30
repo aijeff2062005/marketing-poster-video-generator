@@ -248,11 +248,24 @@ A.airun = async function() {
       c.data.cta = out.cta || c.data.cta;
       c.mode = 'ai';
       c.brief = b;
+      const ratio = ['1:1', '4:5', '9:16', '16:9'].includes(c.data.size) ? c.data.size : '4:5';
+      const fd = new FormData();
+      fd.append('mode', 'ai');
+      fd.append('prompt', buildPosterPrompt(c));
+      fd.append('aspect_ratio', ratio);
+      fd.append('image_size', '2K');
+      const imgRes = await fetch(apiUrl('/v1/posters'), { method: 'POST', body: fd });
+      if (!imgRes.ok) throw new Error(await imgRes.text());
+      const job = await imgRes.json();
+      const posterId = job.id || job.poster_id;
+      await pollJob(`/v1/posters/${posterId}`);
+      c.data.img = apiUrl(`/v1/posters/${posterId}/image?t=${Date.now()}`);
+      c.data.ai = true;
       stopAiVideoProgress();
       s.busy = -1;
       touch();
       render();
-      toast('Đã tạo nội dung poster bằng AI từ máy chủ');
+      toast('Đã tạo ảnh poster bằng Gemini AI thành công!');
     } else if (c.type === 'video') {
       const vidOpts = {
         theme: b.vidTheme || 'auto',
@@ -507,13 +520,6 @@ pv = function() {
   const c = U.st.cur, e = $('#pv');
   if (!c || !e) return;
   const d = c.data;
-  if (c.type === 'poster') {
-    const bar = document.createElement('div');
-    bar.className = 'row mts';
-    bar.innerHTML = `<button class="btn p" data-a="genAiPoster" ${d._aiBusy ? 'disabled' : ''}>${ico('sparkles')}${d._aiBusy ? 'Đang tạo ảnh AI...' : 'Tạo ảnh Poster bằng Gemini AI'}</button>` +
-      (d._aiBusy ? `<span id="ai-status-msg" class="sm mute">${esc(d._aiBusy)}</span>` : '');
-    e.appendChild(bar);
-  }
   if (c.type === 'video') {
     const hasAiDraft = Boolean(d._storyboard || d._audioUrl);
     if (hasAiDraft) {
