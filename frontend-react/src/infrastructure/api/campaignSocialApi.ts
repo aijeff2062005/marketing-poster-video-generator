@@ -1,28 +1,32 @@
 import type { AnalyticsOverview, Platform, PublishJob, PublishLog, SocialAccount } from '../../domain/models';
+import { apiUrl, requestJson } from './apiBase';
 
-const API_BASE = '/v1/social';
-
-async function request<T>(path: string, init?: RequestInit): Promise<T> {
-  const res = await fetch(`${API_BASE}${path}`, {
-    headers: { 'Content-Type': 'application/json', ...(init?.headers || {}) },
-    ...init,
-  });
-  const data = await res.json().catch(() => ({}));
-  if (!res.ok) {
-    const msg = data?.detail?.issues
-      ? data.detail.issues.map((i: { field: string; message: string }) => `${i.field}: ${i.message}`).join(' | ')
-      : data?.detail || `HTTP ${res.status}`;
-    throw new Error(String(msg));
-  }
-  return data as T;
+function socialRequest<T>(path: string, init?: RequestInit): Promise<T> {
+  return requestJson<T>(`/v1/social${path}`, init);
 }
 
 export const campaignSocialApi = {
-  health: () => request<{ status: string; mock_mode: boolean }>('/health'),
-  listAccounts: (orgId = 'gdu') => request<SocialAccount[]>(`/accounts?org_id=${orgId}`),
-  toggleAccount: (id: string) => request<{ id: string; is_active: boolean }>(`/accounts/${id}/toggle`, { method: 'POST' }),
-  setDefaultAccount: (id: string) => request<{ id: string; is_default: boolean }>(`/accounts/${id}/default`, { method: 'PATCH' }),
-  listPosts: (orgId = 'gdu') => request<PublishJob[]>(`/posts?org_id=${orgId}`),
+  health: () => socialRequest<{ status: string; mock_mode: boolean }>('/health'),
+  listAccounts: (orgId = 'gdu') => socialRequest<SocialAccount[]>(`/accounts?org_id=${orgId}`),
+  getAuthUrl: (platform: Platform) =>
+    socialRequest<{ auth_url?: string; url?: string }>(`/accounts/${platform}/auth-url`, {
+      method: 'POST',
+    }),
+  completeMockOAuth: (platform: Platform, orgId = 'gdu') =>
+    socialRequest<{ id: string; platform: string; name: string; is_default: boolean }>(
+      `/accounts/${platform}/callback`,
+      {
+        method: 'POST',
+        body: JSON.stringify({ org_id: orgId, code: 'mock_code', set_default: true }),
+      },
+    ),
+  toggleAccount: (id: string) =>
+    socialRequest<{ id: string; is_active: boolean }>(`/accounts/${id}/toggle`, { method: 'POST' }),
+  setDefaultAccount: (id: string) =>
+    socialRequest<{ id: string; is_default: boolean }>(`/accounts/${id}/default`, { method: 'PATCH' }),
+  deleteAccount: (id: string) =>
+    socialRequest<{ deleted?: boolean }>(`/accounts/${id}`, { method: 'DELETE' }),
+  listPosts: (orgId = 'gdu') => socialRequest<PublishJob[]>(`/posts?org_id=${orgId}`),
   createPost: (payload: {
     campaign_id: string;
     content_id: string;
@@ -39,29 +43,66 @@ export const campaignSocialApi = {
     auto_utm?: boolean;
     idempotency_key?: string;
   }) =>
-    request<{ id: string; state: string }>('/posts', {
+    socialRequest<{ id: string; state: string }>('/posts', {
       method: 'POST',
       body: JSON.stringify({
         org_id: 'gdu',
-        callback_url: `${window.location.origin}/v1/social/webhooks/job-status`,
+        callback_url: `${window.location.origin}${apiUrl('/v1/social/webhooks/job-status')}`,
         ...payload,
       }),
     }),
-  publishNow: (jobId: string) => request<{ status: string; public_url?: string; error?: string }>(`/posts/${jobId}/publish-now`, { method: 'POST' }),
-  deletePost: (jobId: string) => request<{ deleted: boolean }>(`/posts/${jobId}`, { method: 'DELETE' }),
-  listLogs: (orgId = 'gdu') => request<PublishLog[]>(`/posts/logs?org_id=${orgId}&limit=30`),
-  analyticsOverview: () => request<AnalyticsOverview>('/analytics/overview'),
-  syncAnalytics: () => request<{ synced_posts: number }>('/analytics/sync', { method: 'POST' }),
+  publishNow: (jobId: string) =>
+    socialRequest<{ status: string; public_url?: string; error?: string }>(`/posts/${jobId}/publish-now`, {
+      method: 'POST',
+    }),
+  reschedulePost: (jobId: string, scheduledAt: string) =>
+    socialRequest<{ id: string; scheduled_at: string }>(`/posts/${jobId}/reschedule`, {
+      method: 'PATCH',
+      body: JSON.stringify({ scheduled_at: scheduledAt }),
+    }),
+  suggestSlot: (platform: Platform, orgId = 'gdu') =>
+    socialRequest<{ suggested_at?: string; slot?: string; reason?: string }>(
+      `/posts/suggest-slot?platform=${platform}&org_id=${orgId}`,
+    ),
+  deletePost: (jobId: string) =>
+    socialRequest<{ deleted: boolean }>(`/posts/${jobId}`, { method: 'DELETE' }),
+  listLogs: (orgId = 'gdu') =>
+    socialRequest<PublishLog[]>(`/posts/logs?org_id=${orgId}&limit=30`),
+  analyticsOverview: () => socialRequest<AnalyticsOverview>('/analytics/overview'),
+  syncAnalytics: () => socialRequest<{ synced_posts: number }>('/analytics/sync', { method: 'POST' }),
   listComments: (status = 'new') =>
-    request<Array<{ id: string; job_id: string; author_name: string; text: string; intent_tag: string; status: string }>>(`/comments?status=${status}`),
+    socialRequest<
+      Array<{ id: string; job_id: string; author_name: string; text: string; intent_tag: string; status: string }>
+    >(`/comments?status=${status}`),
   replyComment: (commentId: string, text: string) =>
-    request<{ id: string; status: string; reply_text: string }>(`/comments/${commentId}/reply`, { method: 'POST', body: JSON.stringify({ text }) }),
-  createBroadcast: (body: { campaign_id: string; channel: string; name: string; subject_a?: string; subject_b?: string; body: string }) =>
-    request<{ id: string; channel: string; status: string }>('/broadcasts', { method: 'POST', body: JSON.stringify({ org_id: 'gdu', ...body }) }),
+    socialRequest<{ id: string; status: string; reply_text: string }>(`/comments/${commentId}/reply`, {
+      method: 'POST',
+      body: JSON.stringify({ text }),
+    }),
+  createBroadcast: (body: {
+    campaign_id: string;
+    channel: string;
+    name: string;
+    subject_a?: string;
+    subject_b?: string;
+    body: string;
+  }) =>
+    socialRequest<{ id: string; channel: string; status: string }>('/broadcasts', {
+      method: 'POST',
+      body: JSON.stringify({ org_id: 'gdu', ...body }),
+    }),
   sendBroadcast: (id: string, recipients: Array<{ lead_id: string; destination: string }>) =>
-    request<{ id: string; sent: number; failed: number }>(`/broadcasts/${id}/send`, { method: 'POST', body: JSON.stringify(recipients) }),
+    socialRequest<{ id: string; sent: number; failed: number }>(`/broadcasts/${id}/send`, {
+      method: 'POST',
+      body: JSON.stringify(recipients),
+    }),
   testBroadcast: (id: string, destinations: string[]) =>
-    request<{ broadcast_id: string; test_sent_to: string[] }>(`/broadcasts/${id}/test`, { method: 'POST', body: JSON.stringify(destinations) }),
+    socialRequest<{ broadcast_id: string; test_sent_to: string[] }>(`/broadcasts/${id}/test`, {
+      method: 'POST',
+      body: JSON.stringify(destinations),
+    }),
   resendFailedBroadcast: (id: string) =>
-    request<{ retried_success: number; still_failed: number }>(`/broadcasts/${id}/resend-failed`, { method: 'POST' }),
+    socialRequest<{ retried_success: number; still_failed: number }>(`/broadcasts/${id}/resend-failed`, {
+      method: 'POST',
+    }),
 };

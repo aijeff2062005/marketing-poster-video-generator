@@ -12,7 +12,7 @@ from fastapi import FastAPI, HTTPException
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.openapi.docs import get_swagger_ui_html
 from fastapi.openapi.utils import get_openapi
-from fastapi.responses import FileResponse, HTMLResponse
+from fastapi.responses import FileResponse, HTMLResponse, RedirectResponse
 from fastapi.staticfiles import StaticFiles
 
 from campaign.core.http_client import close_http_client
@@ -27,7 +27,7 @@ from common.logging_utils import configure_logging, log_event
 from common.paths import project_path
 from .config import CORS_ORIGINS, ROOT_PATH
 from .database import check_database, init_database
-from .routers import course_thumbnails, health, lectures, overlays, posters, projects, social, templates, uploads
+from .routers import content_pool, course_thumbnails, health, lectures, overlays, posters, projects, social, templates, uploads
 
 CAMPAIGN_STATIC_DIR = BRAND_STATIC_DIR
 
@@ -85,6 +85,10 @@ def create_app() -> FastAPI:
             {
                 "name": "Social Content",
                 "description": "Multi-channel social media article copywriting (Facebook, Instagram, TikTok, YouTube, Zalo, LinkedIn) and content audit.",
+            },
+            {
+                "name": "Content Pool",
+                "description": "Master Data Content Pool persisted in PostgreSQL for campaign scheduling reuse.",
             },
             {
                 "name": "Poster",
@@ -195,18 +199,40 @@ def create_app() -> FastAPI:
         course_thumbnails.router,
     ):
         app.include_router(router, prefix="/v1")
+    frontend_dist_dir = project_path("frontend-react", "dist").resolve()
+
+    @app.get("/", include_in_schema=False)
+    async def redirect_root_to_ui():
+        return RedirectResponse(url="ui/", status_code=307)
+
     @app.get("/ui", include_in_schema=False)
+    async def redirect_ui_slash():
+        return RedirectResponse(url="ui/", status_code=307)
+
     @app.get("/ui/", include_in_schema=False)
     def serve_frontend_ui():
-        ui_path = project_path("frontend", "index.html")
-        return FileResponse(path=str(ui_path), media_type="text/html; charset=utf-8")
+        dist_index = frontend_dist_dir / "index.html"
+        if dist_index.is_file():
+            return FileResponse(path=str(dist_index), media_type="text/html; charset=utf-8")
+        raise HTTPException(status_code=404, detail="Frontend build not found")
 
-    @app.get("/ui/video_api.js", include_in_schema=False)
-    def serve_frontend_video_api_js():
-        js_path = project_path("frontend", "video_api.js")
-        return FileResponse(path=str(js_path), media_type="application/javascript; charset=utf-8")
+    @app.get("/ui/{file_path:path}", include_in_schema=False)
+    def serve_frontend_ui_asset(file_path: str):
+        dist_index = frontend_dist_dir / "index.html"
+        if not dist_index.is_file():
+            raise HTTPException(status_code=404, detail="Not Found")
+
+        target = (frontend_dist_dir / file_path).resolve()
+        if not target.is_relative_to(frontend_dist_dir):
+            raise HTTPException(status_code=404, detail="Not Found")
+        if target.is_file():
+            return FileResponse(path=str(target))
+        if file_path.startswith("assets/") or Path(file_path).suffix:
+            raise HTTPException(status_code=404, detail="Not Found")
+        return FileResponse(path=str(dist_index), media_type="text/html; charset=utf-8")
 
     app.include_router(campaign_content.router, prefix="/v1")
+    app.include_router(content_pool.router)
     app.include_router(social.router)
     app.include_router(
         campaign_design.router, prefix="/v1", tags=["Design Content & Templates"]
@@ -222,16 +248,6 @@ def create_app() -> FastAPI:
         if not target.is_relative_to(static_root) or not target.is_file():
             raise HTTPException(status_code=404, detail="Not Found")
         return FileResponse(target)
-
-    ui_html_path = CAMPAIGN_STATIC_DIR / "smart-crm-campaign-gdu-v1.html"
-
-    @app.get("/", include_in_schema=False)
-    async def serve_ui():
-        if ui_html_path.is_file():
-            return FileResponse(ui_html_path, media_type="text/html; charset=utf-8")
-        return HTMLResponse(
-            '<h1>Edu Media API Gateway</h1><p>Mở <a href="/docs">/docs</a> để xem API.</p>'
-        )
 
     @app.get("/docs", include_in_schema=False)
     async def swagger_docs() -> HTMLResponse:

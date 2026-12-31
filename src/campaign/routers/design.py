@@ -84,13 +84,30 @@ async def generate_leaflet_design(
 async def preview_design(
     design_id: str,
     token: str = Query(min_length=20, max_length=100),
+    thumb: bool = Query(default=False),
+    embed: bool = Query(default=False),
 ) -> HTMLResponse:
     try:
         design = await asyncio.to_thread(store.get_design, design_id, token)
     except ArtifactNotFoundError as error:
         raise HTTPException(status_code=404, detail=str(error)) from error
+    html = design["html"]
+    if thumb:
+        extra_css = (
+            "<style>"
+            ".preview-toolbar{display:none!important;}"
+            ".preview-shell{padding:0!important;}"
+            "body{overflow:hidden!important;background:#fff!important;}"
+            "</style>"
+        )
+    elif embed:
+        extra_css = "<style>.preview-toolbar{display:none!important;}</style>"
+    else:
+        extra_css = "<style>.preview-toolbar .hint{display:none!important;}</style>"
+    if "</head>" in html and extra_css not in html:
+        html = html.replace("</head>", f"{extra_css}</head>", 1)
     return HTMLResponse(
-        content=design["html"],
+        content=html,
         headers={"Cache-Control": "no-store", "X-Content-Type-Options": "nosniff"},
     )
 
@@ -107,8 +124,12 @@ async def download_design_html(design_id: str) -> HTMLResponse:
         design = await asyncio.to_thread(store.get_design_for_pdf, design_id)
     except ArtifactNotFoundError as error:
         raise HTTPException(status_code=404, detail=str(error)) from error
+    html = design["html"]
+    hide_hint_css = "<style>.preview-toolbar .hint{display:none!important;}</style>"
+    if "</head>" in html and hide_hint_css not in html:
+        html = html.replace("</head>", f"{hide_hint_css}</head>", 1)
     return HTMLResponse(
-        content=design["html"],
+        content=html,
         headers={"Cache-Control": "no-store", "X-Content-Type-Options": "nosniff"},
     )
 

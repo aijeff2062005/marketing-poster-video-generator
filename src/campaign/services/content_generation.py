@@ -1,4 +1,5 @@
 import asyncio
+import re
 from typing import TypeVar
 from uuid import uuid4
 
@@ -30,6 +31,37 @@ TOPIC_REQUIRED_FACT_HINTS: dict[str, tuple[tuple[str, tuple[str, ...]], ...]] = 
         ("hạn nộp hồ sơ", ("hạn", "deadline", "đến ngày", "thời hạn", "nộp")),
     ),
 }
+
+
+_DOMAIN_RE = re.compile(
+    r"(?:https?://)?(?:www\.)?((?:[a-z0-9-]+\.)+(?:edu\.vn|vn|com|org|net|io|ai))\b",
+    re.IGNORECASE,
+)
+
+
+def _extract_domains(text: str) -> set[str]:
+    return {m.group(1).lower() for m in _DOMAIN_RE.finditer(text or "")}
+
+
+def _detect_url_conflicts(request: BaseModel) -> list[str]:
+    brief_text = " ".join(
+        str(getattr(request, attr, "") or "") for attr in ("purpose", "emphasis")
+    )
+    facts = getattr(request, "facts", {}) or {}
+    facts_text = " ".join(
+        f"{k} {v}"
+        for k, v in facts.items()
+        if "nội dung trọng tâm" not in str(k).lower()
+    )
+    brief_domains = _extract_domains(brief_text)
+    fact_domains = _extract_domains(facts_text)
+    if brief_domains and fact_domains and brief_domains != fact_domains:
+        return [
+            f"Phát hiện website/URL mâu thuẫn giữa yêu cầu ({', '.join(sorted(brief_domains))}) "
+            f"và bảng số liệu ({', '.join(sorted(fact_domains))}); "
+            "vui lòng xác nhận trang đăng ký chính thức trước khi đăng."
+        ]
+    return []
 
 
 def _missing_topic_facts(topic_type: str, facts: dict) -> list[str]:
@@ -109,6 +141,9 @@ class ContentGenerationService:
                         + ", ".join(missing_facts)
                         + "."
                     )
+            for conflict_warning in _detect_url_conflicts(request):
+                if conflict_warning not in validated.warnings:
+                    validated.warnings.append(conflict_warning)
 
         facts = getattr(request, "facts", {}) or {}
         prohibited_terms = getattr(request, "prohibited_terms", []) or []

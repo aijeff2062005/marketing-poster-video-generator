@@ -10,7 +10,7 @@ from ..service_clients import (
 router = APIRouter(tags=["System"])
 
 
-@router.get("/")
+@router.get("/v1/info")
 async def service_info():
     return {"name": "edu-media-api", "version": "v1", "health_url": "/v1/health"}
 

@@ -10,8 +10,10 @@ export interface ComposeSubmitInput {
   campaignId?: string;
   contentId?: string;
   accountId?: string;
+  postType?: string;
   mediaUrl?: string;
   scheduledAt?: string;
+  contentExpiresAt?: string;
   firstComment?: string;
   autoUtm?: boolean;
   repeatDays?: number;
@@ -35,9 +37,19 @@ export function useSocialCampaign() {
   });
   const [loading, setLoading] = useState(false);
   const [notice, setNotice] = useState<string>('');
+  const [serviceStatus, setServiceStatus] = useState<{ online: boolean; mockMode: boolean }>({
+    online: false,
+    mockMode: false,
+  });
 
   const refreshAll = useCallback(async () => {
     setLoading(true);
+    try {
+      const healthRes = await campaignSocialApi.health();
+      setServiceStatus({ online: healthRes.status === 'ok' || Boolean(healthRes.status), mockMode: Boolean(healthRes.mock_mode) });
+    } catch {
+      setServiceStatus({ online: false, mockMode: false });
+    }
     try {
       const [a, p, l, an] = await Promise.all([
         campaignSocialApi.listAccounts(),
@@ -70,8 +82,10 @@ export function useSocialCampaign() {
       campaignId,
       contentId,
       accountId,
+      postType,
       mediaUrl,
       scheduledAt,
+      contentExpiresAt,
       firstComment,
       autoUtm = true,
       repeatDays = 0,
@@ -90,16 +104,24 @@ export function useSocialCampaign() {
         ? {
             type: 'normal',
             title,
-            author: zaloAuthor.trim(),
-            description: message,
-            cover: { cover_type: 'photo', photo_url: zaloCoverUrl.trim() || cleanMedia },
+            author: zaloAuthor.trim() || 'Đại học Gia Định',
+            description: message.slice(0, 300),
+            cover: {
+              cover_type: 'photo',
+              photo_url:
+                zaloCoverUrl.trim() ||
+                cleanMedia ||
+                'https://giadinh.edu.vn/images/logo-gdu.png',
+            },
             body: [{ type: 'text', content: message }],
             ...(mediaList.length ? { media: mediaList } : {}),
           }
         : platform === 'yt'
         ? { title, description: message, ...(cleanMedia ? { video_url: cleanMedia, media: mediaList } : {}) }
         : platform === 'tt'
-        ? { title: message, ...(cleanMedia ? { video_url: cleanMedia, media: mediaList } : {}) }
+        ? postType === 'photo'
+          ? { title: title || message.slice(0, 90), description: message, ...(mediaList.length ? { media: mediaList } : {}) }
+          : { title: message, ...(cleanMedia ? { video_url: cleanMedia, media: mediaList } : {}) }
         : platform === 'ig'
         ? { caption: message, ...(cleanMedia ? { image_url: cleanMedia, media: mediaList } : {}) }
         : platform === 'li'
@@ -113,10 +135,11 @@ export function useSocialCampaign() {
       content_id: contentId || `ui_${Date.now()}`,
       account_id: accountId || undefined,
       platform,
-      post_type: platform === 'zalo' ? 'article' : platform === 'tt' || platform === 'yt' ? 'video' : 'feed',
+      post_type: postType || (platform === 'zalo' ? 'article' : platform === 'tt' || platform === 'yt' ? 'video' : 'feed'),
       scheduled_at: scheduledIso,
       campaign_active: campaignActive,
       content_approved: contentApproved,
+      content_expires_at: contentExpiresAt ? new Date(contentExpiresAt).toISOString() : undefined,
       payload,
       first_comment: firstComment?.trim() || undefined,
       interval_in_days: repeatDays > 0 ? repeatDays : undefined,
@@ -139,6 +162,7 @@ export function useSocialCampaign() {
     analytics,
     loading,
     notice,
+    serviceStatus,
     setNotice,
     refreshAll,
     scheduleAndPublish,
@@ -147,8 +171,40 @@ export function useSocialCampaign() {
       setNotice(res.status === 'PUBLISHED' ? `Đã đăng: ${res.public_url}` : `Lỗi: ${res.error || res.status}`);
       await refreshAll();
     },
+    reschedulePost: async (id: string, nextLocalIso: string) => {
+      const iso = new Date(nextLocalIso).toISOString();
+      await campaignSocialApi.reschedulePost(id, iso);
+      setNotice('Đã cập nhật giờ đăng');
+      await refreshAll();
+    },
+    deletePost: async (id: string) => {
+      await campaignSocialApi.deletePost(id);
+      setNotice('Đã gỡ bài khỏi lịch');
+      await refreshAll();
+    },
+    connectAccount: async (platform: Platform) => {
+      if (serviceStatus.mockMode) {
+        await campaignSocialApi.completeMockOAuth(platform);
+        await refreshAll();
+        return undefined;
+      }
+      const res = await campaignSocialApi.getAuthUrl(platform);
+      const url = res.auth_url || res.url;
+      if (url) {
+        window.open(url, '_blank', 'noopener,noreferrer');
+      }
+      return url;
+    },
     toggleAccount: async (id: string) => {
       await campaignSocialApi.toggleAccount(id);
+      await refreshAll();
+    },
+    setDefaultAccount: async (id: string) => {
+      await campaignSocialApi.setDefaultAccount(id);
+      await refreshAll();
+    },
+    deleteAccount: async (id: string) => {
+      await campaignSocialApi.deleteAccount(id);
       await refreshAll();
     },
     syncAnalytics: async () => {

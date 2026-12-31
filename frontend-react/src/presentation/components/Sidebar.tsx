@@ -5,6 +5,7 @@ import { Icon, type IconName } from './Icons';
 export type ViewKey =
   | 'home'
   | 'library'
+  | 'pool'
   | 'plan'
   | 'camps'
   | 'cal'
@@ -17,6 +18,7 @@ export type ViewKey =
 
 export interface SidebarCounts {
   library?: number;
+  pool?: number;
   camps?: number;
   cal?: number;
   leads?: number;
@@ -28,10 +30,12 @@ export function Sidebar({
   view,
   onGo,
   counts,
+  onResetDemo,
 }: {
   view: ViewKey;
   onGo: (v: ViewKey) => void;
   counts: SidebarCounts;
+  onResetDemo?: () => void;
 }) {
   const navBtn = (k: ViewKey, icon: IconName, label: string, badge?: number) => {
     const active = view === k || (k === 'library' && view === 'studio');
@@ -74,8 +78,12 @@ export function Sidebar({
         <div className="grp">Hệ thống</div>
         {navBtn('integ', 'plug', 'Kết nối và tích hợp', counts.integ)}
       </nav>
-      <div className="foot" style={{ padding: '12px 16px', borderTop: '1px solid var(--line)' }}>
-        <button className="link sm" onClick={() => window.location.reload()}>
+      <div className="foot" style={{ padding: '12px 16px', borderTop: '1px solid var(--line)', display: 'grid', gap: 8 }}>
+        <button
+          type="button"
+          className="link sm"
+          onClick={() => (onResetDemo ? onResetDemo() : window.location.reload())}
+        >
           Đặt lại dữ liệu mẫu
         </button>
       </div>

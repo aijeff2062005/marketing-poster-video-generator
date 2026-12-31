@@ -31,9 +31,16 @@ class SocialPublishingClient:
         except httpx.HTTPError as exc:
             raise HTTPException(status_code=502, detail=f"Social Publishing Service unavailable: {exc}") from exc
 
-        data = resp.json() if resp.content else {}
+        if not resp.content:
+            data: Any = {}
+        else:
+            try:
+                data = resp.json()
+            except ValueError:
+                data = {"detail": resp.text}
         if resp.status_code >= 400:
-            raise HTTPException(status_code=resp.status_code, detail=data.get("detail", data))
+            detail = data.get("detail", data) if isinstance(data, dict) else data
+            raise HTTPException(status_code=resp.status_code, detail=detail)
         return data
 
 

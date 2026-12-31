@@ -1047,5 +1047,44 @@ class ImageFirstPipelineTests(unittest.TestCase):
         self.assertIn("box-shadow: 8px 8px 0", html)
 
 
+class FrontendSpaRoutingTests(unittest.TestCase):
+    def setUp(self):
+        self.client = TestClient(app)
+
+    def test_root_redirects_to_ui(self):
+        res = self.client.get("/", follow_redirects=False)
+        self.assertEqual(res.status_code, 307)
+        self.assertTrue(res.headers["location"].endswith("/ui/"))
+
+    def test_ui_without_slash_redirects_to_ui_slash(self):
+        res = self.client.get("/ui", follow_redirects=False)
+        self.assertEqual(res.status_code, 307)
+        self.assertTrue(res.headers["location"].endswith("/ui/"))
+
+    def test_ui_serves_react_spa_and_asset(self):
+        dist_index = Path(__file__).resolve().parents[2] / "frontend-react" / "dist" / "index.html"
+        if not dist_index.is_file():
+            self.skipTest("frontend-react/dist is not built")
+        res = self.client.get("/ui/")
+        self.assertEqual(res.status_code, 200)
+        self.assertIn("text/html", res.headers.get("content-type", ""))
+        self.assertIn('<div id="root"></div>', res.text)
+
+        import re
+        match = re.search(r'src="\./(assets/[^"]+\.js)"', res.text)
+        self.assertIsNotNone(match)
+        asset_res = self.client.get(f"/ui/{match.group(1)}")
+        self.assertEqual(asset_res.status_code, 200)
+
+    def test_ui_blocks_path_traversal(self):
+        res = self.client.get("/ui/..%2F..%2Fpyproject.toml")
+        self.assertNotEqual(res.status_code, 200)
+
+    def test_service_info_moved_to_v1_info(self):
+        res = self.client.get("/v1/info")
+        self.assertEqual(res.status_code, 200)
+        self.assertEqual(res.json().get("name"), "edu-media-api")
+
+
 if __name__ == "__main__":
     unittest.main()

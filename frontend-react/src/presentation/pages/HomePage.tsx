@@ -1,6 +1,17 @@
 import React from 'react';
-import type { AnalyticsOverview, Platform, PublishJob } from '../../domain/models';
-import type { CampaignItem, ContentItem, LeadItem, MasterPlan } from '../../application/useCampaignStore';
+import { PLATFORM_LABELS, type AnalyticsOverview, type Platform, type PublishJob } from '../../domain/models';
+import {
+  todayIsoDay,
+  type AdItem,
+  type CampaignItem,
+  type CastItem,
+  type ContentItem,
+  type ContentType,
+  type LeadItem,
+  type LocalCommentItem,
+  type LocalPostItem,
+  type MasterPlan,
+} from '../../application/useCampaignStore';
 import type { ViewKey } from '../components/Sidebar';
 import { Icon, Sparkline, type IconName } from '../components/Icons';
 
@@ -49,10 +60,13 @@ const PLAN_CAMP_TIPS: Record<string, string> = {
     '• Chuỗi bài viết chương trình Thạc sĩ (Organic Social)\n• Quảng cáo LinkedIn & Facebook (Paid Media)\n• Tư vấn tuyển sinh Sau đại học (Web & Event)',
 };
 
-const OWNER_INFO: Record<string, string> = {
-  TH: 'Nguyễn Thu Hà\nthuha@gdu.example',
-  QN: 'Trần Quốc Nam\nquocnam@gdu.example',
-  MC: 'Lê Minh Châu\nminhchau@gdu.example',
+const OWNER_META: Record<string, [string, string, string]> = {
+  'Nguyễn Thu Hà': ['TH', 'Nguyễn Thu Hà\nthuha@gdu.example', '#7C3AED'],
+  'Trần Quốc Nam': ['QN', 'Trần Quốc Nam\nquocnam@gdu.example', '#BE5504'],
+  'Lê Minh Châu': ['MC', 'Lê Minh Châu\nminhchau@gdu.example', '#15803D'],
+  TH: ['TH', 'Nguyễn Thu Hà\nthuha@gdu.example', '#7C3AED'],
+  QN: ['QN', 'Trần Quốc Nam\nquocnam@gdu.example', '#BE5504'],
+  MC: ['MC', 'Lê Minh Châu\nminhchau@gdu.example', '#15803D'],
 };
 
 const AVATAR_COLORS = ['#6D28D9', '#B45309', '#15803D', '#1D4ED8', '#BE123C'];
@@ -63,23 +77,44 @@ function formatTime(iso: string): string {
   return d.toLocaleTimeString('vi-VN', { hour: '2-digit', minute: '2-digit' });
 }
 
+function toLocalDay(iso: string): string {
+  const d = new Date(iso);
+  if (Number.isNaN(d.getTime())) return (iso || '').slice(0, 10);
+  const pad = (n: number) => String(n).padStart(2, '0');
+  return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
+}
+
 export function HomePage({
   analytics,
   posts,
+  localPosts = [],
+  localComments = [],
+  ads = [],
+  casts = [],
   contents = [],
   plans = [],
   camps = [],
   leads = [],
   onGo,
+  onOpenPlan,
+  onOpenPost,
+  onQuickCreate,
 }: {
   analytics: AnalyticsOverview;
   posts: PublishJob[];
+  localPosts?: LocalPostItem[];
+  localComments?: LocalCommentItem[];
+  ads?: AdItem[];
+  casts?: CastItem[];
   contents?: ContentItem[];
   plans?: MasterPlan[];
   camps?: CampaignItem[];
   leads?: LeadItem[];
   onGo: (v: ViewKey) => void;
+  onOpenPlan?: (planId: string) => void;
+  onOpenPost?: (post: LocalPostItem) => void;
   onSync: () => void;
+  onQuickCreate?: (type: ContentType) => void;
 }) {
   const hasLiveAnalytics =
     analytics.total_views > 0 ||
@@ -122,42 +157,138 @@ export function HomePage({
   ];
 
   const reviewItems = contents.filter((c) => c.status === 'review');
-  const problemPosts = posts.filter((p) => p.state === 'FAILED' || p.state === 'HELD' || p.state === 'UNCONFIRMED');
+  const remoteProblemPosts = posts.filter((p) => p.state === 'FAILED' || p.state === 'HELD' || p.state === 'UNCONFIRMED');
+  const localProblemPosts = localPosts.filter((p) => p.status === 'failed' || p.status === 'held');
+  const problemCount = remoteProblemPosts.length + localProblemPosts.length;
+  const resolvePostTitle = (contentId: string, platform: Platform): string => {
+    const byContent = contents.find((c) => c.id === contentId)?.title;
+    if (byContent) return byContent;
+    const byLocal = localPosts.find((lp) => lp.contentId === contentId)?.title;
+    if (byLocal) return byLocal;
+    return `Bài đăng ${PLATFORM_LABELS[platform]}`;
+  };
+  const firstProblemDesc = remoteProblemPosts[0]
+    ? remoteProblemPosts[0].error_message || resolvePostTitle(remoteProblemPosts[0].content_id, remoteProblemPosts[0].platform)
+    : localProblemPosts[0]
+      ? localProblemPosts[0].error || localProblemPosts[0].title
+      : '';
+  const newComments = localComments.filter((c) => c.st === 'new');
+  const overCapAds = ads.filter(
+    (a) => a.st === 'auto' || (a.maxCpl > 0 && a.leads > 0 && Math.round(a.spend / a.leads) > a.maxCpl),
+  );
+  const firstOverCapAd = overCapAds[0];
+  const firstOverCapCpl =
+    firstOverCapAd && firstOverCapAd.leads > 0 ? Math.round(firstOverCapAd.spend / firstOverCapAd.leads) : 0;
+  const pendingCasts = casts.filter((k) => k.st === 'review' || (k.failedCount || 0) > 0);
   const pendingLeads = leads.filter((l) => !l.crm);
 
-  const rawLiveTodos: Array<{ count: number; title: string; desc: string; target: ViewKey; tip: string; icon: IconName }> = [
+  const todos: Array<{ count: number; title: string; desc: string; target: ViewKey; tip: string; icon: IconName }> = [
     {
       count: reviewItems.length,
       title: 'nội dung chờ duyệt',
       desc: reviewItems[0]?.title || '',
-      target: 'library',
+      target: 'library' as ViewKey,
       tip: 'Duyệt nội dung',
-      icon: 'badge-check',
+      icon: 'badge-check' as IconName,
     },
     {
-      count: problemPosts.length,
+      count: problemCount,
       title: 'bài bị giữ lại hoặc đăng lỗi',
-      desc: problemPosts[0]?.error_message || problemPosts[0]?.content_id || '',
-      target: 'cal',
+      desc: firstProblemDesc,
+      target: 'cal' as ViewKey,
       tip: 'Xem lịch đăng',
-      icon: 'calendar-days',
+      icon: 'calendar-days' as IconName,
+    },
+    {
+      count: newComments.length,
+      title: 'bình luận chưa xử lý',
+      desc: newComments[0] ? `${newComments[0].who}: ${newComments[0].text}` : '',
+      target: 'eng' as ViewKey,
+      tip: 'Trả lời',
+      icon: 'reply' as IconName,
+    },
+    {
+      count: overCapAds.length,
+      title: 'quảng cáo vượt trần chi phí',
+      desc: firstOverCapAd ? `${firstOverCapAd.name}: ${firstOverCapCpl.toLocaleString('en-US')} đ mỗi lead` : '',
+      target: 'camps' as ViewKey,
+      tip: 'Xem quảng cáo',
+      icon: 'wallet' as IconName,
+    },
+    {
+      count: pendingCasts.length,
+      title: 'thông báo cần xử lý',
+      desc: pendingCasts[0]?.name || '',
+      target: 'broadcasts' as ViewKey,
+      tip: 'Mở thông báo',
+      icon: 'send' as IconName,
     },
     {
       count: pendingLeads.length,
       title: 'lead chưa chuyển được sang CRM',
       desc: 'Thiếu số điện thoại, thiếu đồng ý hoặc bị trùng',
-      target: 'leads',
+      target: 'leads' as ViewKey,
       tip: 'Xem lead',
-      icon: 'users',
+      icon: 'users' as IconName,
     },
-  ];
-  const liveTodos = rawLiveTodos.filter((t) => t.count > 0);
+  ].filter((t) => t.count > 0);
 
-  const todos = posts.length > 0 ? liveTodos : MOCK_TODOS;
-
-  const todayStr = new Date().toISOString().slice(0, 10);
-  const todayPosts = posts.filter((p) => (p.scheduled_at || '').startsWith(todayStr));
-  const liveDisplayPosts = todayPosts.length > 0 ? todayPosts : posts.slice(0, 5);
+  const todayStr = todayIsoDay();
+  const unifiedTodayPosts: Array<{
+    id: string;
+    platform: Platform;
+    time: string;
+    sortKey: string;
+    title: string;
+    cls: string;
+    statusLabel: string;
+  }> = [
+    ...posts
+      .filter((p) => toLocalDay(p.scheduled_at || '') === todayStr)
+      .map((p) => ({
+        id: p.id,
+        platform: p.platform,
+        time: formatTime(p.scheduled_at),
+        sortKey: p.scheduled_at,
+        title: resolvePostTitle(p.content_id, p.platform),
+        cls:
+          p.state === 'PUBLISHED'
+            ? 'published'
+            : p.state === 'FAILED'
+              ? 'failed'
+              : p.state === 'HELD' || p.state === 'UNCONFIRMED'
+                ? 'held'
+                : 'scheduled',
+        statusLabel:
+          p.state === 'PUBLISHED'
+            ? ' Đã đăng'
+            : p.state === 'FAILED'
+              ? ' Lỗi'
+              : p.state === 'HELD'
+                ? ' Chờ duyệt'
+                : p.state === 'UNCONFIRMED'
+                  ? ' Chờ xác nhận'
+                  : '',
+      })),
+    ...localPosts
+      .filter((p) => p.at.slice(0, 10) === todayStr)
+      .map((p) => ({
+        id: p.id,
+        platform: p.ch,
+        time: p.at.slice(11, 16),
+        sortKey: p.at,
+        title: p.title,
+        cls: p.status,
+        statusLabel:
+          p.status === 'published'
+            ? ' Đã đăng'
+            : p.status === 'failed'
+              ? ' Lỗi'
+              : p.status === 'held'
+                ? ' Chờ duyệt'
+                : '',
+      })),
+  ].sort((a, b) => a.sortKey.localeCompare(b.sortKey));
 
   return (
     <>
@@ -196,7 +327,12 @@ export function HomePage({
         <h2>Tạo nhanh</h2>
         <div>
           {QUICK_ITEMS.map((item) => (
-            <button key={item.key} className={`t-${item.key}`} onClick={() => onGo(item.target)}>
+            <button
+              key={item.key}
+              className={`t-${item.key}`}
+              style={{ whiteSpace: 'nowrap' }}
+              onClick={() => (onQuickCreate ? onQuickCreate(item.key as ContentType) : onGo(item.target))}
+            >
               <span className="ib">
                 <Icon name={item.icon} />
               </span>
@@ -237,46 +373,27 @@ export function HomePage({
 
         <section className="panel">
           <h2>Lịch đăng hôm nay</h2>
-          {liveDisplayPosts.length > 0
-            ? liveDisplayPosts.map((p) => {
-                const cls =
-                  p.state === 'PUBLISHED'
-                    ? 'published'
-                    : p.state === 'FAILED'
-                    ? 'failed'
-                    : p.state === 'HELD' || p.state === 'UNCONFIRMED'
-                    ? 'held'
-                    : 'scheduled';
-                const statusLabel =
-                  p.state === 'PUBLISHED'
-                    ? ' Đã đăng'
-                    : p.state === 'FAILED'
-                    ? ' Lỗi'
-                    : p.state === 'HELD'
-                    ? ' Chờ duyệt'
-                    : p.state === 'UNCONFIRMED'
-                    ? ' Chờ xác nhận'
-                    : '';
-                return (
-                  <button key={p.id} className={`pc ${cls}`} onClick={() => onGo('cal')}>
-                    <span className="row">
-                      <span className={`ch c-${p.platform}`} />
-                      {formatTime(p.scheduled_at)}
-                      {statusLabel}
-                    </span>
-                    {p.public_url || p.content_id}
-                  </button>
-                );
-              })
-            : MOCK_TODAY_POSTS.map((p) => (
-                <button key={p.id} className={`pc ${p.state}`} onClick={() => onGo('cal')}>
+          {unifiedTodayPosts.length > 0 ? (
+            unifiedTodayPosts.map((p) => {
+              const matchedLocal = localPosts.find((lp) => lp.id === p.id);
+              return (
+                <button
+                  key={p.id}
+                  className={`pc ${p.cls}`}
+                  onClick={() => (matchedLocal && onOpenPost ? onOpenPost(matchedLocal) : onGo('cal'))}
+                >
                   <span className="row">
                     <span className={`ch c-${p.platform}`} />
                     {p.time}
+                    {p.statusLabel}
                   </span>
                   {p.title}
                 </button>
-              ))}
+              );
+            })
+          ) : (
+            <p className="mute">Hôm nay không có bài nào. Mở Lịch đăng để xếp thêm.</p>
+          )}
         </section>
       </div>
 
@@ -296,19 +413,23 @@ export function HomePage({
               </tr>
             </thead>
             <tbody>
-              {plans.length === 0 ? (
+              {plans.filter((p) => p.status === 'active').length === 0 ? (
                 <tr>
                   <td colSpan={7} className="mute">
-                    Chưa có Master Plan nào.
+                    Chưa có Master Plan đang thực hiện.
                   </td>
                 </tr>
               ) : (
-                plans.map((pl, idx) => {
+                plans.filter((p) => p.status === 'active').map((pl, idx) => {
                   const pct = pl.leadTarget > 0 ? Math.min(100, Math.round((pl.leads / pl.leadTarget) * 100)) : 0;
                   const spentPct = pl.budgetM > 0 ? Math.min(100, Math.round((pl.spentM / pl.budgetM) * 100)) : 0;
                   const avColor = AVATAR_COLORS[idx % AVATAR_COLORS.length];
                   return (
-                    <tr key={pl.id} onClick={() => onGo('plan')} style={{ cursor: 'pointer' }}>
+                    <tr
+                      key={pl.id}
+                      onClick={() => (onOpenPlan ? onOpenPlan(pl.id) : onGo('plan'))}
+                      style={{ cursor: 'pointer' }}
+                    >
                       <td>
                         <div style={{ color: '#1D4ED8', fontWeight: 600 }}>{pl.name}</div>
                         <div className="sm mute">{PLAN_SUBTITLES[pl.name] || 'Kế hoạch tuyển sinh trọng điểm'}</div>
@@ -366,24 +487,28 @@ export function HomePage({
                         </div>
                       </td>
                       <td className="ct">
-                        <span
-                          className="gdu-tip gdu-tip-right"
-                          data-tip={OWNER_INFO[pl.owner] || pl.owner}
-                          style={{
-                            display: 'inline-flex',
-                            alignItems: 'center',
-                            justifyContent: 'center',
-                            width: 30,
-                            height: 30,
-                            borderRadius: '50%',
-                            background: avColor,
-                            color: '#fff',
-                            fontWeight: 700,
-                            fontSize: 11,
-                          }}
-                        >
-                          {pl.owner}
-                        </span>
+                        {(() => {
+                          const meta = OWNER_META[pl.owner];
+                          const parts = (pl.owner || '').trim().split(/\s+/).filter(Boolean);
+                          const init = meta
+                            ? meta[0]
+                            : parts.length > 1
+                              ? `${parts[parts.length - 2][0]}${parts[parts.length - 1][0]}`.toUpperCase()
+                              : (pl.owner || '?').slice(0, 1).toUpperCase();
+                          const tip = meta ? meta[1] : pl.owner;
+                          const color = meta ? meta[2] : avColor;
+                          return (
+                            <button
+                              type="button"
+                              className="who gdu-tip gdu-tip-right"
+                              style={{ background: color }}
+                              data-tip={tip}
+                              aria-label={tip}
+                            >
+                              {init}
+                            </button>
+                          );
+                        })()}
                       </td>
                     </tr>
                   );

@@ -4,10 +4,13 @@ from concurrent.futures import ThreadPoolExecutor
 import hashlib
 import json
 import logging
+import math
 import os
 import shutil
+import struct
 import subprocess
 import time
+import wave
 from pathlib import Path
 from typing import Any
 
@@ -49,7 +52,7 @@ def _tts_cache_path(text: str, *, atempo: float = 1.15, pad_dur: float = 0.35) -
         ref_sig = f"{Path(ref_path_str).name}:{st.st_size}:{int(st.st_mtime)}"
     key_payload = {
         "schema": CACHE_SCHEMA_VERSION,
-        "audio_fx": "v7_strip_omnivoice_pop",
+        "audio_fx": "v8_strip_omnivoice_leading_pop",
         "text": text.strip(),
         "tts_base_url": (os.getenv("TTS_BASE_URL") or "").rstrip("/"),
         "ref_audio": ref_sig,
@@ -82,6 +85,78 @@ def _scene_pause_sec(idx: int, total_scenes: int) -> float:
     if idx >= total_scenes - 1:
         return float(os.getenv("TTS_OUTRO_PAUSE_SEC") or "0.20")
     return float(os.getenv("TTS_SCENE_PAUSE_SEC") or "0.22")
+
+
+def _detect_leading_artifact_cut_sec(wav_path: Path, *, win_ms: int = 20, max_scan_sec: float = 1.8) -> float:
+    """Detect OmniVoice's short leading pop/filler ('à/ực') followed by silence before real speech."""
+    try:
+        with wave.open(str(wav_path), "rb") as w:
+            sr = w.getframerate()
+            ch = w.getnchannels()
+            sw = w.getsampwidth()
+            n_frames = min(w.getnframes(), int(sr * max_scan_sec))
+            if sr <= 0 or n_frames <= 0 or sw != 2:
+                return 0.0
+            raw = w.readframes(n_frames)
+    except Exception:
+        return 0.0
+
+    total_samples = len(raw) // 2
+    if total_samples < ch:
+        return 0.0
+    samples = struct.unpack(f"<{total_samples}h", raw)[::ch]
+    step = max(1, int(sr * win_ms / 1000))
+    win_sec = step / float(sr)
+
+    dbs: list[float] = []
+    for i in range(0, len(samples), step):
+        seg = samples[i : i + step]
+        if not seg:
+            break
+        sq = sum(s * s for s in seg)
+        if sq <= 0:
+            dbs.append(-99.0)
+        else:
+            rms = math.sqrt(sq / len(seg))
+            dbs.append(20.0 * math.log10(rms / 32768.0))
+
+    n_win = len(dbs)
+    # 1. First active burst (artifact pop/filler) starts within 0..0.35s above -38 dB
+    burst_start = None
+    max_burst_start_idx = int(0.35 / win_sec)
+    for i in range(min(n_win, max_burst_start_idx + 1)):
+        if dbs[i] >= -38.0:
+            burst_start = i
+            break
+    if burst_start is None:
+        return 0.0
+
+    # 2. Burst must end before 0.60s and last <= 0.50s (drop below -42 dB)
+    burst_end = None
+    for i in range(burst_start + 1, n_win):
+        if dbs[i] < -42.0:
+            burst_end = i
+            break
+    if burst_end is None:
+        return 0.0
+    if (burst_end - burst_start) * win_sec > 0.50 or burst_end * win_sec > 0.60:
+        return 0.0
+
+    # 3. Followed by continuous silence >= 0.10s below -42 dB, then real speech >= -35 dB
+    speech_start = None
+    for i in range(burst_end, n_win):
+        if dbs[i] >= -35.0:
+            speech_start = i
+            break
+    if speech_start is None:
+        return 0.0
+    silence_dur = (speech_start - burst_end) * win_sec
+    if silence_dur < 0.10:
+        return 0.0
+
+    # Cut right before real speech starts, keeping a 0.02s safety buffer (and well past the pop).
+    cut_sec = max((burst_end * win_sec) + 0.04, (speech_start * win_sec) - 0.02)
+    return round(cut_sec, 3)
 
 
 def _synthesize_scene_audio(
@@ -121,20 +196,26 @@ def _synthesize_scene_audio(
         raw_audio = work_dir / f"{out_wav.stem}_raw.mp3"
         gTTS(text=text, lang="vi").save(str(raw_audio))
 
-    filters = [
-        "atrim=start=0.20",
-        "asetpts=PTS-STARTPTS",
+    trim_start = _detect_leading_artifact_cut_sec(raw_audio) if synthesized else 0.0
+    filters: list[str] = []
+    if trim_start > 0.02:
+        log_event(logger, logging.INFO, "tts_leading_artifact_trimmed", file=out_wav.name, trim_start_sec=trim_start)
+        filters.extend([
+            f"atrim=start={trim_start:.3f}",
+            "asetpts=PTS-STARTPTS",
+        ])
+    filters.extend([
         "silenceremove=start_periods=1:start_duration=0.02:start_threshold=-45dB",
         "highpass=f=80",
         "treble=g=2.0:f=4000",
         "acompressor=threshold=-18dB:ratio=3:attack=5:release=60:makeup=2dB",
         f"atempo={eff_atempo:.2f}",
-        "afade=t=in:st=0:d=0.02",
+        "afade=t=in:st=0:d=0.025",
         "areverse",
         "silenceremove=start_periods=1:start_duration=0.02:start_threshold=-50dB",
-        "afade=t=in:st=0:d=0.08",
+        "afade=t=in:st=0:d=0.06",
         "areverse",
-    ]
+    ])
     if eff_pad > 0:
         filters.append(f"apad=pad_dur={eff_pad:.2f}")
 

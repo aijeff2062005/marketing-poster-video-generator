@@ -1,3 +1,11 @@
+FROM node:20-alpine AS frontend-builder
+
+WORKDIR /frontend-react
+COPY frontend-react/package.json frontend-react/package-lock.json ./
+RUN npm ci
+COPY frontend-react/ ./
+RUN npm run build
+
 FROM python:3.11-slim
 
 ENV PYTHONDONTWRITEBYTECODE=1 \
@@ -15,7 +23,7 @@ COPY pyproject.toml README.md /app/
 RUN mkdir -p /app/src && pip install . && rm -rf /app/src
 
 COPY assets /app/assets
-COPY frontend /app/frontend
+COPY --from=frontend-builder /frontend-react/dist /app/frontend-react/dist
 COPY src /app/src
 
 RUN pip install --no-deps --no-build-isolation .

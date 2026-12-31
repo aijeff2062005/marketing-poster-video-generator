@@ -3078,7 +3078,7 @@ async function genRemote(v){
   if(type==='article'){
    const byCh=Object.fromEntries((cj.versions||[]).map(x=>[x.channel,x]));
    const fallback=(cj.versions||[])[0]||{};
-   const fmt=ver=>{if(!ver)return'';const tags=(ver.hashtags||[]).map(h=>h.startsWith('#')?h:'#'+h).join(' ');return[ver.title,ver.caption,ver.cta,tags].filter(Boolean).join('\n\n')};
+   const fmt=ver=>{if(!ver)return'';const cap=(ver.caption||'').trim(),cta=(ver.cta||'').trim(),tail=cap.slice(-180).toLowerCase(),dupCta=cta&&(cap.toLowerCase().includes(cta.toLowerCase())||/(đăng ký|giữ chỗ|hotline|https?:|\.edu\.vn)/i.test(tail));const tags=(ver.hashtags||[]).map(h=>h.startsWith('#')?h:'#'+h).join(' ');return[ver.title,cap,dupCta?'':cta,tags].filter(Boolean).join('\n\n')};
    const t=Object.fromEntries(['fb','ig','tt','li','zalo','yt'].map(k=>[k,fmt(byCh[k]||fallback)]));
    data={v:v??0,t,contentId:cj.content_id};
   }else if(type==='poster'){
@@ -3393,7 +3393,7 @@ const factsFor=b=>{const base=S.facts.filter(f=>b.topic==='openday'?f.id.startsW
  const extra=b.topic==='openday'?[{id:'od_phi',label:'Phí tham dự',value:'Miễn phí',ok:true},{id:'od_ht',label:'Hình thức tham gia',value:'Đăng ký giữ chỗ trước',ok:true}]
   :b.topic==='hocbong'?[{id:'hb_dk',label:'Điều kiện xét tuyển',value:'Học bạ THPT hoặc điểm thi tốt nghiệp đạt mức quy định',ok:true},{id:'hb_hs',label:'Hồ sơ cần chuẩn bị',value:'Học bạ, bài luận ngắn và giấy tờ thành tích nếu có',ok:true}]
   :b.prog?[{id:'ts_tg',label:'Thời gian đào tạo',value:'3 năm (8 học kỳ)',ok:true},{id:'ts_pt',label:'Phương thức xét tuyển',value:'Xét học bạ THPT, điểm thi tốt nghiệp THPT, điểm ĐGNL',ok:true},{id:'ts_han',label:'Hạn nộp hồ sơ',value:'31/07/2027',ok:true}]:[];
- const common=[{id:'cm_hl',label:'Hotline tư vấn',value:'0961 12 10 18',ok:true},{id:'cm_web',label:'Website đăng ký',value:'tuyensinh.giadinh.edu.vn',ok:true},{id:'cm_dc',label:'Địa chỉ cơ sở',value:'371 Nguyễn Kiệm, P.3, Q. Gò Vấp, TP.HCM',ok:true}];
+ const common=[{id:'cm_hl',label:'Hotline tư vấn',value:'0961 12 10 18',ok:true},{id:'cm_web',label:'Website đăng ký',value:'tuyensinh.giadinh.edu.vn',ok:true},{id:'cm_dc',label:'Địa chỉ cơ sở',value:'371 Nguyễn Kiệm, phường Hạnh Thông, TP.HCM',ok:true}];
  return[...base,...extra,...common]};
 const ensureCustomFacts=b=>{const k=`${b.topic}|${b.prog||''}`;if(!Array.isArray(b.customFacts)||b._fKey!==k){b._fKey=k;b.customFacts=factsFor(b).map(x=>({label:x.label,value:x.value,ok:!!x.ok}))}return b.customFacts};
 const stepBar=n=>{const s=U.st;return`<ol class="stp">${CS.map((t,i)=>{const k=i+1,ok=k<n,can=k<n||(k>n&&s.cur&&!stale()&&s.busy<0);return`<li class="${k===n?'on':ok?'ok':''}"><button data-a="cstep" data-n="${k}" ${k===n?'aria-current="step"':can&&s.busy<0?'':'disabled'}><i>${ok?ico('check'):k}</i><span>${t}</span></button></li>`}).join('')}</ol>`};

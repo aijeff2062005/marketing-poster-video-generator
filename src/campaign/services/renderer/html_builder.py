@@ -527,8 +527,6 @@ def render_design(
         )
         if part
     )
-    hint_style = f" · {escape(effective_style)}" if effective_style else ""
-
     preview_path = f"/v1/designs/{escape(design_id)}/preview?token={escape(preview_token)}"
     return f"""<!doctype html>
 <html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
@@ -541,7 +539,6 @@ body {{ background: var(--page-bg); }}
 </style></head><body>
 <main class="{shell_classes}">
 <nav class="preview-toolbar"><button onclick="window.print()">In / Lưu PDF</button>
-<a href="{preview_path}" target="_blank" rel="noopener">Mở preview riêng</a>
-<span class="hint">Bản nháp thiết kế giáo dục · {escape(plan.theme_variant)}{hint_style}</span></nav>
+<a href="{preview_path}" target="_blank" rel="noopener">Mở preview riêng</a></nav>
 {body}
 </main></body></html>"""
