@@ -37,6 +37,8 @@ def check_database() -> None:
 
 def init_database() -> None:
     """Create the greenfield PostgreSQL schema used by the API and workers."""
+    from . import campaign_models  # noqa: F401 - register campaign tables on Base.metadata
+
     Base.metadata.create_all(bind=engine)
 
 

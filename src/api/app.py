@@ -27,7 +27,22 @@ from common.logging_utils import configure_logging, log_event
 from common.paths import project_path
 from .config import CORS_ORIGINS, ROOT_PATH
 from .database import check_database, init_database
-from .routers import content_pool, course_thumbnails, health, lectures, overlays, posters, projects, social, templates, uploads
+from .routers import (
+    audiences,
+    campaigns,
+    content_pool,
+    course_thumbnails,
+    health,
+    leads,
+    lectures,
+    master_plans,
+    overlays,
+    posters,
+    projects,
+    social,
+    templates,
+    uploads,
+)
 
 CAMPAIGN_STATIC_DIR = BRAND_STATIC_DIR
 
@@ -89,6 +104,22 @@ def create_app() -> FastAPI:
             {
                 "name": "Content Pool",
                 "description": "Master Data Content Pool persisted in PostgreSQL for campaign scheduling reuse.",
+            },
+            {
+                "name": "Master Plans",
+                "description": "Top-level Master Plans with live computed aggregates (campaigns, leads, spend, allocated budget).",
+            },
+            {
+                "name": "Campaigns",
+                "description": "Campaigns (Organic Social, Paid Media, Direct Marketing, Web & Event) and nested ads, casts, and lead points.",
+            },
+            {
+                "name": "Audiences",
+                "description": "Dynamic Smart CRM audience rules and static external imported lists with reach preview.",
+            },
+            {
+                "name": "Leads",
+                "description": "Lead capture, CSV import, phone deduplication, merge, Smart CRM sync, and sentiment feedback.",
             },
             {
                 "name": "Poster",
@@ -233,6 +264,10 @@ def create_app() -> FastAPI:
 
     app.include_router(campaign_content.router, prefix="/v1")
     app.include_router(content_pool.router)
+    app.include_router(master_plans.router)
+    app.include_router(campaigns.router)
+    app.include_router(audiences.router)
+    app.include_router(leads.router)
     app.include_router(social.router)
     app.include_router(
         campaign_design.router, prefix="/v1", tags=["Design Content & Templates"]
